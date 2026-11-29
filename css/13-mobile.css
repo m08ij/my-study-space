@@ -3,13 +3,14 @@
    زر «+» عائم · نوافذ من تحت بمقبض · عنوان مصغّر بالشريط العلوي · مؤشر الشريط السفلي وشارة المتأخرة
    «اليوم» مطوي · سحب المهام · سحب للتحديث · حالات فاضية · خطوط أوضح. كله تحت 820px — الكمبيوتر كما هو.
    ===================================================================== */
+:root{--b1:#8b5cf6;--b2:#22c3ee;--bm:#6d7bff;--h1:#7c3aed;--h2:#5b5bf5;--h3:#2f80ed;--sand:#fcd34d}   /* ألوان الهوية (applyPal بيغيّرها حسب اللوحة) */
 .mx-fabwrap,.mx-pull,.mx-title,.mx-more,.mx-badge{display:none}
 
 @media (max-width:820px){
   /* ---------- 1) زر «+» العائم ---------- */
   html.fx-on body #fx .mx-fabwrap{display:block;position:fixed;z-index:70;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   html.fx-on body #fx .mx-fab{width:56px;height:56px;border-radius:18px;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;
-    background:var(--grad,linear-gradient(135deg,#8b5cf6,#22c3ee));box-shadow:0 14px 30px -10px rgba(109,91,255,.85),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+    background:var(--grad,linear-gradient(135deg,var(--b1),var(--b2)));box-shadow:0 14px 30px -10px color-mix(in srgb,var(--bm) 85%,transparent),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .2s cubic-bezier(.22,1,.36,1)}
   html.fx-on body #fx .mx-fab svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;fill:none;transition:transform .25s cubic-bezier(.22,1,.36,1)}
   html.fx-on body #fx .mx-fabwrap.open .mx-fab svg{transform:rotate(135deg)}
   html.fx-on body #fx .mx-fab:active{transform:scale(.94)}
@@ -41,7 +42,7 @@
 
   /* ---------- 4+9) مؤشر الشريط السفلي + الشارة ---------- */
   html.fx-on body #fx .fx-nav{position:fixed}
-  html.fx-on body #fx .fx-nav.mx-has::before{content:"";position:absolute;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--grad,linear-gradient(90deg,#8b5cf6,#22c3ee));
+  html.fx-on body #fx .fx-nav.mx-has::before{content:"";position:absolute;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--grad,linear-gradient(90deg,var(--b1),var(--b2)));
     width:calc(100% / var(--mx-n,5) * .5);right:calc(100% / var(--mx-n,5) * var(--mx-i,0) + 100% / var(--mx-n,5) * .25);transition:right .32s cubic-bezier(.22,1,.36,1)}
   html.fx-on body #fx .fx-nav button{position:relative}
   html.fx-on body #fx .mx-badge{display:grid;place-items:center;position:absolute;top:4px;left:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;
@@ -67,7 +68,7 @@
   /* ---------- 10) حالات فاضية ---------- */
   html.fx-on body #fx .fx-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 12px}
   html.fx-on body #fx .fx-empty-ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:24px;margin-bottom:4px;
-    background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(34,195,238,.14));box-shadow:0 0 0 1px rgba(139,123,255,.22) inset}
+    background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 22%,transparent),color-mix(in srgb,var(--b2) 14%,transparent));box-shadow:0 0 0 1px color-mix(in srgb,var(--b1) 22%,transparent) inset}
   html.fx-on body #fx .fx-empty b{font-size:15px}
   html.fx-on body #fx .fx-empty small{font-size:13px;color:var(--mu);max-width:260px;line-height:1.6}
 
@@ -77,7 +78,7 @@
   html.fx-on body #fx .fx-main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 }
 /* الحالات الفاضية بالكمبيوتر كمان */
-html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:16px;font-size:20px;background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,195,238,.12))}
+html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:16px;font-size:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 20%,transparent),color-mix(in srgb,var(--b2) 12%,transparent))}
 @keyframes mxUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes mxPop{from{transform:translateY(10px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 @keyframes mxSpin{to{transform:rotate(360deg)}}
@@ -92,13 +93,13 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
   html.fx-on body #fx .fx-main{isolation:isolate}
   html.fx-on body #fx .fx-hello{position:relative}
   html.fx-on body #fx .fx-hello::before{content:"";position:absolute;inset:-70px 0 -40px;z-index:-1;pointer-events:none;
-    background:radial-gradient(70% 70% at 85% 20%,rgba(139,92,246,.26),transparent 70%),radial-gradient(60% 60% at 10% 30%,rgba(34,195,238,.14),transparent 70%)}
+    background:radial-gradient(70% 70% at 85% 20%,color-mix(in srgb,var(--b1) 26%,transparent),transparent 70%),radial-gradient(60% 60% at 10% 30%,color-mix(in srgb,var(--b2) 14%,transparent),transparent 70%)}
   html.fx-on body #fx.light .fx-hello::before{opacity:.6}
 
   /* الشريط العلوي */
   html.fx-on body #fx .fx-top{background:color-mix(in srgb,var(--base) 82%,transparent)!important;border-bottom:1px solid color-mix(in srgb,var(--tx) 6%,transparent)!important}
   html.fx-on body #fx .fx-top .fx-logo{font-size:18px;font-weight:900;letter-spacing:-.2px}
-  html.fx-on body #fx .fx-top .fx-logo .fx-mark{width:30px;height:30px;border-radius:10px;box-shadow:0 6px 16px -6px rgba(139,92,246,.8)}
+  html.fx-on body #fx .fx-top .fx-logo .fx-mark{width:30px;height:30px;border-radius:10px;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--b1) 80%,transparent)}
   html.fx-on body #fx .fx-top :is(.fx-ib,.fx-tool){width:40px;height:40px;border-radius:14px!important;background:color-mix(in srgb,var(--tx) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)!important}
 
   /* الشريط السفلي العائم */
@@ -109,9 +110,9 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
   html.fx-on body #fx .fx-nav.mx-has::before{display:none}
   html.fx-on body #fx .fx-nav button{min-height:54px!important;border-radius:18px!important;gap:3px!important;font-size:10.5px!important;font-weight:700!important;transition:color .2s,background-color .25s}
   html.fx-on body #fx .fx-nav button .fx-i{width:22px;height:22px;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
-  html.fx-on body #fx .fx-nav button.on{color:var(--tx)!important;background:linear-gradient(160deg,color-mix(in srgb,#8b5cf6 30%,transparent),color-mix(in srgb,#22c3ee 16%,transparent))!important}
+  html.fx-on body #fx .fx-nav button.on{color:var(--tx)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--b1) 30%,transparent),color-mix(in srgb,var(--b2) 16%,transparent))!important}
   html.fx-on body #fx .fx-nav button.on .fx-i{color:#fff!important;transform:translateY(-1px) scale(1.08)}
-  html.fx-on body #fx.light .fx-nav button.on .fx-i{color:#6d4cff!important}
+  html.fx-on body #fx.light .fx-nav button.on .fx-i{color:var(--b1)!important}
   html.fx-on body #fx .fx-nav button.on::before{display:none!important}
   html.fx-on body #fx .mx-fabwrap{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   html.fx-on body #fx .fx-main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important}
@@ -120,13 +121,13 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
   html.fx-on body #fx .fx-main h1{font-size:28px!important;font-weight:900!important;letter-spacing:-.3px}
   html.fx-on body #fx .fx-hello small{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mu)}
   html.fx-on body #fx .fx-hello b{font-size:27px!important;font-weight:900!important;margin:8px 0 6px!important;
-    background:linear-gradient(90deg,var(--tx) 30%,#a78bfa 75%,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
-  html.fx-on body #fx.light .fx-hello b{background:linear-gradient(90deg,#1b1f3b 30%,#6d4cff 75%,#0891b2);-webkit-background-clip:text;background-clip:text}
+    background:linear-gradient(90deg,var(--tx) 30%,color-mix(in srgb,var(--b1) 60%,#fff) 75%,var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  html.fx-on body #fx.light .fx-hello b{background:linear-gradient(90deg,#1b1f3b 30%,var(--b1) 75%,color-mix(in srgb,var(--b2) 70%,#000));-webkit-background-clip:text;background-clip:text}
 
   /* بطاقة المحاضرة الجاية: متوهّجة */
   html.fx-on body #fx .fx-next{position:relative;overflow:hidden;border:0!important;border-radius:24px!important;color:#fff!important;padding:20px 18px!important;
-    background:radial-gradient(140% 120% at 0% 0%,#22c3ee 0,transparent 45%),linear-gradient(135deg,#7c3aed,#5b5bf5 55%,#2f80ed)!important;
-    box-shadow:0 22px 44px -20px rgba(124,58,237,.9)!important}
+    background:radial-gradient(140% 120% at 0% 0%,var(--b2) 0,transparent 45%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))!important;
+    box-shadow:0 22px 44px -20px color-mix(in srgb,var(--h1) 90%,transparent)!important}
   html.fx-on body #fx .fx-next::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;left:-60px;bottom:-90px;background:rgba(255,255,255,.10);pointer-events:none}
   html.fx-on body #fx .fx-next :is(small,h2,.fx-nm,.fx-nm *){color:#fff!important}
   html.fx-on body #fx .fx-next small{opacity:.92}
@@ -135,27 +136,27 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
   html.fx-on body #fx .fx-next .fx-prog{background:rgba(255,255,255,.22)!important}
   html.fx-on body #fx .fx-next .fx-prog i{background:#fff!important;box-shadow:0 0 12px rgba(255,255,255,.8)}
   html.fx-on body #fx .fx-next .fx-nbtn{position:relative;z-index:1;border-radius:14px!important;min-height:44px}
-  html.fx-on body #fx .fx-next .fx-nbtn.p{background:#fff!important;color:#4c2fd8!important;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)!important}
+  html.fx-on body #fx .fx-next .fx-nbtn.p{background:#fff!important;color:color-mix(in srgb,var(--h1) 88%,#000)!important;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)!important}
   html.fx-on body #fx .fx-next .fx-nbtn.g{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.28)!important}
 
   /* البطاقات والأقسام */
   html.fx-on body #fx :is(.fx-sec,.fx-glass){border-radius:22px!important;border:1px solid color-mix(in srgb,var(--tx) 7%,transparent)!important;
     background:linear-gradient(180deg,color-mix(in srgb,var(--tx) 4%,var(--card)) 0,var(--card) 70%)!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.8)!important}
   html.fx-on body #fx.light :is(.fx-sec,.fx-glass){background:#fff!important;border-color:rgba(30,30,80,.07)!important;box-shadow:0 10px 26px -18px rgba(40,30,90,.3)!important}
-  html.fx-on body #fx .fx-next.fx-glass{background:radial-gradient(140% 120% at 0% 0%,#22c3ee 0,transparent 45%),linear-gradient(135deg,#7c3aed,#5b5bf5 55%,#2f80ed)!important}
+  html.fx-on body #fx .fx-next.fx-glass{background:radial-gradient(140% 120% at 0% 0%,var(--b2) 0,transparent 45%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))!important}
   html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3{display:flex;align-items:center;gap:8px;font-size:15.5px!important;font-weight:800!important;color:var(--tx)!important;margin-bottom:8px!important}
-  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3::before{content:"";flex:none;width:6px;height:18px;border-radius:4px;background:var(--sbar,linear-gradient(180deg,#8b5cf6,#22c3ee))}
+  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3::before{content:"";flex:none;width:6px;height:18px;border-radius:4px;background:var(--sbar,linear-gradient(180deg,var(--b1),var(--b2)))}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+1){--sbar:linear-gradient(180deg,#22d3ee,#3b82f6)}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+2){--sbar:linear-gradient(180deg,#a78bfa,#ec4899)}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+3){--sbar:linear-gradient(180deg,#fbbf24,#f97316)}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+4){--sbar:linear-gradient(180deg,#34d399,#10b981)}
   html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 :is(.fx-link,.fx-secr,small){margin-inline-start:auto;font-size:12px!important;font-weight:700}
-  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--ac,#8b5cf6) 14%,transparent);color:var(--ac)!important;text-decoration:none}
+  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--ac,var(--b1)) 14%,transparent);color:var(--ac)!important;text-decoration:none}
 
   /* الصفوف */
   html.fx-on body #fx .fx-sec .fx-ln{min-height:50px;border-radius:14px;padding-inline:10px}
   html.fx-on body #fx .fx-sec .fx-ln + .fx-ln{border-top:1px solid color-mix(in srgb,var(--tx) 6%,transparent)}
-  html.fx-on body #fx .fx-sec .fx-ln.now{background:linear-gradient(90deg,color-mix(in srgb,#8b5cf6 18%,transparent),transparent)!important;border-top-color:transparent}
+  html.fx-on body #fx .fx-sec .fx-ln.now{background:linear-gradient(90deg,color-mix(in srgb,var(--b1) 18%,transparent),transparent)!important;border-top-color:transparent}
   html.fx-on body #fx .fx-sec .fx-ln.past{opacity:.6}
   html.fx-on body #fx .fx-sec .fx-ln .fx-lt2{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mu)}
   html.fx-on body #fx .fx-sec .fx-ln .fx-dot{width:9px;height:9px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent)}

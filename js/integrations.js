@@ -681,7 +681,7 @@
         btn.className = 'stt-day';
         btn.dataset.day = d.k;
         btn.title = d.full;
-        btn.textContent = d.l;
+        btn.textContent = String(d.full || d.l).replace(/^ال/, '');   /* (178) أيام بالعربي (كانت Sun/Mon) */
         if(row.days && row.days.indexOf(d.k) > -1) btn.classList.add('active');
         days.appendChild(btn);
       });

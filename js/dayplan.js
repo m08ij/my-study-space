@@ -329,7 +329,7 @@
       var dt = addDays(t, -i), st = (!since || dt < since) ? 'none' : (sx.hist[dt] || 'rest'), dd = toD(dt);
       h += '<i class="dp-dot s-' + st + '" title="' + DA[dd.getDay()] + ' ' + dd.getDate() + '/' + (dd.getMonth() + 1) + ': ' + ST_LBL[st] + '"></i>';
     }
-    return '<div class="dp-hist" role="img" aria-label="آخر 14 يوم: ' + Object.keys(sx.hist).filter(function(k){ return sx.hist[k] === 'done'; }).length + ' منجز"><div class="dp-dots">' + h + '</div><small>🔥 السلسلة ' + sx.cur + ' · أفضل ' + sx.best + ' · 🟩 منجز 🟥 فائت 🟦 إعفاء ⬜ راحة</small></div>';
+    return '<div class="dp-hist" role="img" aria-label="آخر 14 يوم: ' + Object.keys(sx.hist).filter(function(k){ return sx.hist[k] === 'done'; }).length + ' منجز"><div class="dp-dots">' + h + '</div><small>🔥 السلسلة ' + sx.cur + ' · أفضل ' + sx.best + '</small></div>';
   }
   /* بطاقة «خطتي اليوم» بلوحة اليوم (تُركَّب بـrenderMyDay). تزامن صامت لحالة اليوم إذا كان في سجل أصلاً (مثلاً أنجزت مهمة من تبويب المهام) */
   function cardHtml(now){

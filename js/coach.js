@@ -122,7 +122,7 @@
     try{ if(localStorage.getItem('ss_demo') === '1') return false; }catch(e){}   /* زائر الوضع التجريبي ما بيشوف «جديد» */
     lsSet(NEWS_KEY, NEWS_VER);
     if(!window.customConfirm) return false;
-    window.customConfirm('• ' + NEWS.join('\n• '), function(){}, { title: 'جديد بمساحتي الدراسية', icon: '✨', okLabel: 'تمام' });
+    window.customConfirm('• ' + NEWS.join('\n• '), function(){}, { title: 'جديد بمساحتي الدراسية', icon: '✨', okLabel: 'تمام', danger: false, info: true });
     return true;
   }
   /* لا تظهر تلقائياً بالتطوير المحلي/الاختبارات (تقاطع مع تدفقات الاختبار)؛ whatsNew() تُستدعى يدوياً بالاختبار */

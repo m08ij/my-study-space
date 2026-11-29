@@ -212,7 +212,7 @@ html.fx-skin input,html.fx-skin select,html.fx-skin textarea{background:var(--ca
 
 html.fx-on #fx{--c1:var(--fxc1,#4f7dff);--c2:var(--fxc2,#b45cff);--c3:var(--fxc3,#1fc8b8);--ac:var(--fxac,#8b7bff);--base:var(--fxbase,#0b0e2a)}
 html.fx-on #fx.light{--ac:color-mix(in srgb,var(--fxac,#5b4bff) 72%,#000);--base:color-mix(in srgb,var(--fxc1,#4f7dff) 6%,#eef1fb)}
-#fx[data-bg="plain"] .fx-mark rect{fill:var(--ac)}
+
 html.fx-skin,html.fx-skin[data-theme]{--accent:var(--fxac,#8b7bff)!important;--bg:var(--fxbase,#0b0e2a)!important;--brand-grad:linear-gradient(135deg,var(--fxc1,#4f7dff),var(--fxc2,#b45cff))!important}
 html.fx-skin.fx-skin-light,html.fx-skin.fx-skin-light[data-theme]{--accent:color-mix(in srgb,var(--fxac,#5b4bff) 72%,#000)!important;--bg:#eef1fb!important}
 html.fx-skin body{background:radial-gradient(circle at 12% 0%,color-mix(in srgb,var(--fxc1,#4f7dff) 55%,transparent) 0,transparent 42%),radial-gradient(circle at 92% 30%,color-mix(in srgb,var(--fxc2,#b45cff) 50%,transparent) 0,transparent 40%),radial-gradient(circle at 50% 105%,color-mix(in srgb,var(--fxc3,#1fc8b8) 45%,transparent) 0,transparent 45%),var(--bg)!important;background-attachment:fixed!important}

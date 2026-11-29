@@ -30,10 +30,10 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   const tabsOf = id => Q('#hs-' + id).getAttribute('data-ctabs');
   o.C_sectionTabs = tabsOf('over') === 'over' && tabsOf('plan') === 'plan' && tabsOf('sched') === 'plan' && tabsOf('files') === 'files' && tabsOf('tasks') === 'work' && tabsOf('exams') === 'work' && tabsOf('grades') === 'marks' && tabsOf('att') === 'marks' && tabsOf('notes') === 'notes';
   o.C_workBadge = /\d/.test(Q('.hub-ctab[data-jump="work"] .hub-ctab-n').textContent);
-  const cards = QA('#hs-over .hub-ov-card').map(c => c.textContent.replace(/\s+/g, ' '));
-  o.O_cards = cards.some(t => /المحاضرة الجاية|جارية الآن/.test(t)) && cards.some(t => /المهام.*متبقية/.test(t)) && cards.some(t => /1 متأخرة/.test(t)) && cards.some(t => /أقرب امتحان/.test(t)) && cards.some(t => /الحضور.*75%/.test(t)) && cards.some(t => /العلامات.*15 \/ 20/.test(t));
+  const cards = QA('#hs-over :is(.ov-hero,.ov-st,.ov-row)').map(c => c.textContent.replace(/\s+/g, ' '));
+  o.O_cards = cards.some(t => /المحاضرة الجاية|جارية الآن/.test(t)) && cards.some(t => /مه(ام|مة)/.test(t)) && cards.some(t => /1 متأخرة/.test(t)) && !!Q('#hs-over .ov-row[data-go-tab="work"]') && cards.some(t => /75%.*الحضور/.test(t)) && cards.some(t => /العلامة.*15\/20/.test(t));
   o.O_mapCard = !!Q('#hs-over [data-ov-act="map"]') && /الحسين الباني/.test(Q('#hs-over [data-ov-act="map"]').textContent);
-  o.O_noPlanHint = cards.some(t => /خطة المادة.*ما انرفعت/.test(t));
+  o.O_noPlanHint = cards.some(t => /خطة المادة.*ارفعها/.test(t));
   /* تبديل التبويب بدون إعادة رسم */
   Q('.hub-ctab[data-jump="work"]').click(); await sl(60);
   o.T_switch = body.getAttribute('data-ctab') === 'work' && Q('.hub-ctab.active').getAttribute('data-jump') === 'work' && Q('.hub-ctab[data-jump="over"]').getAttribute('aria-selected') === 'false';
@@ -51,12 +51,12 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   o.T_openAtSection = Q('.hub-course-sheet .hub-sheet-body').getAttribute('data-ctab') === 'work';
   /* مادة بلا خطة وبلا محاضرات: لا أخطاء */
   w.Hub.openCourse('c2'); await sl(250);
-  o.T_noCrash = !!Q('#hs-over') && QA('#hs-over .hub-ov-card').length >= 5;
+  o.T_noCrash = !!Q('#hs-over') && QA('#hs-over :is(.ov-hero,.ov-st,.ov-row)').length >= 5;
   /* خطة محفوظة تظهر ببطاقة الأسبوع */
   const c1 = w.space.courses[0]; c1.syllabus = w.Syllabus.normalize({ instructor: 'د', weeks: [{ from: 1, to: 3, topics: [{ title: 'Limits', section: '2.2' }, { title: 'Laws', section: '2.3' }] }, { from: 4, to: 6, topics: [{ title: 'Derivatives', section: '3.1' }] }] }).plan;
   w.space.semesterStart = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)); w.Hub.openCourse('c1'); await sl(250);
-  const wk = QA('#hs-over .hub-ov-card').map(c => c.textContent.replace(/\s+/g, ' ')).find(t => /أسبوع 2 من 6/.test(t));
-  o.O_weekCard = !!wk && /Limits/.test(wk) && /\+1 مواضيع أخرى/.test(wk);
+  const wk = QA('#hs-over :is(.ov-hero,.ov-st,.ov-row)').map(c => c.textContent.replace(/\s+/g, ' ')).find(t => /أسبوع 2 من 6/.test(t));
+  o.O_weekCard = !!wk && /Limits/.test(wk) && /\+1/.test(wk);
 
   /* ===== الخريطة v2 ===== */
   const M = w.CampusMap; w.switchTab('campus'); await sl(300);

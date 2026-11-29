@@ -64,25 +64,25 @@
     bd.innerHTML = '<div class="modal" role="alertdialog" aria-modal="true" style="max-width:400px;text-align:center">' +
       '<div style="font-size:3rem;margin-bottom:12px">' + (opts.icon || '⚠️') + '</div>' +
       '<h3 style="margin-bottom:18px">' + esc(opts.title || 'تأكيد الحذف') + '</h3>' +
-      '<p style="color:var(--muted);margin-bottom:22px;font-size:var(--fs-md);white-space:pre-line">' + esc(message) + '</p>' +
+      '<p style="color:var(--muted);margin-bottom:22px;font-size:var(--fs-md);white-space:pre-line;line-height:1.8' + (opts.info ? ';text-align:start' : '') + '">' + esc(message) + '</p>' +
       '<div class="modal-actions" style="justify-content:center">' +
-        '<button class="btn btn-sm btn-ghost" id="cCancel">إلغاء</button>' +
+        (opts.info ? '' : '<button class="btn btn-sm btn-ghost" id="cCancel">إلغاء</button>') +   /* (178) info: نافذة معلومات بزر واحد */
         '<button class="btn btn-sm' + (danger ? ' btn-danger' : '') + '" id="cConfirm">' + esc(opts.okLabel || '🗑 نعم، احذف') + '</button>' +
       '</div></div>';
     document.body.appendChild(bd);
     bd._trap = true;
     var done = false;
     var close = function(){ if(window.dismissOverlay) window.dismissOverlay(bd); else bd.remove(); };
-    bd.querySelector('#cCancel').onclick = close;
+    var cc = bd.querySelector('#cCancel'); if(cc) cc.onclick = close;
     bd.onclick = function(e){ if(e.target === bd) close(); };
     bd.querySelector('#cConfirm').onclick = function(){ if(done) return; done = true; close(); onConfirm(); };   /* منع التأكيد المزدوج */
     bd.addEventListener('keydown', function(e){
       if(e.key !== 'Tab') return;
-      var a = bd.querySelector('#cCancel'), b = bd.querySelector('#cConfirm');
+      var a = bd.querySelector('#cCancel') || bd.querySelector('#cConfirm'), b = bd.querySelector('#cConfirm');
       if(e.shiftKey && document.activeElement === a){ e.preventDefault(); b.focus(); }
       else if(!e.shiftKey && document.activeElement === b){ e.preventDefault(); a.focus(); }
     });
-    var f = bd.querySelector('#cCancel'); if(f && f.focus) f.focus();
+    var f = bd.querySelector('#cCancel') || bd.querySelector('#cConfirm'); if(f && f.focus) f.focus();
   };
   /* ============================================================
      THEMES

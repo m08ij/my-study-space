@@ -61,7 +61,7 @@
     var b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((b - a) / 86400000);
   }
-  function dayWord(n){ return n === 0 ? 'اليوم' : n === 1 ? 'غداً' : n === 2 ? 'بعد غد' : 'بعد ' + n + ' يوم'; }
+  function dayWord(n){ return n === 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد يومين' : 'بعد ' + n + (n <= 10 ? ' أيام' : ' يوم'); }
   function afterChange(){
     try{ if(window.renderDashboard) window.renderDashboard(); }catch(e){}
     refreshActiveCourse();
@@ -307,36 +307,37 @@
     [].forEach.call(sheet.body.querySelectorAll('.hub-ctab'), function(b){ var on = b.getAttribute('data-jump') === tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     sheet.body.scrollTop = 0;
   }
-  /* بطاقات «نظرة»: المحاضرة الجاية، أسبوع الخطة، المهام، الامتحان، الحضور، العلامات + إجراءات سريعة */
+  /* (178) «نظرة» بتصميم أهدى: المحاضرة الجاية فوق (+ وين بالخريطة)، 3 حلقات (العلامة/الحضور/المهام)، وأسطر للامتحان والخطة — بدل 7 مربعات متشابهة */
+  function ovRing(p, cls){ var C = 113.1, v = Math.max(0, Math.min(100, p || 0)); return '<svg class="ov-ring ' + cls + '" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="bg"/><circle cx="22" cy="22" r="18" class="fg" stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - v / 100)).toFixed(1) + '"/></svg>'; }
   function overviewHtml(c, x){
-    var st = Schedule.status(), name = c.name, cards = [], today = todayStr();
-    function card(tab, k, v, sub, cls){ cards.push('<button type="button" class="hub-ov-card ' + (cls || '') + '" data-go-tab="' + tab + '"><span class="hub-ov-k">' + k + '</span><b class="hub-ov-v">' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</button>'); }
+    var st = Schedule.status(), name = c.name, today = todayStr(), hero = '', rows = [];
     /* المحاضرة الجاية */
     var best = null;
     x.sched.forEach(function(en){ var d = ((en.dayIdx - st.dayIdx + 7) % 7) * 1440 + en.start - st.nowMin; if(d < 0) d += 10080; if(!best || d < best.d) best = { en: en, d: d }; });
-    if(st.current && st.current.name === name) card('plan', '🗓 المحاضرة', '🔴 جارية الآن', st.current.hasEnd ? 'باقي ' + until(st.current.end - st.nowMin) : '', 'now');
+    if(st.current && st.current.name === name) hero = '<div class="ov-hero now"><span class="ov-k">المحاضرة</span><b>جارية الآن</b><small>' + (st.current.hasEnd ? 'باقي ' + until(st.current.end - st.nowMin) : '') + '</small></div>';
     else if(best){
       var en = best.en, place = Schedule.place(en), rb = window.CampusMap && window.CampusMap.resolve ? window.CampusMap.resolve(en) : null;
-      card('plan', '🗓 المحاضرة الجاية', (best.d < 1440 && en.dayIdx === st.dayIdx ? 'اليوم' : DA()[en.dayIdx]) + ' <bdi dir="ltr">' + pad(en.start) + '</bdi>', 'بعد ' + until(best.d) + (place ? ' · ' + esc(place) : ''));
-      if(rb && rb.b) cards.push('<button type="button" class="hub-ov-card map" data-ov-act="map" data-b="' + rb.b.id + '"><span class="hub-ov-k">🗺️ وين</span><b class="hub-ov-v">' + esc(rb.b.n) + '</b><small>' + (rb.fl ? 'الطابق ' + rb.fl + ' · ' : '') + 'اعرضها على الخريطة</small></button>');
-    } else card('plan', '🗓 المحاضرات', '—', 'ما في محاضرات بالجدول');
-    /* أسبوع الخطة */
-    var wb = window.Syllabus && window.Syllabus.weekBrief ? window.Syllabus.weekBrief(c) : null;
-    if(wb) card('plan', '🧾 أسبوع ' + wb.wk + ' من ' + wb.last, esc(wb.first), wb.more ? '+' + wb.more + ' مواضيع أخرى' : (wb.secs ? 'الأقسام ' + esc(wb.secs) : ''));
-    else if(c.syllabus) card('plan', '🧾 خطة المادة', 'محفوظة', 'حدّد بداية الفصل لأعرض أسبوعك');
-    else card('plan', '🧾 خطة المادة', 'ما انرفعت', 'ارفعها لأطلّع الأسابيع والحضور', 'hint');
-    /* المهام */
-    var pend = x.tasks.filter(function(t){ return !t.done; }), late = pend.filter(function(t){ return t.due && t.due < today; });
-    card('work', '📝 المهام', pend.length + ' متبقية', late.length ? '<span class="bad">' + late.length + ' متأخرة</span>' : (pend[0] && pend[0].due ? 'أقرب: ' + esc(pend[0].due) : (pend.length ? '' : 'خالص ✓')), late.length ? 'danger' : '');
-    /* الامتحان */
-    var nx = null; x.exams.forEach(function(e){ var dt = parseExamDate(e); if(dt && dt.getTime() >= Date.now() && (!nx || dt < nx.dt)) nx = { e: e, dt: dt }; });
-    if(nx){ var dd = daysFromToday(nx.dt); card('work', '⏳ أقرب امتحان', dayWord(dd), esc(nx.e.name) + (nx.e.date ? ' · ' + esc(nx.e.date) : ''), dd <= 3 ? 'danger' : ''); }
-    else card('work', '⏳ الامتحانات', '—', 'ما في امتحان قادم');
-    /* الحضور والعلامات */
-    card('marks', '✅ الحضور', x.ap === null ? '—' : x.ap + '%', 'غبت ' + (x.att.absent || 0) + ' مرة', x.ap !== null && x.ap < 75 ? 'danger' : '');
+      hero = '<div class="ov-hero"><button type="button" class="ov-hero-main" data-go-tab="plan"><span class="ov-k">المحاضرة الجاية</span><b>' + (best.d < 1440 && en.dayIdx === st.dayIdx ? 'اليوم' : DA()[en.dayIdx]) + ' <bdi dir="ltr">' + pad(en.start) + '</bdi></b><small>بعد ' + until(best.d) + (place ? ' · ' + esc(place) : '') + '</small></button>' +
+        (rb && rb.b ? '<button type="button" class="ov-map" data-ov-act="map" data-b="' + rb.b.id + '"><span aria-hidden="true">📍</span><b>' + esc(rb.b.n) + '</b><small>' + (rb.fl ? 'الطابق ' + rb.fl : 'على الخريطة') + '</small></button>' : '') + '</div>';
+    } else hero = '<div class="ov-hero empty"><span class="ov-k">المحاضرات</span><b>مش بالجدول</b><small>ضيفها من صفحة الجدول</small></div>';
+    /* الحلقات */
     var gi = (x.g && x.g.items) || [], gt = 0, ge = 0; gi.forEach(function(it){ gt += parseFloat(it.weight) || 0; ge += parseFloat(it.score) || 0; });
-    card('marks', '📊 العلامات', gt > 0 ? '<bdi dir="ltr">' + ge + ' / ' + gt + '</bdi>' : '—', gt > 0 ? Math.round(ge / gt * 100) + '%' : 'ما في علامات بعد');
-    return '<section class="hub-sec hub-over" id="hs-over" data-ctabs="over"><div class="hub-ov-grid">' + cards.join('') + '</div>' +
+    var gp = gt > 0 ? Math.round(ge / gt * 100) : null;
+    var pend = x.tasks.filter(function(t){ return !t.done; }), late = pend.filter(function(t){ return t.due && t.due < today; });
+    var stats = '<div class="ov-stats">' +
+      '<button type="button" class="ov-st" data-go-tab="marks">' + ovRing(gp, 'g') + '<b>' + (gp === null ? '—' : gp + '%') + '</b><small>' + (gt > 0 ? 'العلامة · <bdi dir="ltr">' + ge + '/' + gt + '</bdi>' : 'العلامة') + '</small></button>' +
+      '<button type="button" class="ov-st" data-go-tab="marks">' + ovRing(x.ap, 'a' + (x.ap !== null && x.ap < 75 ? ' low' : '')) + '<b>' + (x.ap === null ? '—' : x.ap + '%') + '</b><small>الحضور · غياب ' + (x.att.absent || 0) + '</small></button>' +
+      '<button type="button" class="ov-st t' + (late.length ? ' late' : '') + '" data-go-tab="work"><span class="ov-num">' + pend.length + '</span><b>' + (pend.length === 1 ? 'مهمة' : 'مهام') + '</b><small>' + (late.length ? late.length + ' متأخرة' : pend.length ? 'متبقية' : 'خالص ✓') + '</small></button></div>';
+    /* أسطر: الامتحان + الخطة */
+    function row(tab, ic, k, v, sub, cls){ rows.push('<button type="button" class="ov-row ' + (cls || '') + '" data-go-tab="' + tab + '"><span class="ov-ri" aria-hidden="true">' + ic + '</span><span class="ov-rt"><b>' + k + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><em>' + v + '</em></button>'); }
+    var nx = null; x.exams.forEach(function(e){ var dt = parseExamDate(e); if(dt && dt.getTime() >= Date.now() && (!nx || dt < nx.dt)) nx = { e: e, dt: dt }; });
+    if(nx){ var dd = daysFromToday(nx.dt); row('work', '⏳', esc(nx.e.name || 'امتحان'), dayWord(dd), nx.e.date ? esc(nx.e.date) : '', dd <= 3 ? 'soon' : ''); }
+    else row('work', '⏳', 'الامتحانات', '—', 'ما في امتحان قادم');
+    var wb = window.Syllabus && window.Syllabus.weekBrief ? window.Syllabus.weekBrief(c) : null;
+    if(wb) row('plan', '🧾', 'أسبوع ' + wb.wk + ' من ' + wb.last, '', esc(wb.first) + (wb.more ? ' +' + wb.more : ''));
+    else if(c.syllabus) row('plan', '🧾', 'خطة المادة', 'محفوظة', 'حدّد بداية الفصل لأعرض أسبوعك');
+    else row('plan', '🧾', 'خطة المادة', 'ارفعها', 'بتطلعلك مواضيع كل أسبوع', 'hint');
+    return '<section class="hub-sec hub-over ov2" id="hs-over" data-ctabs="over" style="--h:' + (window.courseHue ? window.courseHue(c.name) : 200) + '">' + hero + stats + '<div class="ov-rows">' + rows.join('') + '</div>' +
       '<div class="hub-ov-actions"><button type="button" class="btn btn-sm btn-ghost" data-ov-act="upload">📤 رفع ملف</button><button type="button" class="btn btn-sm btn-ghost" data-ov-act="addnote">📔 ملاحظة</button></div></section>';
   }
 
