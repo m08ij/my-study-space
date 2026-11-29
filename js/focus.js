@@ -575,10 +575,18 @@
     if(!S.length) return empty('الخطة مش متوفرة');
     var info = '';
     if(treeSel){ var x = DB[treeSel] || {}, st = cState(treeSel, done, curN), miss = []; try{ miss = W.missingPrereqs ? W.missingPrereqs(treeSel) || [] : []; }catch(e){}
-      info = '<div class="fx-glass fx-tinfo st-' + st + '"><h3>' + esc(treeSel) + ' <button type="button" class="fx-link" data-fx="tsel" data-v="">✕</button></h3><small>' + esc(x.code || '') + ' · ' + (x.h || 3) + ' ساعات</small>' + (x.d ? '<p>' + esc(x.d) + '</p>' : '') +
-        (function(){ var u = unlocksOf(treeSel); return u.length ? '<p><b>بتفتحلك:</b> ' + u.map(function(q){ return '<button type="button" class="fx-tag unl" data-fx="tsel" data-v="' + esc(q) + '">' + esc(q) + '</button>'; }).join(' ') + '</p>' : ''; })() + ((x.pre || []).length ? '<p><b>المتطلبات:</b> ' + x.pre.map(function(p){ return '<span class="fx-tag' + (done[p] ? ' ok' : '') + '">' + esc(p) + '</span>'; }).join(' ') + '</p>' : '') +
-        (miss.length && st === 'lock' ? '<p class="fx-hint">لازم تخلص قبلها: ' + miss.map(esc).join('، ') + '</p>' : '') +
-        '<div class="fx-actions">' + (st === 'done' ? '<button type="button" class="fx-btn ghost" data-fx="tdone" data-v="0">إلغاء «خلّصتها»</button>' : '<button type="button" class="fx-btn" data-fx="tdone" data-v="1">' + ic('tick') + 'خلّصتها</button>') + (curN[treeSel] ? '<button type="button" class="fx-btn ghost" data-fx="course" data-n="' + esc(treeSel) + '">افتح المادة</button>' : '') + '</div></div>'; }
+      /* (178) بطاقة المادة المختارة: اسم واضح + شارة حالتها، سطرين للمتطلبات/اللي بتفتحه، وأزرار بحجم طبيعي */
+      var STL = { done: 'مكتملة', cur: 'هالفصل', open: 'متاحة', lock: 'مقفلة' }, TN = {}; TYPES.forEach(function(t){ TN[t[0]] = t[1]; });
+      var TCx = { 'uni-c': 'u', 'uni-e': 'e', 'faculty': 'f', 'major-c': 'm', 'major-e': 'e' }, un = unlocksOf(treeSel), pr = x.pre || [];
+      function chips(list, cls){ return list.length ? list.map(function(q){ return '<button type="button" class="ti-c ' + cls + (done[q] ? ' ok' : '') + '" data-fx="tsel" data-v="' + esc(q) + '">' + (done[q] ? '✓ ' : '') + esc(q) + '</button>'; }).join('') : '<span class="ti-none">ولا شي</span>'; }
+      info = '<div class="fx-glass fx-tinfo st-' + st + '">' +
+        '<div class="ti-head"><i class="tn-dot t-' + (TCx[x.t] || 'u') + '"></i><div class="ti-t"><b>' + esc(treeSel) + '</b><small>' + (x.code ? '<bdi dir="ltr">' + esc(x.code) + '</bdi> · ' : '') + (x.h || 3) + ' ساعات' + (TN[x.t] ? ' · ' + TN[x.t] : '') + '</small></div>' +
+          '<span class="ti-st st-' + st + '">' + STL[st] + '</span><button type="button" class="ti-x" data-fx="tsel" data-v="" aria-label="إغلاق">✕</button></div>' +
+        (x.d ? '<p class="ti-d">' + esc(x.d) + '</p>' : '') +
+        '<div class="ti-rel"><div class="ti-r"><span class="ti-k k-pre">متطلباتها</span><div class="ti-cs">' + chips(pr, 'pre') + '</div></div>' +
+          '<div class="ti-r"><span class="ti-k k-unl">بتفتحلك</span><div class="ti-cs">' + chips(un, 'unl') + '</div></div></div>' +
+        (miss.length && st === 'lock' ? '<p class="ti-hint">🔒 لازم تخلّص قبلها: ' + miss.map(esc).join('، ') + '</p>' : '') +
+        '<div class="ti-acts">' + (st === 'done' ? '<button type="button" class="fx-btn ghost sm" data-fx="tdone" data-v="0">إلغاء «خلّصتها»</button>' : '<button type="button" class="fx-btn sm" data-fx="tdone" data-v="1">' + ic('tick') + 'خلّصتها</button>') + (curN[treeSel] ? '<button type="button" class="fx-btn ghost sm" data-fx="course" data-n="' + esc(treeSel) + '">افتح المادة</button>' : '') + '</div></div>'; }
     /* (177) عدّادات/فلاتر + بحث + تضويء علاقات المادة المختارة (متطلباتها بالأزرق، واللي بتفتحه بالبرتقالي) */
     var all = [], cnt = { done: 0, cur: 0, open: 0, lock: 0 };
     S.forEach(function(sem){ (sem.courses || []).forEach(function(c){ var st = cState(c.n, done, curN); cnt[st]++; all.push(c.n); }); });
@@ -635,7 +643,7 @@
     var html = order.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {}, rel = treeSel === n ? ' sel' : pre[n] ? ' pre' : unl[n] ? ' unl' : treeSel ? ' dim' : '';
       return '<button type="button" class="fx-tc fx-tn st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" style="right:' + xy[n].r + 'px;top:' + xy[n].t + 'px;width:' + NW + 'px" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '">' +
         '<i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : st === 'lock' ? '' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('');
-    if(treeZoom === null) treeZoom = W.innerWidth <= 820 ? 'sm' : 'md';
+    if(treeZoom === null) treeZoom = 'sm';   /* (178) المصغّر هو الأساس على كل الأجهزة، والتكبير اختياري */
     return '<div class="fx-tg-tools"><button type="button" class="fx-tf" data-fx="tzoom" data-v="sm">تصغير</button><button type="button" class="fx-tf" data-fx="tzoom" data-v="md">عادي</button></div>' +
       '<div class="fx-tg-wrap"><div class="fx-tg z-' + treeZoom + (treeSel ? ' has-sel' : '') + '" style="width:' + TW + 'px;height:' + H + 'px"><svg class="tg-svg" width="' + TW + '" height="' + H + '" aria-hidden="true">' + paths + '</svg>' + html + '</div></div>' +
       (lone.length ? '<div class="fx-glass fx-tg-lone"><h3>مواد بدون متطلبات <small>' + lone.length + ' مادة</small></h3><div class="fx-tg-chips">' + lone.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {};
