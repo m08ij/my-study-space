@@ -287,6 +287,23 @@
   function dayName(i){ return (window.DAYS_AR || ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'])[i]; }
   function hm(m){ m = Math.round(m); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
   function slotText(e){ return dayName(e.dayIdx) + ' ' + hm(e.start) + (e.hasEnd ? '–' + hm(e.end) : ''); }
+  /* (183) المواعيد مجمّعة حسب الوقت: «الأحد، الثلاثاء 08:00–09:00» والوقت بـbdi عشان ما ينقلب */
+  function slotsHtml(slots){ var g = {}, order = []; (slots || []).forEach(function(e){ var k = hm(e.start) + (e.hasEnd ? '–' + hm(e.end) : ''); if(!g[k]){ g[k] = []; order.push(k); } if(g[k].indexOf(e.dayIdx) < 0) g[k].push(e.dayIdx); });
+    return order.map(function(k){ return esc(g[k].map(function(i){ return dayName(i).replace(/^ال/, ''); }).join('، ')) + ' <bdi dir="ltr">' + k + '</bdi>'; }).join(' · '); }
+  /* (183) خرائط جوجل للمشي + المفضّلة + أماكن سريعة */
+  function llOf(id){ return REAL_LL[id] || EST_LL[id] || null; }
+  function gmapUrl(id){ var p = llOf(id); return p ? 'https://www.google.com/maps/dir/?api=1&destination=' + p[0] + ',' + p[1] + '&travelmode=walking' : ''; }
+  var FAV_KEY = 'ss_cm_fav', QUICK = ['lib', 'rest', 'mosque', 'health', 'bank', 'reg', 'busz', 'busa', 'busm'];
+  function favs(){ try{ var a = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); return Array.isArray(a) ? a.filter(function(id){ return byId[id]; }) : []; }catch(e){ return []; } }
+  function toggleFav(id){ var a = favs(), i = a.indexOf(id); if(i > -1) a.splice(i, 1); else a.unshift(id); try{ localStorage.setItem(FAV_KEY, JSON.stringify(a.slice(0, 8))); }catch(e){} if(window.toast) window.toast(i > -1 ? 'انشال من المفضّلة' : '⭐ انضاف للمفضّلة', 'info', 1500); }
+  function quickHtml(){ var f = favs(), ids = f.concat(QUICK.filter(function(id){ return f.indexOf(id) < 0; }));
+    return '<div class="cm-quick" role="group" aria-label="أماكن سريعة">' + ids.map(function(id){ var b = byId[id]; if(!b) return ''; var fv = f.indexOf(id) > -1;
+      return '<button type="button" class="cm-qc' + (st.sel === id ? ' on' : '') + (fv ? ' fav' : '') + '" data-go="' + id + '"><i aria-hidden="true">' + (fv ? '⭐' : ICONS[id] || '📍') + '</i>' + esc(b.n.replace('مجمع ', '')) + '</button>'; }).join('') + '</div>'; }
+  /* (183) شجر وعشب للزينة (تحت المباني) */
+  function natureHtml(){ var h = '<g class="cm-lawns"><rect x="230" y="250" width="120" height="120" rx="40"/><rect x="440" y="560" width="130" height="90" rx="30"/><rect x="80" y="520" width="90" height="120" rx="35"/><rect x="440" y="200" width="120" height="70" rx="28"/><rect x="250" y="80" width="110" height="60" rx="25"/></g><g class="cm-trees">';
+    for(var y = 196; y <= 836; y += 46){ if(Math.abs(y - 512) < 34) continue; h += '<circle cx="392" cy="' + y + '" r="6"/><circle cx="420" cy="' + (y + 23) + '" r="6"/>'; }
+    for(var x = 250; x <= 680; x += 52) h += '<circle cx="' + x + '" cy="52" r="5.5"/>';
+    return h + '</g>'; }
 
   /* ---------- الحالة ---------- */
   var st = { tilt: (function(){ try{ return localStorage.getItem('ss_cm_3d') !== '0'; }catch(e){ return true; } })(), introDone: false, sel: null, fac: null, q: '', tab: 'mine', day: 'all', vb: { x: 0, y: 0, w: W, h: H }, anim: null, layers: { pins: true, gates: true, park: true }, route: null, dir: { from: '', to: '' }, guide: { step: 'idle', here: '', how: '', dest: '', fix: null } };
@@ -332,7 +349,7 @@
     h += '<rect class="cm-ground" x="-80" y="-60" width="' + (W + 160) + '" height="' + (H + 120) + '" rx="26"/>';
     /* (177) مساحة الحرم = الحلقة الخارجية بالخريطة الرسمية (كانت حدود OpenStreetMap وشكلها ما بيطابق الشوارع).
        حدود OSM بقيت للـGPS فقط (whereAmI/inPoly). */
-    h += '<path class="cm-campus" d="' + CAMPUS_OFFICIAL + '"/>';
+    h += '<path class="cm-campus" d="' + CAMPUS_OFFICIAL + '"/>' + natureHtml();
     /* الشوارع */
     var roadsD = '<path d="M406 160V856"/><path d="M406 172H586Q610 172 610 196V836Q610 860 586 860H406"/>' +
       '<path d="M406 166Q196 166 160 232L22 430Q4 470 26 522L160 740Q228 860 406 860"/>' +
@@ -406,10 +423,10 @@
 
   function courseRow(c){
     var slots = c.slots.map(slotText).join(' · '), loc = '';
-    if(c.b) loc = '<span class="cm-loc">📍 ' + esc(c.b.n) + (c.fl ? ' · ط' + c.fl : '') + '</span>';
+    if(c.b) loc = '<span class="cm-loc">📍 ' + esc(c.b.n) + (c.fl ? ' · الطابق ' + c.fl : '') + '</span>';
     else if(c.remote) loc = '<span class="cm-loc cm-remote">💻 عن بعد</span>';
     else loc = '<select class="cm-assign" data-assign="' + esc(c.name) + '" aria-label="تحديد مبنى ' + esc(c.name) + '"><option value="">📍 حدّد المبنى…</option>' + BLD.filter(function(b){ return !/باصات/.test(b.n); }).map(function(b){ return '<option value="' + b.id + '">' + esc(b.n) + '</option>'; }).join('') + '</select>';
-    return '<div class="cm-course' + (c.b && st.sel === c.b.id ? ' on' : '') + '"><button type="button" class="cm-course-main"' + (c.b ? ' data-go="' + c.b.id + '"' : ' tabindex="-1"') + '><b>' + esc(c.name) + '</b><small>' + esc(slots) + '</small></button>' + loc + '</div>';
+    return '<div class="cm-course' + (c.b && st.sel === c.b.id ? ' on' : '') + '"><button type="button" class="cm-course-main"' + (c.b ? ' data-go="' + c.b.id + '"' : ' tabindex="-1"') + '><b>' + esc(c.name) + '</b><small>' + slotsHtml(c.slots) + '</small></button>' + loc + '</div>';
   }
   function panelMine(cs){
     var shown = visibleCourses(cs), unk = cs.filter(function(c){ return !c.b && !c.remote; }).length;
@@ -432,7 +449,7 @@
     else {
       stops.forEach(function(s, i){
         var e = s.e;
-        h += '<div class="cm-stop-row ' + (e.state || '') + '"><span class="cm-stop-n">' + (i + 1) + '</span><div class="cm-stop-b"><b>' + esc(e.name) + '</b><small><bdi dir="ltr">' + hm(e.start) + (e.hasEnd ? '–' + hm(e.end) : '') + '</bdi> · ' + (s.b ? '<button type="button" class="hub-link" data-go="' + s.b.id + '">📍 ' + esc(s.b.n) + (s.fl ? ' · ط' + s.fl : '') + '</button>' : '<span class="warn">بلا موقع — حدّده من «موادي»</span>') + '</small></div></div>';
+        h += '<div class="cm-stop-row ' + (e.state || '') + '"><span class="cm-stop-n">' + (i + 1) + '</span><div class="cm-stop-b"><b>' + esc(e.name) + '</b><small><bdi dir="ltr">' + hm(e.start) + (e.hasEnd ? '–' + hm(e.end) : '') + '</bdi> · ' + (s.b ? '<button type="button" class="hub-link" data-go="' + s.b.id + '">📍 ' + esc(s.b.n) + (s.fl ? ' · الطابق ' + s.fl : '') + '</button>' : '<span class="warn">بلا موقع — حدّده من «موادي»</span>') + '</small></div></div>';
         var nx = stops[i + 1];
         if(nx){
           var gap = nx.e.start - (e.hasEnd ? e.end : e.start + 60);
@@ -473,10 +490,11 @@
     var b = byId[st.sel], mine = cs.filter(function(c){ return c.b && c.b.id === b.id; }), g = nearestGate(b);
     var labs = LABS.filter(function(l){ return l.b === b.id; });
     var h = '<div class="cm-info" style="--fc:' + FAC[b.f][1] + '"><div class="cm-info-h"><span class="cm-dot"></span><div><b>' + esc(b.n) + '</b><small>' + esc(FAC[b.f][0]) + (b.ab ? ' · اختصار ' + esc(b.ab) : '') + '</small></div><button type="button" class="cm-x" data-clear aria-label="إغلاق">✕</button></div>';
-    h += '<div class="cm-info-b"><span>🚪 أقرب بوابة: <b>' + esc(g.n) + '</b></span>';
-    if(labs.length) h += '<span>🔬 ' + labs.map(function(l){ return esc(l.n) + ' (ط' + l.fl + ')'; }).join('، ') + '</span>';
-    h += '</div><div class="cm-info-act"><button type="button" class="btn btn-sm btn-ghost" data-dir-to="' + b.id + '">🧭 اتجاهات إلى هنا</button></div>';
-    if(mine.length) h += '<div class="cm-info-m"><small>موادك هون</small>' + mine.map(function(c){ return '<div class="cm-mini"><b>' + esc(c.name) + '</b><span>' + esc(c.slots.map(function(e){ return slotText(e) + (e.room ? ' · ' + e.room : ''); }).join(' | ')) + '</span></div>'; }).join('') + '</div>';
+    var here = st.guide && st.guide.here && st.guide.here !== b.id ? st.guide.here : '', fv = favs().indexOf(b.id) > -1, gu = gmapUrl(b.id);
+    h += '<div class="cm-info-b"><span>🚪 أقرب بوابة: <b>' + esc(g.n) + '</b> · 🚶 ~' + walkMinutes('g:' + g.id, b.id) + ' د منها</span>' + (here ? '<span>📍 من مكانك (' + esc(nameOf(here)) + '): <b>~' + walkMinutes(here, b.id) + ' د مشي</b></span>' : '');
+    if(labs.length) h += '<span>🔬 ' + labs.map(function(l){ return esc(l.n) + ' (الطابق ' + l.fl + ')'; }).join('، ') + '</span>';
+    h += '</div><div class="cm-info-act"><button type="button" class="btn btn-sm" data-dir-to="' + b.id + '">🧭 اتجاهات</button>' + (gu ? '<a class="btn btn-sm btn-ghost" href="' + gu + '" target="_blank" rel="noopener">🗺️ خرائط جوجل</a>' : '') + '<button type="button" class="btn btn-sm btn-ghost" data-fav="' + b.id + '" aria-pressed="' + fv + '">' + (fv ? '⭐ مفضّل' : '☆ مفضّلة') + '</button>' + (gu ? '<button type="button" class="btn btn-sm btn-ghost" data-share="' + b.id + '" aria-label="مشاركة الموقع">📤</button>' : '') + '</div>';
+    if(mine.length) h += '<div class="cm-info-m"><small>موادك هون</small>' + mine.map(function(c){ return '<div class="cm-mini"><b>' + esc(c.name) + '</b><span>' + slotsHtml(c.slots) + (c.slots[0] && c.slots[0].room ? ' · قاعة <bdi>' + esc(c.slots[0].room) + '</bdi>' : '') + '</span></div>'; }).join('') + '</div>';
     else h += '<div class="cm-info-m"><small>ما عندك مواد بهذا المبنى</small></div>';
     return h + '</div>';
   }
@@ -606,11 +624,13 @@
     var tabs = [['mine', '🎒 موادي'], ['route', '🧭 مساري'], ['places', '🏛️ المباني'], ['legend', '🎨 الدليل']];
     var panel = st.tab === 'mine' ? panelMine(cs) : st.tab === 'route' ? panelRoute(status) : st.tab === 'places' ? panelPlaces() : panelLegend();
     var nowMsg = '';
-    if(status.current && resolve(status.current).b) nowMsg = '<div class="cm-now"><span class="cm-live"></span>محاضرتك الآن: <b>' + esc(status.current.name) + '</b> — ' + esc(resolve(status.current).b.n) + '</div>';
-    else if(status.next && resolve(status.next).b) nowMsg = '<div class="cm-now next">⏭️ التالية: <b>' + esc(status.next.name) + '</b> — ' + esc(resolve(status.next).b.n) + ' (' + hm(status.next.start) + ')</div>';
+    var nd = new Date(), nmin = nd.getHours() * 60 + nd.getMinutes();
+    if(status.current && resolve(status.current).b) nowMsg = '<div class="cm-now"><span class="cm-live"></span><span>محاضرتك الآن: <b>' + esc(status.current.name) + '</b> — ' + esc(resolve(status.current).b.n) + '</span><button type="button" class="cm-now-go" data-go="' + resolve(status.current).b.id + '">اعرضها</button></div>';
+    else if(status.next && resolve(status.next).b){ var nb2 = resolve(status.next).b, left = status.next.dayIdx === nd.getDay() ? status.next.start - nmin : -1;
+      nowMsg = '<div class="cm-now next"><span>⏭️ التالية: <b>' + esc(status.next.name) + '</b> — ' + esc(nb2.n) + ' <bdi dir="ltr">' + hm(status.next.start) + '</bdi>' + (left > 0 && left < 600 ? ' · بعد ' + (left >= 60 ? Math.floor(left / 60) + ' س ' : '') + (left % 60 ? left % 60 + ' د' : '') : '') + '</span><button type="button" class="cm-now-go" data-dir-to="' + nb2.id + '">🧭 الطريق</button></div>'; }
     root.innerHTML = guideHtml(status) +
-      '<div class="cm-bar"><div class="cm-search"><span aria-hidden="true">🔎</span><input type="search" id="cmQ" value="' + esc(st.q) + '" placeholder="ابحث عن مبنى أو مختبر (مثلاً: المكتبة، ابن سينا، ح.ب)" autocomplete="off" aria-label="بحث بالخريطة"></div>' + nowMsg + '</div>' +
-      '<div class="cm-wrap"><div class="cm-mapcard"><div class="cm-zoom" role="group" aria-label="التحكم بالخريطة"><button type="button" data-z="in" aria-label="تكبير">＋</button><button type="button" data-z="out" aria-label="تصغير">－</button><button type="button" data-z="reset" aria-label="إعادة الضبط">⟲</button><button type="button" data-z="3d" class="cm-3dbtn' + (st.tilt ? ' on' : '') + '" aria-pressed="' + !!st.tilt + '" aria-label="منظر ثلاثي الأبعاد" title="منظر 3D">3D</button></div>' +
+      '<div class="cm-bar"><div class="cm-search"><span aria-hidden="true">🔎</span><input type="search" id="cmQ" value="' + esc(st.q) + '" placeholder="ابحث عن مبنى أو قاعة (مثلاً: المكتبة، ح.ب)" autocomplete="off" aria-label="بحث بالخريطة"></div>' + nowMsg + quickHtml() + '</div>' +
+      '<div class="cm-wrap"><div class="cm-mapcard' + (st.full ? ' full' : '') + '"><div class="cm-zoom" role="group" aria-label="التحكم بالخريطة"><button type="button" data-z="full" aria-pressed="' + !!st.full + '" aria-label="' + (st.full ? 'إغلاق الشاشة الكاملة' : 'شاشة كاملة') + '" title="شاشة كاملة">' + (st.full ? '✕' : '⛶') + '</button><button type="button" data-z="me" aria-label="وين أنا؟" title="وين أنا؟">◎</button><button type="button" data-z="in" aria-label="تكبير">＋</button><button type="button" data-z="out" aria-label="تصغير">－</button><button type="button" data-z="reset" aria-label="إعادة الضبط">⟲</button><button type="button" data-z="3d" class="cm-3dbtn' + (st.tilt ? ' on' : '') + '" aria-pressed="' + !!st.tilt + '" aria-label="منظر ثلاثي الأبعاد" title="منظر 3D">3D</button></div>' +
       '<div class="cm-layers" role="group" aria-label="الطبقات"><button type="button" data-layer="pins" aria-pressed="' + st.layers.pins + '">📍 دبابيسي</button><button type="button" data-layer="gates" aria-pressed="' + st.layers.gates + '">🚪 البوابات</button><button type="button" data-layer="park" aria-pressed="' + st.layers.park + '">🅿️ المواقف</button></div>' +
       svgHtml(cs, status) + '<div class="cm-hint">اسحب لتحريك الخريطة · عجلة الماوس أو اقرص للتكبير</div></div>' +
       '<aside class="cm-side">' + infoCard(cs) + '<div class="cm-tabs" role="tablist">' + tabs.map(function(t){ return '<button type="button" role="tab" class="cm-tab" data-tab="' + t[0] + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div><div class="cm-panel" role="tabpanel">' + panel + '</div></aside></div>';
@@ -686,7 +706,10 @@
       var dt = t.closest('[data-dir-to]'); if(dt){ st.dir.to = dt.getAttribute('data-dir-to'); if(!st.dir.from) st.dir.from = 'g:' + nearestGate(byId[st.dir.to]).id; st.tab = 'route'; st.route = { kind: 'dir', ids: [st.dir.from, st.dir.to] }; render(); return; }
       if(t.closest('[data-dir-swap]')){ var tmp = st.dir.from; st.dir.from = st.dir.to; st.dir.to = tmp; dirRoute(); render(); return; }
       var rd = t.closest('[data-route-day]'); if(rd){ if(st.route && st.route.kind === 'day') st.route = null; else { var ids = dayStops((window.Schedule && window.Schedule.status) ? window.Schedule.status() : {}).filter(function(s){ return s.b; }).map(function(s){ return s.b.id; }); st.route = { kind: 'day', ids: ids }; } render(); return; }
-      var z = t.closest('[data-z]'); if(z){ var k = z.getAttribute('data-z'); if(k === '3d'){ st.tilt = !st.tilt; try{ localStorage.setItem('ss_cm_3d', st.tilt ? '1' : '0'); }catch(e){} render(); return; } if(k === 'in') zoomBy(.7); else if(k === 'out') zoomBy(1.4); else animateTo({ x: 0, y: 0, w: W }); return; }
+      var z = t.closest('[data-z]'); if(z){ var k = z.getAttribute('data-z'); if(k === 'full'){ st.full = !st.full; fullMove(); render(); return; } if(k === 'me'){ if(st.full){ st.full = false; fullMove(); } guideStart(); return; } if(k === '3d'){ st.tilt = !st.tilt; try{ localStorage.setItem('ss_cm_3d', st.tilt ? '1' : '0'); }catch(e){} render(); return; } if(k === 'in') zoomBy(.7); else if(k === 'out') zoomBy(1.4); else animateTo({ x: 0, y: 0, w: W }); return; }
+      var fvb = t.closest('[data-fav]'); if(fvb){ toggleFav(fvb.getAttribute('data-fav')); render(); return; }
+      var shb = t.closest('[data-share]'); if(shb){ var sid = shb.getAttribute('data-share'), su = gmapUrl(sid), sn = byId[sid] ? byId[sid].n : '';
+        if(navigator.share) navigator.share({ title: sn, text: sn + ' — الجامعة الهاشمية', url: su }).catch(function(){}); else if(navigator.clipboard) navigator.clipboard.writeText(sn + ' ' + su).then(function(){ if(window.toast) window.toast('انسخ رابط الموقع ✓', 'success', 1600); }, function(){}); return; }
       var tb = t.closest('[data-tab]'); if(tb){ st.tab = tb.getAttribute('data-tab'); render(); return; }
       var dy = t.closest('[data-day]'); if(dy){ st.day = dy.getAttribute('data-day'); render(); return; }
       var f = t.closest('[data-fac]'); if(f){ var v = f.getAttribute('data-fac'); st.fac = st.fac === v ? null : v; render(); return; }
@@ -705,6 +728,7 @@
     root.addEventListener('keydown', function(e){
       var b = e.target.closest && e.target.closest('[data-b]');
       if(b && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); select(b.getAttribute('data-b'), true); }
+      else if(e.key === 'Escape' && st.full){ st.full = false; fullMove(); render(); }
       else if(e.key === 'Escape' && st.sel){ st.sel = null; render(); }
     });
   }
@@ -736,6 +760,10 @@
     svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up); svg.addEventListener('pointerleave', function(e){ if(e.pointerType === 'mouse') up(e); });
   }
   var moved = false;
+  /* (183) شاشة كاملة: ننقل الخريطة لـbody (أي أب فيه تأثيرات بيحبس position:fixed) ونرجّعها لمكانها */
+  function fullMove(){ var r = document.getElementById('campusRoot'); if(!r) return; document.documentElement.classList.toggle('cm-isfull', !!st.full); r.classList.toggle('cm-fullroot', !!st.full);
+    if(st.full){ var host = document.getElementById('fx') || document.body; if(r.parentNode !== host){ r._home = r.parentNode; host.appendChild(r); } }
+    else if(r.classList && r._home){ var slot = document.getElementById('fxCampusSlot'); (slot || r._home || document.body).appendChild(r); } }
 
   /* إسناد مبنى لمادة (يحدّث حقل building بكل محاضراتها) */
   function assign(courseName, bid){

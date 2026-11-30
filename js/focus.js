@@ -350,7 +350,7 @@
     var g = gpa(), rows = courseGrades(), sg = semGpa();
     return gpaHero(g, sg) +
       '<div class="fx-cards">' + (rows.length ? rows.map(function(x){ var p = x.pct === null ? 0 : x.pct;
-        return '<button type="button" class="fx-glass fx-gcard" style="--h:' + hue(x.name) + '" data-fx="course" data-n="' + esc(x.name) + '" data-sec="grades"><span class="fx-ring" style="--p:' + p + '"><b>' + (x.pct === null ? '—' : x.pct + '%') + '</b></span><span class="fx-tb"><b>' + esc(x.name) + (x.pct !== null && x.of ? ' <em class="fx-let">' + letter(x.pct)[1] + '</em>' : '') + '</b><small>' + (x.of ? 'جمعت ' + x.got + ' من ' + x.of + ' · باقي ' + (100 - x.of) : 'لسا ما في علامات') + '</small>' + needLine(x) + '</span></button>'; }).join('') : empty('أضف موادك أول')) + '</div>' +
+        return '<button type="button" class="fx-glass fx-gcard" style="--h:' + hue(x.name) + '" data-fx="course" data-n="' + esc(x.name) + '" data-sec="grades"><span class="fx-ring" style="--p:' + p + '"><b>' + (x.pct === null ? '—' : x.pct + '%') + '</b></span><span class="fx-tb"><b>' + esc(x.name) + (x.pct !== null && x.of ? ' <em class="fx-let" dir="ltr">' + letter(x.pct)[1] + '</em>' : '') + '</b><small>' + (x.of ? 'جمعت ' + x.got + ' من ' + x.of + ' · باقي ' + (100 - x.of) : 'لسا ما في علامات') + '</small>' + needLine(x) + '</span></button>'; }).join('') : empty('أضف موادك أول')) + '</div>' +
       '<div class="fx-actions">' + impBtn('📷 علامات من صورة') + '</div>';
   }
   /* «المزيد»: بلاطات بلون لكل ميزة + رقم حي صغير من بياناتك (بدون أي كتابة) */
@@ -749,11 +749,11 @@
     for(var i = 0; i < 7; i++){ var x = new Date(st.getFullYear(), st.getMonth(), st.getDate() + i), m = Math.max(0, +log[ymd(x)] || 0); days.push({ d: DA[x.getDay()], m: m, today: ymd(x) === today() }); tot += m; if(m > mx) mx = m; }
     for(var j = 1; j <= 7; j++){ var y = new Date(st.getFullYear(), st.getMonth(), st.getDate() - j); prev += Math.max(0, +log[ymd(y)] || 0); }
     for(var k = 0; k < 365; k++){ var z = new Date(t.getFullYear(), t.getMonth(), t.getDate() - k); if(+log[ymd(z)] > 0) streakN++; else if(k > 0) break; }
-    var tasks = sp().tasks || [], s0 = ymd(st), done = tasks.filter(function(x){ return x && x.done && x.due && x.due >= s0; }).length, open = tasks.filter(function(x){ return x && !x.done; }).length, late = openTasks().filter(function(x){ return x.due < today(); }).length;
+    var tasks = sp().tasks || [], s0 = ymd(st), done = tasks.filter(function(x){ return x && x.done && (x.completedAt || x.due || '') >= s0; }).length, open = tasks.filter(function(x){ return x && !x.done; }).length, late = openTasks().filter(function(x){ return x.due < today(); }).length;
     var ap = 0, at = 0; Object.keys(sp().attendance || {}).forEach(function(n){ var a = attOf(n); ap += a.p; at += a.t; });
     var diff = prev ? Math.round((tot - prev) / prev * 100) : null;
     return '<div class="fx-kpis">' + kpi('clock', 'ذاكرت هالأسبوع', dur(Math.round(tot)), diff === null ? '' : (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% عن الماضي') + kpi('flame', 'أيام متتالية', streakN, 'ذاكرت فيها') + kpi('tasks', 'مهام خلصتها', done, 'هالأسبوع · مفتوحة ' + open) + kpi('today', 'نسبة حضورك', at ? Math.round(ap / at * 100) + '%' : '—', at ? ap + ' من ' + at : '') + '</div>' +
-      '<div class="fx-glass"><h3>دقائق المذاكرة هالأسبوع</h3><div class="fx-chart">' + days.map(function(x){ return '<div class="fx-colb' + (x.today ? ' today' : '') + '"><small>' + (x.m ? Math.round(x.m) : '') + '</small><i style="height:' + Math.max(3, Math.round(x.m / mx * 100)) + '%"></i><span>' + x.d.replace('ال', '').slice(0, 3) + '</span></div>'; }).join('') + '</div></div>' +
+      '<div class="fx-glass"><h3>دقائق المذاكرة هالأسبوع</h3>' + (tot ? '' : '<p class="fx-note fx-chempty">ما سجّلت مذاكرة هالأسبوع لسا — <button type="button" class="fx-link" data-fx="study">ابدأ جلسة 25 د</button></p>') + '<div class="fx-chart' + (tot ? '' : ' empty') + '">' + days.map(function(x){ return '<div class="fx-colb' + (x.today ? ' today' : '') + '"><small>' + (x.m ? Math.round(x.m) : '') + '</small><i style="height:' + Math.max(3, Math.round(x.m / mx * 100)) + '%"></i><span>' + x.d.replace('ال', '') + '</span></div>'; }).join('') + '</div></div>' +
       (late ? '<div class="fx-glass fx-warnbox">عندك ' + (late === 1 ? 'مهمة متأخرة وحدة' : late === 2 ? 'مهمتين متأخرات' : late + ' مهام متأخرة') + ' — <button type="button" class="fx-link" data-fx="go" data-v="tasks">افتحها</button></div>' : '') + peakBox();
   }
   /* (180) جاهزية الامتحان = مهام المادة المستحقة قبله (مراجعة/واجبات) اللي خلصت */
@@ -787,7 +787,7 @@
   /* «شو لو؟»: لو جبت X% من العلامات الباقية بكل مادة، شو بيصير معدل الفصل */
   function wifRes(p){ var hrsOf = {}; (sp().courses || []).forEach(function(c){ if(c && c.name) hrsOf[c.name] = parseFloat(c.hours) || 3; });
     var pts = 0, h = 0, ls = [];
-    courseGrades().forEach(function(x){ var L = letter(x.got + (100 - x.of) * p / 100), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; ls.push(esc(x.name) + ' <b>' + L[1] + '</b>'); });
+    courseGrades().forEach(function(x){ var L = letter(x.got + (100 - x.of) * p / 100), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; ls.push(esc(x.name) + ' <b dir="ltr">' + L[1] + '</b>'); });
     return h ? 'معدل الفصل بيصير <b class="fx-wifv">' + (pts / h).toFixed(2) + '</b><small>' + ls.join(' · ') + '</small>' : ''; }
   function whatIf(){ if(!courseGrades().some(function(x){ return x.of < 100; })) return ''; var p = +(lsGet('ss_fx_wif') || 80);
     return '<div class="fx-glass fx-wif"><label for="fxWif"><b>🔮 شو لو؟</b> لو جبت <em id="fxWifP">' + p + '%</em> من العلامات الباقية</label><input type="range" id="fxWif" min="40" max="100" step="5" value="' + p + '" lang="en"><p id="fxWifR">' + wifRes(p) + '</p></div>'; }
@@ -1029,7 +1029,7 @@
   function soon(){ clearTimeout(timer); timer = setTimeout(function(){ render(false); }, 60); }
   var OLD = { today: 'dashboard', grades: 'gradecalc', tree: 'plan', more: 'dashboard', settings: 'dashboard' };
   var ORD = ['today', 'timetable', 'tasks', 'grades', 'more', 'courses', 'exams', 'attendance', 'budget', 'timer', 'plan', 'tree', 'gpa', 'prayer', 'stats', 'campus', 'hulinks', 'settings'];
-  function go(v, fromPop){ var nv = VIEWS[v] ? v : 'today', same = nv === cur, pv = cur; cur = nv; lsSet('ss_fx_view', cur); if(!same){ var vh = viewHits(); vh[cur] = (vh[cur] || 0) + 1; lsSet('ss_view_hits', JSON.stringify(vh)); }
+  function go(v, fromPop){ var nv = VIEWS[v] ? v : 'today', same = nv === cur, pv = cur; cur = nv; lsSet('ss_fx_view', cur); if(nv !== 'campus' && W.CampusMap && W.CampusMap.state && W.CampusMap.state.full){ W.CampusMap.state.full = false; d.documentElement.classList.remove('cm-isfull'); var cr0 = d.getElementById('campusRoot'); if(cr0) cr0.classList.remove('cm-fullroot'); } if(!same){ var vh = viewHits(); vh[cur] = (vh[cur] || 0) + 1; lsSet('ss_view_hits', JSON.stringify(vh)); }
     /* (175) اتجاه دخول الصفحة: للأمام (يسار بالعربي) أو للخلف — CSS بـ14-home.css */
     var mm0 = d.getElementById('fxMain'); if(mm0 && !same){ var o0 = ORD.indexOf(pv), n0 = ORD.indexOf(nv); mm0.setAttribute('data-pdir', fromPop || (o0 > -1 && n0 > -1 && n0 < o0) ? 'back' : 'fwd'); }
     if(!fromPop && !same) try{ var t = OLD[cur] || cur; history.pushState({ tab: d.getElementById(t) ? t : 'dashboard', fx: cur }, '', '#' + cur); }catch(e){}

@@ -878,3 +878,67 @@ html.fx-on body #fx #fxSync{position:relative}
 html.fx-on body #fx #fxSync::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:#9aa5b1}
 html.fx-on body #fx #fxSync.lv-ok::after{background:#2fb97f}
 html.fx-on body #fx #fxSync.lv-warn::after{background:#e0a030}
+html.fx-on body #fx .fx-colb span{font-size:11px;white-space:nowrap}
+html.fx-on body #fx .fx-chart.empty{height:70px;opacity:.6}
+html.fx-on body #fx .fx-chart.empty small{display:none}
+html.fx-on body #fx .fx-chempty{margin:0 0 10px}
+@media (max-width:820px){
+html.fx-on body #fx .fx-att{display:grid!important;grid-template-columns:60px 1fr;gap:8px 12px;align-items:center;padding:14px!important;text-align:start}
+html.fx-on body #fx .fx-att .fx-ring{width:56px!important;height:56px!important;margin:0!important;grid-row:1}
+html.fx-on body #fx .fx-att .fx-tb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+html.fx-on body #fx .fx-att .fx-row-act{grid-column:1/-1;display:grid!important;grid-template-columns:2fr 1fr;gap:8px;margin:0!important}
+}
+@media (max-width:820px){
+html.fx-on body #fx .fx-cc-cover{height:46px!important;padding:8px 12px!important}
+html.fx-on body #fx .fx-cc-ic{width:40px!important;height:40px!important;font-size:20px!important;border-radius:13px!important}
+html.fx-on body #fx .fx-cc-body{padding:28px 14px 12px!important}
+html.fx-on body #fx .fx-cards:has(.fx-cc-cover){align-items:start!important;grid-auto-rows:auto!important}
+html.fx-on body #fx .fx-cc-stats{margin-top:8px!important}
+}
+@media (max-width:820px){
+html.fx-on body #fx .fx-cards:has(>.fx-att){grid-auto-rows:auto!important;align-items:start!important}
+html.fx-on body #fx .fx-att{min-height:0!important;height:auto!important}
+html.fx-on body #fx .fx-att .fx-tb{align-items:flex-start!important;text-align:start!important}
+html.fx-on body #fx .fx-att .fx-tb>*{align-self:flex-start!important;margin-inline:0!important}
+}
+
+/* (183) الخريطة: عشب وشجر، أماكن سريعة، شاشة كاملة، شريط «الآن» */
+.cm-campus{fill:color-mix(in srgb,#2e9a6a 9%,var(--cm-ground,var(--card)))!important}
+.cm-lawns rect{fill:#3aa86f;opacity:.16}
+.cm-trees circle{fill:#3aa86f;opacity:.55;stroke:#1f6e48;stroke-opacity:.5;stroke-width:1.2}
+#fx.light .cm-lawns rect,html:not(.fx-on) [data-theme*="light"] .cm-lawns rect{opacity:.22}
+.cm-quick{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin-top:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cm-quick::-webkit-scrollbar{display:none}
+.cm-qc{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 13px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.12));background:var(--card,rgba(255,255,255,.04));color:inherit;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .15s,border-color .15s,background .15s}
+.cm-qc i{font-style:normal}
+.cm-qc:hover{border-color:var(--fxac,var(--accent))}
+.cm-qc:active{transform:scale(.95)}
+.cm-qc.on{background:color-mix(in srgb,var(--fxac,var(--accent)) 22%,transparent);border-color:var(--fxac,var(--accent))}
+.cm-qc.fav{border-color:color-mix(in srgb,#e8bd6a 60%,transparent)}
+.cm-now{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}
+.cm-now>span:not(.cm-live){flex:1;min-width:180px}
+.cm-now-go{border:0;border-radius:999px;padding:7px 14px;min-height:36px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;background:var(--fxac,var(--accent));color:#fff}
+.cm-info-act{display:flex;flex-wrap:wrap;gap:8px}
+.cm-info-act a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.cm-info-b{display:flex;flex-direction:column;gap:6px}
+.cm-course small bdi,.cm-mini bdi{unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-zoom{max-height:calc(100% - 28px);overflow:auto;scrollbar-width:none}
+.cm-zoom button{font-size:17px}
+.cm-fullroot{position:fixed!important;inset:0!important;z-index:1000!important;margin:0!important;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))!important;background:#0c1420;overflow:hidden!important;direction:rtl}
+html.fx-on body #fx .cm-fullroot{background:var(--mp-ground,#0c1420)}
+html.fx-on body #fx .cm-fullroot .cm-svg{max-height:none!important;min-height:0!important}
+html.fx-on body #fx .cm-fullroot .cm-zoom{top:auto!important;bottom:14px!important}
+.cm-fullroot>:not(.cm-wrap),.cm-fullroot .cm-side{display:none!important}
+.cm-fullroot .cm-wrap{display:block!important;height:100%}
+.cm-fullroot .cm-mapcard{height:100%;display:flex;flex-direction:column;border-radius:18px!important}
+.cm-fullroot .cm-svg{flex:1;height:100%!important;max-height:none!important;min-height:0}
+.cm-fullroot .cm-hint{display:none}
+html.cm-isfull .mx-fabwrap,html.cm-isfull .fx-nav,html.cm-isfull .mx-nav{display:none!important}
+html.cm-isfull,html.cm-isfull body{overflow:hidden!important}
+@media (max-width:820px){
+  .cm-zoom{gap:5px!important;inset-inline-start:10px!important;top:10px!important}
+  .cm-zoom button{width:34px!important;height:34px!important;font-size:15px}
+  .cm-layers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .cm-layers button{flex:0 0 auto}
+}
+html.cm-isfull #toastContainer{z-index:1100!important}
