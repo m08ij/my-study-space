@@ -188,7 +188,7 @@
   function dueLabel(days){
     if(days === null) return '';
     if(days === 0) return 'اليوم';
-    if(days === 1) return 'غدًا';
+    if(days === 1) return 'بكرة';
     if(days === 2) return 'بعد يومين';
     if(days > 2 && days <= 10) return 'بعد ' + days + ' أيام';
     if(days > 10) return 'بعد ' + days + ' يوم';
@@ -211,7 +211,7 @@
       }
       return { days: 0, label: 'اليوم', big: 'اليوم', past: false, urgent: true, today: true };
     }
-    return { days: days, label: dueLabel(days), big: days === 1 ? 'غدًا' : days + ' يوم', past: false, urgent: days <= 7 };
+    return { days: days, label: dueLabel(days), big: days === 1 ? 'بكرة' : days + ' يوم', past: false, urgent: days <= 7 };
   };
 
   /* ============================================================
@@ -359,7 +359,7 @@
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show'; bd._trap = true;
     bd.innerHTML = '<div class="modal nt-modal" role="dialog" aria-modal="true" aria-label="المهمة التالية"><div class="nt-ic">🎯</div><h3>ابدأ بهاي</h3><div class="nt-title">' + esc(t.title) + '</div><div class="nt-meta">' + (t.course ? '📚 ' + esc(t.course) + ' · ' : '') + '📅 ' + when + (t.priority === 'high' ? ' · 🔺 مهمة' : '') + '</div>' +
-      '<div class="modal-actions" style="flex-wrap:wrap;justify-content:center"><button class="btn btn-sm btn-ghost" id="ntSkip">⏭ مش هسا</button><button class="btn btn-sm btn-ghost" id="ntDone">✓ أنجزتها</button><button class="btn btn-sm" id="ntFocus">⏱️ ابدأ تركيز</button></div></div>';
+      '<div class="modal-actions" style="flex-wrap:wrap;justify-content:center"><button class="btn btn-sm btn-ghost" id="ntSkip">⏭ مش هلّق</button><button class="btn btn-sm btn-ghost" id="ntDone">✓ أنجزتها</button><button class="btn btn-sm" id="ntFocus">⏱️ ابدأ تركيز</button></div></div>';
     document.body.appendChild(bd);
     var close = function(){ if(window.dismissOverlay) window.dismissOverlay(bd); else bd.remove(); };
     bd.onclick = function(e){ if(e.target === bd) close(); };

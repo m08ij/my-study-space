@@ -12,7 +12,7 @@
 .ds-ov.out .ds-card{animation:dsDown .2s ease both}
 .ds-top,.wp-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
 .ds-top>div,.wp-head>div{flex:1;min-width:0}
-.ds-top small,.wp-head small{display:block;font-size:12.5px;font-weight:700;color:#a5aecb}
+.ds-top small,.wp-head small{display:block;font-size:13px;font-weight:700;color:#a5aecb}
 .ds-top h2,.wp-head h2{margin:2px 0 0;font-size:23px;font-weight:900;line-height:1.3;color:#fff}
 .ds-sun{flex:none;width:52px;height:52px;display:grid;place-items:center;font-size:30px;border-radius:16px;background:rgba(255,255,255,.06)}
 .ds-sun svg{width:40px;height:40px;animation:dsSpin 18s linear infinite}
@@ -25,10 +25,10 @@
 .ds-tile b{font-size:26px;font-weight:900;line-height:1.2;margin-top:4px}
 .ds-tile.t1 b{color:#67e8f9}.ds-tile.t2 b{color:#86efac}.ds-tile.t3 b{color:#fcd34d}
 .ds-tile em{font-style:normal;font-size:12px;font-weight:800;color:#dfe4f5}
-.ds-tile small{font-size:11.5px;color:#9aa3c0;line-height:1.4;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ds-tile small{font-size:12px;color:#9aa3c0;line-height:1.4;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ds-focus{border-radius:18px;padding:13px 14px;margin-bottom:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 22%,transparent),color-mix(in srgb,var(--b2) 10%,transparent));border:1px solid rgba(167,139,250,.3)}
 .ds-focus small{display:block;font-size:12px;font-weight:800;color:#c4b5fd;margin-bottom:3px}
-.ds-focus b{font-size:15.5px;line-height:1.6;color:#fff}
+.ds-focus b{font-size:16px;line-height:1.6;color:#fff}
 .ds-go{width:100%;min-height:54px;border:0;border-radius:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:17px;font-weight:900;color:#fff;
   background:linear-gradient(135deg,var(--b1),var(--bm) 50%,var(--b2));box-shadow:0 16px 34px -14px color-mix(in srgb,var(--bm) 95%,transparent);transition:transform .15s}
 .ds-go svg{width:20px;height:20px}
@@ -39,17 +39,17 @@
 .ds-ghost:active{transform:scale(.97)}
 /* الأسبوع */
 .wp-head .ds-sun{font-size:26px}
-.wp-note{margin:-4px 0 10px;font-size:12.5px;color:#fcd34d}
+.wp-note{margin:-4px 0 10px;font-size:13px;color:#fcd34d}
 .wp-days{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
 .wp-day{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
 .wp-day.off{opacity:.6}
 .wp-dh{width:66px;flex:none;display:flex;flex-direction:column}
-.wp-dh b{font-size:13.5px}.wp-dh small{font-size:11.5px;color:#9aa3c0}
-.wp-s{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;font-size:12.5px;font-weight:700;color:#fff;
+.wp-dh b{font-size:14px}.wp-dh small{font-size:12px;color:#9aa3c0}
+.wp-s{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:10px;font-size:13px;font-weight:700;color:#fff;
   background:hsl(var(--h,260),60%,45%,.32);border:1px solid hsl(var(--h,260),70%,60%,.45)}
-.wp-s em{font-style:normal;font-size:11.5px;opacity:.85}
+.wp-s em{font-style:normal;font-size:12px;opacity:.85}
 .wp-s.hot{box-shadow:0 0 0 2px rgba(244,63,94,.55)}
-.wp-rest{font-size:12.5px;color:#9aa3c0}
+.wp-rest{font-size:13px;color:#9aa3c0}
 .wp-foot{position:sticky;bottom:-18px;margin:0 -20px -18px;padding:12px 20px 18px;background:linear-gradient(180deg,rgba(18,23,41,0),#121729 22%)}
 @media (max-width:560px){.wp-foot{margin:0 -16px calc(-16px - env(safe-area-inset-bottom,0px));padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));bottom:calc(-16px - env(safe-area-inset-bottom,0px))}}
 @media (max-width:560px){
@@ -83,7 +83,7 @@ html.fx-on body #fx .fx-main.anim .fx-hring .fg{animation:fxRingIn 1s cubic-bezi
 html.fx-on body #fx .fx-hsv{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 html.fx-on body #fx .fx-hsv b{font-size:19px;font-weight:900;white-space:nowrap}
 html.fx-on body #fx .fx-hsv em{font-style:normal;font-size:12px;font-weight:800;color:var(--tx);opacity:.85}
-html.fx-on body #fx .fx-hsv small{font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.fx-on body #fx .fx-hsv small{font-size:12px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.fx-on body #fx .fx-wkbtn{margin-inline-start:auto}
 html.fx-on body #fx .fx-plan2 h3 .fx-wkbtn + .fx-link{margin-inline-start:6px!important}
 @media (max-width:820px){
@@ -128,7 +128,7 @@ html.fx-on body #fx .fx-plan2 > h3 .fx-link{white-space:nowrap}
 @media (max-width:820px){
   html.fx-on body #fx .fx-plan2 > h3 > span:first-child,html.fx-on body #fx .fx-plan2 > h3{white-space:nowrap}
   html.fx-on body #fx .fx-plan2 > h3 .fx-wkbtn{flex-basis:auto;margin-inline-start:auto}
-  html.fx-on body #fx .fx-plan2 > h3 .fx-link{padding:5px 10px!important;font-size:11.5px!important}
+  html.fx-on body #fx .fx-plan2 > h3 .fx-link{padding:5px 10px!important;font-size:12px!important}
 }
 
 /* ---------- الوضع الفاتح (175) ---------- */
@@ -138,7 +138,7 @@ html.fx-on body #fx .fx-plan2 > h3 .fx-link{white-space:nowrap}
     box-shadow:0 20px 40px -20px color-mix(in srgb,var(--h1) 75%,transparent)!important}
   html.fx-on body #fx.light .fx-coach .fx-cs.warn{background:linear-gradient(135deg,#fff7e6,#fffbf2)!important;border:1px solid #fcd9a0!important}
   html.fx-on body #fx.light .fx-sec .fx-ln.now{background:linear-gradient(90deg,color-mix(in srgb,var(--h1) 10%,transparent),transparent)!important}
-  html.fx-on body #fx.light .fx-hello small{background:rgba(109,77,255,.08);color:#5b5f7a}
+  html.fx-on body #fx.light .fx-hello small{background:color-mix(in srgb,var(--b1) 8%,transparent);color:#5b5f7a}
 }
 html.fx-on body #fx.light .fx-hring .bg{stroke:rgba(30,30,80,.09)}
 html.fx-on body #fx.light .fx-hring.a .fg{stroke:var(--h1)}
@@ -181,11 +181,11 @@ html.fx-on body #fx .fx-cc-ic{position:relative;z-index:1;width:46px;height:46px
 html.fx-on body #fx .fx-cc-cover .fx-hl{position:relative;z-index:1;background:rgba(0,0,0,.28)!important;color:#fff!important;border:0!important}
 html.fx-on body #fx .fx-cc-body{display:flex;flex-direction:column;gap:2px;padding:26px 14px 14px;min-width:0}
 html.fx-on body #fx .fx-cc-n{font-size:16px;font-weight:800;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.fx-on body #fx .fx-cc-body > small{color:var(--mu);font-size:12.5px}
+html.fx-on body #fx .fx-cc-body > small{color:var(--mu);font-size:13px}
 html.fx-on body #fx .fx-cc-stats{display:grid;grid-template-columns:1fr 1fr .8fr;gap:8px;margin-top:12px}
 html.fx-on body #fx .fx-cr{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:color-mix(in srgb,var(--tx) 4%,transparent)}
 html.fx-on body #fx .fx-cr .fx-hring{width:44px;height:44px}
-html.fx-on body #fx .fx-cr:not(.ct) b{position:absolute;top:8px;inset-inline:0;height:44px;line-height:44px;text-align:center;font-size:12.5px;font-weight:800}
+html.fx-on body #fx .fx-cr:not(.ct) b{position:absolute;top:8px;inset-inline:0;height:44px;line-height:44px;text-align:center;font-size:13px;font-weight:800}
 html.fx-on body #fx .fx-cr.ct b{height:44px;line-height:44px;font-size:22px;font-weight:900}
 html.fx-on body #fx .fx-cr small{font-size:11px;color:var(--mu);margin-top:2px}
 html.fx-on body #fx .fx-hring.cg .fg{stroke:hsl(var(--h),80%,62%)}
@@ -198,11 +198,11 @@ html.fx-on body #fx .fx-cc-ex{align-self:flex-start;margin-top:10px}
 /* (3) الجدول على التلفون كتقويم */
 html.fx-on body #fx .fx-tl{position:relative;margin:16px 0 8px;padding-inline-start:52px}
 html.fx-on body #fx .fx-tl-h{position:absolute;inset-inline:0;height:0;border-top:1px dashed color-mix(in srgb,var(--tx) 12%,transparent)}
-html.fx-on body #fx .fx-tl-h span{position:absolute;inset-inline-start:0;top:-9px;font-size:11.5px;font-weight:700;color:var(--mu)}
+html.fx-on body #fx .fx-tl-h span{position:absolute;inset-inline-start:0;top:-9px;font-size:12px;font-weight:700;color:var(--mu)}
 html.fx-on body #fx .fx-tl-col{position:relative;height:100%}
 html.fx-on body #fx .fx-tl-b{position:absolute;inset-inline:0;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 12px;border-radius:14px;border:0;cursor:pointer;text-align:start;font:inherit;color:#fff;overflow:hidden;
   background:linear-gradient(135deg,hsl(var(--h),70%,50%),hsl(calc(var(--h) + 30),70%,44%));box-shadow:0 10px 22px -14px hsl(var(--h),80%,40%);border-inline-start:4px solid hsl(var(--h),90%,78%)}
-html.fx-on body #fx .fx-tl-b b{font-size:14.5px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fx-on body #fx .fx-tl-b b{font-size:15px;font-weight:800;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fx-on body #fx .fx-tl-b small{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.fx-on body #fx .fx-tl-b.done{opacity:.5;filter:saturate(.6)}
 html.fx-on body #fx .fx-tl-b.now{box-shadow:0 0 0 2px #fff,0 14px 30px -12px hsl(var(--h),80%,45%)}
@@ -237,10 +237,10 @@ html.fx-on body #fx .lp-hit{transform:scale(1.02)!important;transition:transform
 .lp-sh{width:min(460px,100%);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));padding:8px;border-radius:24px;background:#151a2e;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);animation:dsSheet .26s cubic-bezier(.22,1,.36,1) both;color:#eef1fb}
 .lp-ov.out .lp-sh{animation:dsSheetOut .18s ease both}
 .lp-hd{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:6px}
-.lp-hd b{font-size:15.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp-hd small{font-size:12.5px;color:#9aa3c0}
+.lp-hd b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-hd small{font-size:13px;color:#9aa3c0}
 .lp-it{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 12px;border:0;border-radius:15px;background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:start}
-.lp-it span{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.07);font-size:17px}
+.lp-it span{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.07);font-size:17px}
 .lp-it:hover,.lp-it:focus-visible{background:rgba(255,255,255,.07);outline:none}
 .lp-it.danger{color:#fb7185}
 .lp-cancel{justify-content:center;margin-top:4px;background:rgba(255,255,255,.06)}
@@ -261,7 +261,7 @@ html.fx-on body #fx .fx-ns-c > i{flex:none;width:8px;height:32px;border-radius:6
 html.fx-on body #fx .fx-ns-c .fx-tb{flex:1;min-width:0;display:flex;flex-direction:column}
 html.fx-on body #fx .fx-ns-c b{font-size:14px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fx-on body #fx .fx-ns-c small{font-size:12px;color:var(--mu)}
-html.fx-on body #fx .fx-ns-c em{flex:none;font-style:normal;font-weight:800;font-size:12.5px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
+html.fx-on body #fx .fx-ns-c em{flex:none;font-style:normal;font-weight:800;font-size:13px;padding:4px 9px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
 /* طريقك للتخرج */
 html.fx-on body #fx .fx-rd-row{display:flex;align-items:center;gap:0;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:none}
 html.fx-on body #fx .fx-rd-row::-webkit-scrollbar{display:none}
@@ -288,7 +288,7 @@ html.fx-on body #fx .fx-tf.on{background:linear-gradient(135deg,color-mix(in srg
 html.fx-on body #fx .fx-tsearch{display:flex;align-items:center;gap:8px;flex:0 1 260px;min-height:40px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid color-mix(in srgb,var(--tx) 10%,transparent)}
 html.fx-on body #fx .fx-tsearch .fx-i{width:17px;height:17px;color:var(--mu);flex:none}
 html.fx-on body #fx .fx-tsearch input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;font-size:14px;outline:none}
-html.fx-on body #fx .fx-tkey{display:flex;gap:14px;margin:-4px 0 10px;font-size:12.5px;color:var(--mu)}
+html.fx-on body #fx .fx-tkey{display:flex;gap:14px;margin:-4px 0 10px;font-size:13px;color:var(--mu)}
 html.fx-on body #fx .fx-tkey i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-2px}
 html.fx-on body #fx .fx-tkey .k-pre i{background:#3b82f6}html.fx-on body #fx .fx-tkey .k-unl i{background:#f59e0b}
 @media (max-width:820px){html.fx-on body #fx .fx-tsearch{flex:1 1 100%}html.fx-on body #fx .fx-tfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding-bottom:2px}html.fx-on body #fx .fx-tf{flex:none}}
@@ -302,7 +302,7 @@ html.fx-on body #fx .fx-tc.sel{outline:2px solid #fff;outline-offset:-2px;backgr
 html.fx-on body #fx.light .fx-tc.sel{outline-color:var(--b1)}
 html.fx-on body #fx .fx-tc,html.fx-on body #fx .fx-tc.dim{transition:opacity .2s,background-color .2s}
 html.fx-on body #fx .qhide{display:none!important}
-html.fx-on body #fx .fx-tag.unl{border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+html.fx-on body #fx .fx-tag.unl{border:1px solid rgba(245,158,11,.5);background:rgba(245,158,11,.12);color:inherit;font:inherit;font-size:13px;cursor:pointer}
 
 /* =====================================================================
    178 — بطاقة المحاضرة كتذكرة · إصلاحات (أرقام مقطوعة، شارات صغيرة، سطر الامتحان، الصلاة الجاية)
@@ -315,7 +315,7 @@ html.fx-on body #fx .fx-next.fx-ticket::after{display:none}
 html.fx-on body #fx .fx-tk-main{min-width:0;padding:20px 18px 18px}
 html.fx-on body #fx .fx-tk-stub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:14px 6px;text-align:center;color:#fff;
   border-inline-start:2px dashed rgba(255,255,255,.38);background:rgba(255,255,255,.09)}
-html.fx-on body #fx .fx-tk-stub small{font-size:11.5px;font-weight:700;opacity:.82}
+html.fx-on body #fx .fx-tk-stub small{font-size:12px;font-weight:700;opacity:.82}
 html.fx-on body #fx .fx-tk-stub b{font-family:'SSNum',var(--font-ui);font-size:36px;font-weight:900;line-height:1;letter-spacing:-.5px}
 html.fx-on body #fx .fx-tk-stub em{font-style:normal;font-size:13px;font-weight:800;opacity:.92}
 html.fx-on body #fx .fx-tk-t{font-style:normal;font-size:12px;font-weight:800;margin-top:6px;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.22)}
@@ -326,19 +326,19 @@ html.fx-on body #fx.light .fx-next.fx-ticket .fx-tk-stub{color:inherit}
   html.fx-on body #fx .fx-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
   html.fx-on body #fx .fx-kpi{min-width:0;align-items:flex-start!important;padding:12px 14px!important}
   html.fx-on body #fx .fx-kpi b{font-size:21px!important;white-space:nowrap}
-  html.fx-on body #fx .fx-kpi small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:12.5px;line-height:1.35}
+  html.fx-on body #fx .fx-kpi small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:13px;line-height:1.35}
   html.fx-on body #fx .fx-kpis > .fx-kpi:last-child:nth-child(odd){grid-column:1 / -1}
 }
 
 /* «B لازم 46 من 55»: أكبر وأوضح */
 html.fx-on body #fx .fx-needs{gap:8px;margin-top:10px}
-html.fx-on body #fx .fx-need{font-size:13px!important;font-weight:700;padding:6px 11px!important;border-radius:11px!important;background:color-mix(in srgb,var(--tx) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
+html.fx-on body #fx .fx-need{font-size:13px!important;font-weight:700;padding:6px 11px!important;border-radius:12px!important;background:color-mix(in srgb,var(--tx) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--tx) 8%,transparent)}
 html.fx-on body #fx .fx-need b{font-size:14px;font-weight:900;margin-inline-end:2px}
 
 /* سطر الامتحان: المادة لحالها وتحتها التاريخ/الوقت/المكان كشارات */
-html.fx-on body #fx .fx-exam .fx-exc{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+html.fx-on body #fx .fx-exam .fx-exc{display:block;color:var(--mu);font-size:13px;margin-top:2px}
 html.fx-on body #fx .fx-exm{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
-html.fx-on body #fx .fx-exm > span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:9px;background:color-mix(in srgb,var(--tx) 6%,transparent);white-space:nowrap}
+html.fx-on body #fx .fx-exm > span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;background:color-mix(in srgb,var(--tx) 6%,transparent);white-space:nowrap}
 
 /* الصلاة الجاية (حتى بعد العشا = فجر بكرة) */
 html.fx-on body #fx .fx-pr.next{opacity:1!important;background:linear-gradient(135deg,var(--b1),var(--b2))!important;color:#fff!important;box-shadow:0 12px 26px -14px color-mix(in srgb,var(--bm) 90%,transparent)}
@@ -371,7 +371,7 @@ html.fx-on body #fx .fx-main > .fx-sec{--sbar:linear-gradient(180deg,var(--b1),v
 
 /* أقل زخرفة: روابط العناوين نص هادي (بلا كبسولات)، وبلا شرطة ملوّنة جنب كل عنوان */
 html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3::before{display:none!important}
-html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{background:none!important;padding:4px 2px!important;border:0!important;color:var(--ac)!important;font-size:12.5px!important;font-weight:700}
+html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{background:none!important;padding:4px 2px!important;border:0!important;color:var(--ac)!important;font-size:13px!important;font-weight:700}
 html.fx-on body #fx .fx-plan2 > h3 .fx-wkbtn + .fx-link{margin-inline-start:10px!important}
 @media (max-width:820px){html.fx-on body #fx .fx-plan2 > h3{flex-wrap:nowrap!important;white-space:nowrap}}
 
@@ -399,11 +399,11 @@ html.fx-skin body :is(.modal,.hub-sheet) input[type=checkbox]:focus-visible{outl
 /* مركز التنبيهات: كل سطر = نص على جهة ومفتاح على الجهة الثانية، بلا تكسير */
 html.fx-skin body .nc-modal .nc-row{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--dlg-ln)}
 html.fx-skin body .nc-modal .nc-row{flex-wrap:wrap}
-html.fx-skin body .nc-modal .nc-row > span:first-child{flex:1 1 150px;min-width:0;font-size:14.5px;font-weight:600;line-height:1.5}
+html.fx-skin body .nc-modal .nc-row > span:first-child{flex:1 1 150px;min-width:0;font-size:15px;font-weight:600;line-height:1.5}
 html.fx-skin body .nc-modal .nc-ctl{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:nowrap}
-html.fx-skin body .nc-modal .nc-ctl :is(input[type=time],select){width:auto!important;min-width:76px;max-width:124px;min-height:38px!important;padding:0 8px!important;font-size:13.5px!important}
-html.fx-skin body .nc-modal .nc-status{border-radius:14px!important;padding:12px 14px!important;font-size:13.5px;line-height:1.6}
-html.fx-skin body .nc-modal .nc-note{font-size:12.5px;color:var(--dlg-mu);line-height:1.7;margin:12px 0 0}
+html.fx-skin body .nc-modal .nc-ctl :is(input[type=time],select){width:auto!important;min-width:76px;max-width:124px;min-height:38px!important;padding:0 8px!important;font-size:14px!important}
+html.fx-skin body .nc-modal .nc-status{border-radius:14px!important;padding:12px 14px!important;font-size:14px;line-height:1.6}
+html.fx-skin body .nc-modal .nc-note{font-size:13px;color:var(--dlg-mu);line-height:1.7;margin:12px 0 0}
 /* الحقول: ارتفاع وحواف موحّدة */
 html.fx-skin body :is(.modal,.hub-sheet) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select){min-height:48px;border-radius:13px!important}
 html.fx-skin body .modal>:is(h2,h3):first-child{font-size:20px!important}
@@ -422,9 +422,9 @@ html.fx-skin body .modal>:is(h2,h3):first-child{font-size:20px!important}
     box-shadow:0 26px 50px -26px color-mix(in srgb,var(--h1) 90%,transparent)!important}
   html.fx-on body #fx .fx-next:not(.fx-ticket)::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;left:-70px;bottom:-120px;background:rgba(255,255,255,.09);pointer-events:none}
   html.fx-on body #fx .fx-next :is(small,h2,.fx-nm,.fx-nm *){color:#fff!important}
-  html.fx-on body #fx .fx-next small{opacity:.9;font-size:13.5px}
+  html.fx-on body #fx .fx-next small{opacity:.9;font-size:14px}
   html.fx-on body #fx .fx-next h2{font-size:28px!important;font-weight:900!important;line-height:1.3;margin:6px 0 6px!important}
-  html.fx-on body #fx .fx-next .fx-nm{opacity:.85;font-size:14.5px}
+  html.fx-on body #fx .fx-next .fx-nm{opacity:.85;font-size:15px}
   html.fx-on body #fx .fx-next .fx-prog{background:rgba(255,255,255,.22)!important}
   html.fx-on body #fx .fx-next .fx-prog i{background:#fff!important}
   html.fx-on body #fx .fx-next .fx-nact{margin-top:auto;padding-top:18px}
@@ -472,14 +472,14 @@ html.fx-skin .ov2 .ov-hero{display:flex;gap:8px;margin-bottom:12px}
 html.fx-skin .ov2 .ov-hero-main,html.fx-skin .ov2 .ov-hero.now,html.fx-skin .ov2 .ov-hero.empty{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:18px;border:0;cursor:pointer;font:inherit;text-align:start;color:#fff;
   background:radial-gradient(140% 120% at 0% 0%,color-mix(in srgb,var(--b2) 70%,transparent) 0,transparent 50%),linear-gradient(135deg,var(--h1),var(--h2) 60%,var(--h3))}
 html.fx-skin .ov2 .ov-hero.empty{background:var(--dlg-in);color:var(--dlg-tx)}
-html.fx-skin .ov2 .ov-k{font-size:12.5px;font-weight:700;opacity:.85}
+html.fx-skin .ov2 .ov-k{font-size:13px;font-weight:700;opacity:.85}
 html.fx-skin .ov2 .ov-hero b{font-size:22px;font-weight:900;line-height:1.3}
 html.fx-skin .ov2 .ov-hero small{font-size:13px;opacity:.88}
 html.fx-skin .ov2 .ov-map{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 8px;border-radius:18px;cursor:pointer;font:inherit;text-align:center;
   background:var(--dlg-in);border:1px solid var(--dlg-ln);color:var(--dlg-tx)}
 html.fx-skin .ov2 .ov-map span{font-size:20px}
 html.fx-skin .ov2 .ov-map b{font-size:13px;font-weight:800;line-height:1.3}
-html.fx-skin .ov2 .ov-map small{font-size:11.5px;color:var(--dlg-mu)}
+html.fx-skin .ov2 .ov-map small{font-size:12px;color:var(--dlg-mu)}
 
 /* 3 حلقات */
 html.fx-skin .ov2 .ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -490,20 +490,20 @@ html.fx-skin .ov2 .ov-ring .bg{stroke:var(--dlg-ln)}
 html.fx-skin .ov2 .ov-ring.g .fg{stroke:hsl(var(--h,200),75%,58%)}
 html.fx-skin .ov2 .ov-ring.a .fg{stroke:#10b981}
 html.fx-skin .ov2 .ov-ring.a.low .fg{stroke:#f59e0b}
-html.fx-skin .ov2 .ov-st:not(.t) b{position:absolute;top:12px;inset-inline:0;height:52px;line-height:52px;text-align:center;font-size:13.5px;font-weight:800;font-family:'SSNum',var(--font-ui)}
-html.fx-skin .ov2 .ov-st small{font-size:11.5px;color:var(--dlg-mu);text-align:center;line-height:1.35;margin-top:4px}
+html.fx-skin .ov2 .ov-st:not(.t) b{position:absolute;top:12px;inset-inline:0;height:52px;line-height:52px;text-align:center;font-size:14px;font-weight:800;font-family:'SSNum',var(--font-ui)}
+html.fx-skin .ov2 .ov-st small{font-size:12px;color:var(--dlg-mu);text-align:center;line-height:1.35;margin-top:4px}
 html.fx-skin .ov2 .ov-st.t .ov-num{height:52px;line-height:52px;font-size:30px;font-weight:900;font-family:'SSNum',var(--font-ui)}
-html.fx-skin .ov2 .ov-st.t b{font-size:12.5px;font-weight:800;margin-top:-4px}
+html.fx-skin .ov2 .ov-st.t b{font-size:13px;font-weight:800;margin-top:-4px}
 html.fx-skin .ov2 .ov-st.t.late .ov-num{color:#f87171}
 
 /* أسطر */
 html.fx-skin .ov2 .ov-rows{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--dlg-ln);margin-bottom:12px}
 html.fx-skin .ov2 .ov-row{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border:0;background:var(--dlg-in);cursor:pointer;font:inherit;color:var(--dlg-tx);text-align:start}
 html.fx-skin .ov2 .ov-row + .ov-row{border-top:1px solid var(--dlg-ln)}
-html.fx-skin .ov2 .ov-ri{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:var(--dlg-ln);font-size:17px}
+html.fx-skin .ov2 .ov-ri{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--dlg-ln);font-size:17px}
 html.fx-skin .ov2 .ov-rt{flex:1;min-width:0;display:flex;flex-direction:column}
-html.fx-skin .ov2 .ov-rt b{font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.fx-skin .ov2 .ov-rt small{font-size:12.5px;color:var(--dlg-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fx-skin .ov2 .ov-rt b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fx-skin .ov2 .ov-rt small{font-size:13px;color:var(--dlg-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fx-skin .ov2 .ov-row em{flex:none;font-style:normal;font-size:13px;font-weight:800;color:var(--dlg-mu)}
 html.fx-skin .ov2 .ov-row.soon em{color:#f59e0b}
 html.fx-skin .ov2 .ov-row.hint em{color:var(--b2)}
@@ -516,32 +516,32 @@ html.fx-skin .ov2 .hub-ov-actions .btn{flex:1;min-height:46px}
    ===================================================================== */
 html.fx-skin .hub-sheet .hub-sec:not(.ov2){margin:0 0 20px}
 html.fx-skin .hub-sheet .hub-sec > h4{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:16px;font-weight:800;color:var(--dlg-tx)}
-html.fx-skin .hub-sheet .hub-sec > h4 .muted{font-size:12.5px;font-weight:700;color:var(--dlg-mu)}
+html.fx-skin .hub-sheet .hub-sec > h4 .muted{font-size:13px;font-weight:700;color:var(--dlg-mu)}
 html.fx-skin .hub-sheet .hub-sec > h4 .muted.ok{color:#10b981}
 /* القوائم: صفوف بمسافات وخطوط فاصلة داخل إطار واحد */
 html.fx-skin .hub-sheet :is(.hub-list,.hub-rows){display:flex;flex-direction:column;border:1px solid var(--dlg-ln);border-radius:16px;overflow:hidden;margin-bottom:10px;background:var(--dlg-in)}
 html.fx-skin .hub-sheet :is(.hub-li,.hub-row){display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;border:0;background:none;color:var(--dlg-tx);font:inherit;text-align:start;width:100%}
 html.fx-skin .hub-sheet :is(.hub-li,.hub-row) + :is(.hub-li,.hub-row){border-top:1px solid var(--dlg-ln)}
 html.fx-skin .hub-sheet button.hub-li{cursor:pointer}
-html.fx-skin .hub-sheet .hub-li-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14.5px;font-weight:700;line-height:1.45}
-html.fx-skin .hub-sheet .hub-li-main small{font-size:12.5px;font-weight:500;color:var(--dlg-mu)}
+html.fx-skin .hub-sheet .hub-li-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px;font-weight:700;line-height:1.45}
+html.fx-skin .hub-sheet .hub-li-main small{font-size:13px;font-weight:500;color:var(--dlg-mu)}
 html.fx-skin .hub-sheet .hub-li-main small.bad,html.fx-skin .hub-sheet .hub-li-main small.late{color:#f87171}
 html.fx-skin .hub-sheet :is(.hub-li,.hub-row) > b{flex:none;font-weight:800;font-family:'SSNum',var(--font-ui);font-size:15px}
 html.fx-skin .hub-sheet .hub-row > span{flex:1;font-weight:700}
 /* محاضرات المادة (تبويب الخطة): اليوم عريض والوقت والقاعة تحت بعض */
 html.fx-skin .hub-sheet #hs-sched .hub-li{justify-content:space-between}
 html.fx-skin .hub-sheet #hs-sched .hub-li > span{display:flex;align-items:center;gap:8px;min-width:0}
-html.fx-skin .hub-sheet #hs-sched .hub-li .muted{font-size:12.5px;color:var(--dlg-mu)}
+html.fx-skin .hub-sheet #hs-sched .hub-li .muted{font-size:13px;color:var(--dlg-mu)}
 /* دائرة إنجاز المهمة وأزرار صغيرة */
 html.fx-skin .hub-sheet .hub-check{flex:none;width:28px;height:28px;min-width:28px;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--dlg-tx) 30%,transparent);background:none;color:transparent;font-size:0;cursor:pointer;position:relative}
 html.fx-skin .hub-sheet .hub-check::after{content:"";position:absolute;inset:-9px}
 html.fx-skin .hub-sheet .hub-li.done .hub-check,html.fx-skin .hub-sheet .hub-check[aria-pressed=true]{background:linear-gradient(135deg,var(--b1),var(--b2));border-color:transparent}
 html.fx-skin .hub-sheet .hub-li.done .hub-li-main{opacity:.55;text-decoration:line-through}
-html.fx-skin .hub-sheet .hub-mini{flex:none;width:36px;height:36px;min-width:36px;padding:0;border-radius:11px;border:0;background:color-mix(in srgb,var(--dlg-tx) 6%,transparent);color:var(--dlg-mu);display:grid;place-items:center;font-size:14px;cursor:pointer}
+html.fx-skin .hub-sheet .hub-mini{flex:none;width:36px;height:36px;min-width:36px;padding:0;border-radius:12px;border:0;background:color-mix(in srgb,var(--dlg-tx) 6%,transparent);color:var(--dlg-mu);display:grid;place-items:center;font-size:14px;cursor:pointer}
 html.fx-skin .hub-sheet .hub-pill{flex:none;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--dlg-tx) 7%,transparent)}
 html.fx-skin .hub-sheet .hub-pill.ok{background:rgba(16,185,129,.16);color:#34d399}
 /* الحالات الفاضية والأزرار تحت كل قسم */
-html.fx-skin .hub-sheet .hub-empty{padding:14px;border-radius:16px;border:1px dashed var(--dlg-inb);color:var(--dlg-mu);font-size:13.5px;line-height:1.7;margin-bottom:10px}
+html.fx-skin .hub-sheet .hub-empty{padding:14px;border-radius:16px;border:1px dashed var(--dlg-inb);color:var(--dlg-mu);font-size:14px;line-height:1.7;margin-bottom:10px}
 html.fx-skin .hub-sheet .hub-sec:not(.ov2) > .btn,html.fx-skin .hub-sheet .hub-sec .hub-actions.inline{margin-top:4px}
 html.fx-skin .hub-sheet .hub-sec .hub-actions.inline{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:700px){
@@ -549,15 +549,15 @@ html.fx-skin .hub-sheet .hub-sec .hub-actions.inline{display:flex;gap:8px;flex-w
 }
 html.fx-skin .hub-sheet .hub-sec .btn:not(.btn-ghost):not(.btn-danger):not(.hub-ct-go){background:color-mix(in srgb,var(--b1) 16%,transparent)!important;color:var(--dlg-tx)!important;border:1px solid color-mix(in srgb,var(--b1) 40%,transparent)!important;font-weight:800}
 /* الملفات */
-html.fx-skin .hub-sheet #hs-files .u-empty{padding:14px;border-radius:16px;border:1px dashed var(--dlg-inb);font-size:13.5px;line-height:1.7}
+html.fx-skin .hub-sheet #hs-files .u-empty{padding:14px;border-radius:16px;border:1px dashed var(--dlg-inb);font-size:14px;line-height:1.7}
 html.fx-skin .hub-sheet #hs-files .upload-course-btn{width:100%;min-height:48px;border-radius:14px;margin-top:8px}
 
 /* (178) «خطتي اليوم» (النافذة): أهدى — أزرار البنود أصغر، واقتراحات الإضافة بتظهر بس لما تكتب */
-html.fx-skin .dp-sheet .dp-ic{width:34px!important;height:34px!important;min-width:34px;border-radius:11px!important;background:color-mix(in srgb,var(--dlg-tx) 5%,transparent)!important;border:0!important;font-size:12px!important;color:var(--dlg-mu)!important}
+html.fx-skin .dp-sheet .dp-ic{width:34px!important;height:34px!important;min-width:34px;border-radius:12px!important;background:color-mix(in srgb,var(--dlg-tx) 5%,transparent)!important;border:0!important;font-size:12px!important;color:var(--dlg-mu)!important}
 html.fx-skin .dp-sheet .dp-course:not(:focus-within) .dp-chips{display:none}
 html.fx-skin .dp-sheet .dp-add{display:flex;gap:8px;align-items:center}
 html.fx-skin .dp-sheet .dp-add .btn{min-height:46px!important;min-width:46px;padding:0 14px!important}
-html.fx-skin .dp-sheet .dp-hist small{color:var(--dlg-mu);font-size:12.5px}
+html.fx-skin .dp-sheet .dp-hist small{color:var(--dlg-mu);font-size:13px}
 html.fx-skin .dp-sheet .dp-course{border-radius:18px!important}
 
 /* (178) نافذة «إضافة جدول»: الإحصائيات ما تطلع برّا، الأيام بالعربي بحجم مريح، وأزرار الأسفل أكبر */
@@ -572,12 +572,12 @@ html.fx-skin .stt-modal .stt-footer :is(.stt-btn,button){min-height:46px}
 
 /* (178) «خطة مراجعة الامتحانات»: خيارات بسطر، ملخّص كشارات، وكل يوم بطاقة فيها التاريخ وبنوده */
 html.fx-skin .hub-sheet .plan-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-html.fx-skin .hub-sheet .plan-opts label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--dlg-mu)}
+html.fx-skin .hub-sheet .plan-opts label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--dlg-mu)}
 html.fx-skin .hub-sheet .plan-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 html.fx-skin .hub-sheet .plan-chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:10px;background:var(--dlg-in);border:1px solid var(--dlg-ln);line-height:1.5}
 html.fx-skin .hub-sheet .plan-days{display:flex;flex-direction:column;gap:8px}
 html.fx-skin .hub-sheet .plan-day{padding:10px 12px;border-radius:16px;background:var(--dlg-in);border:1px solid var(--dlg-ln)}
-html.fx-skin .hub-sheet .plan-date{font-size:12.5px;font-weight:800;color:var(--dlg-mu);margin-bottom:6px}
+html.fx-skin .hub-sheet .plan-date{font-size:13px;font-weight:800;color:var(--dlg-mu);margin-bottom:6px}
 html.fx-skin .hub-sheet .plan-date bdi{font-weight:600;opacity:.8}
 html.fx-skin .hub-sheet .plan-items{display:flex;flex-direction:column;gap:6px}
 html.fx-skin .hub-sheet .plan-item{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;line-height:1.5;padding-inline-start:10px;border-inline-start:3px solid color-mix(in srgb,var(--b1) 60%,transparent)}
@@ -594,7 +594,7 @@ html.fx-on body #fx .fx-att .fx-tb{flex:1;display:flex;flex-direction:column;gap
 html.fx-on body #fx .fx-att .fx-tb > b{font-size:16px}
 html.fx-on body #fx .fx-att .fx-row-act{display:flex;gap:8px;margin-top:auto}
 html.fx-on body #fx .fx-att .fx-row-act .fx-btn{flex:1;min-height:44px}
-html.fx-on body #fx .fx-attc{align-self:flex-start;margin-top:4px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mu)}
+html.fx-on body #fx .fx-attc{align-self:flex-start;margin-top:4px;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mu)}
 html.fx-on body #fx .fx-attc.ok{background:rgba(16,185,129,.15);color:#34d399}
 html.fx-on body #fx .fx-attc.warn{background:rgba(245,158,11,.15);color:#fbbf24}
 html.fx-on body #fx .fx-attc.bad{background:rgba(244,63,94,.15);color:#fb7185}
@@ -608,7 +608,7 @@ html.fx-on body #fx .fx-gpa-empty{display:block;font-size:14px!important;font-we
   html.fx-on body #fx .cm-guide-btn{min-height:48px!important;padding:8px 12px!important;gap:10px!important}
   html.fx-on body #fx .cm-guide-tx small{font-size:12px!important}
   html.fx-on body #fx .cm-layers{gap:6px!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
-  html.fx-on body #fx .cm-layers button{flex:none;min-height:36px!important;padding:0 12px!important;font-size:12.5px!important}
+  html.fx-on body #fx .cm-layers button{flex:none;min-height:36px!important;padding:0 12px!important;font-size:13px!important}
   html.fx-on body #fx .cm-svg{max-height:72vh!important;min-height:420px}
 }
 
@@ -631,7 +631,7 @@ html.fx-on body #fx .tg-e.unl{stroke:#f59e0b;stroke-width:2.6;opacity:1}
 html.fx-on body #fx .fx-tg .fx-tn{position:absolute;display:flex!important;align-items:center;gap:8px;height:50px;padding:6px 10px!important;margin:0!important;border-radius:14px!important;font:inherit;text-align:start;cursor:pointer;
   background:var(--card)!important;border:1.5px solid color-mix(in srgb,var(--tx) 14%,transparent)!important;color:var(--tx);box-shadow:0 6px 14px -10px rgba(0,0,0,.6)!important;outline:0!important;transition:opacity .2s,transform .15s}
 html.fx-on body #fx.light .fx-tg .fx-tn{background:#fff!important;box-shadow:0 6px 14px -10px rgba(30,30,80,.35)!important}
-html.fx-on body #fx .fx-tg .fx-tn span{flex:1;min-width:0;font-size:12.5px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;max-width:none!important}
+html.fx-on body #fx .fx-tg .fx-tn span{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal!important;max-width:none!important}
 html.fx-on body #fx .fx-tg .tn-dot{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:900;color:#fff;border:3px solid var(--card);box-shadow:0 0 0 2px var(--dc)}
 html.fx-on body #fx.light .fx-tg .tn-dot{border-color:#fff}
 html.fx-on body #fx .tn-dot.t-u,html.fx-on body #fx .fx-tg-key .k-u{--dc:#2563eb;background:#2563eb}
@@ -655,7 +655,7 @@ html.fx-on body #fx .fx-tg .fx-tn.qhide{display:flex!important;opacity:.12}
 html.fx-on body #fx .fx-tg .fx-tn:active{transform:scale(.97)}
 html.fx-on body #fx .fx-tg .fx-tn:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--b1) 55%,transparent)!important}
 /* مفتاح الألوان */
-html.fx-on body #fx .fx-tg-key{display:flex;flex-wrap:wrap;gap:14px;margin:10px 4px 14px;font-size:12.5px;font-weight:700;color:var(--mu)}
+html.fx-on body #fx .fx-tg-key{display:flex;flex-wrap:wrap;gap:14px;margin:10px 4px 14px;font-size:13px;font-weight:700;color:var(--mu)}
 html.fx-on body #fx .fx-tg-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
 /* بطاقة المادة المختارة: ثابتة تحت الشاشة وإنت بتتصفّح الرسمة */
 html.fx-on body #fx .fx-main[data-v="tree"] .fx-tinfo{position:sticky;bottom:12px;z-index:6;box-shadow:0 -10px 30px -12px rgba(0,0,0,.6)!important;border-color:color-mix(in srgb,var(--ac) 40%,transparent)!important}
@@ -668,7 +668,7 @@ html.fx-on body #fx .fx-tg-lone h3 small{font-size:12px;color:var(--mu)}
 html.fx-on body #fx .fx-tg-chips{display:flex;flex-wrap:wrap;gap:6px}
 html.fx-on body #fx .fx-tchip{display:inline-flex!important;align-items:center;gap:7px;width:auto!important;min-height:38px;padding:5px 12px 5px 10px!important;border-radius:12px!important;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
   background:color-mix(in srgb,var(--tx) 4%,transparent)!important;border:1.5px solid color-mix(in srgb,var(--tx) 12%,transparent)!important;color:var(--tx)}
-html.fx-on body #fx .fx-tchip .tn-dot{flex:none;width:14px;height:14px;border-radius:50%;font-style:normal;font-size:9px;color:#fff;display:grid;place-items:center}
+html.fx-on body #fx .fx-tchip .tn-dot{flex:none;width:14px;height:14px;border-radius:50%;font-style:normal;font-size:11px;color:#fff;display:grid;place-items:center}
 html.fx-on body #fx .fx-tchip.st-done{background:color-mix(in srgb,#10b981 14%,transparent)!important;border-color:rgba(16,185,129,.5)!important}
 html.fx-on body #fx .fx-tchip.st-done .tn-dot{background:#10b981}
 html.fx-on body #fx .fx-tchip.st-cur{border-color:var(--ac)!important}
@@ -681,7 +681,7 @@ html.fx-on body #fx .fx-tinfo .ti-head{display:flex;align-items:center;gap:12px;
 html.fx-on body #fx .fx-tinfo .ti-head .tn-dot{flex:none;width:16px;height:16px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--dc)}
 html.fx-on body #fx .fx-tinfo .ti-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 html.fx-on body #fx .fx-tinfo .ti-t b{font-size:19px;font-weight:900;line-height:1.3}
-html.fx-on body #fx .fx-tinfo .ti-t small{font-size:12.5px;color:var(--mu)}
+html.fx-on body #fx .fx-tinfo .ti-t small{font-size:13px;color:var(--mu)}
 html.fx-on body #fx .fx-tinfo .ti-st{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--mu)}
 html.fx-on body #fx .fx-tinfo .ti-st.st-done{background:rgba(16,185,129,.16);color:#34d399}
 html.fx-on body #fx .fx-tinfo .ti-st.st-cur{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--ac)}
@@ -690,17 +690,57 @@ html.fx-on body #fx .fx-tinfo .ti-x{flex:none;width:36px;height:36px;border-radi
 html.fx-on body #fx .fx-tinfo .ti-d{margin:0 0 12px;font-size:14px;line-height:1.7;color:var(--tx);opacity:.9}
 html.fx-on body #fx .fx-tinfo .ti-rel{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 html.fx-on body #fx .fx-tinfo .ti-r{display:flex;align-items:flex-start;gap:10px}
-html.fx-on body #fx .fx-tinfo .ti-k{flex:none;width:78px;padding-top:6px;font-size:12.5px;font-weight:800;color:var(--mu)}
+html.fx-on body #fx .fx-tinfo .ti-k{flex:none;width:78px;padding-top:6px;font-size:13px;font-weight:800;color:var(--mu)}
 html.fx-on body #fx .fx-tinfo .ti-k::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
 html.fx-on body #fx .fx-tinfo .k-pre::before{background:#3b82f6}
 html.fx-on body #fx .fx-tinfo .k-unl::before{background:#f59e0b}
 html.fx-on body #fx .fx-tinfo .ti-cs{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-html.fx-on body #fx .fx-tinfo .ti-c{min-height:32px;padding:4px 11px;border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--tx);background:color-mix(in srgb,var(--tx) 5%,transparent);border:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
+html.fx-on body #fx .fx-tinfo .ti-c{min-height:32px;padding:4px 11px;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--tx);background:color-mix(in srgb,var(--tx) 5%,transparent);border:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
 html.fx-on body #fx .fx-tinfo .ti-c.pre{border-color:rgba(59,130,246,.5)}
 html.fx-on body #fx .fx-tinfo .ti-c.unl{border-color:rgba(245,158,11,.5)}
 html.fx-on body #fx .fx-tinfo .ti-c.ok{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.45)}
-html.fx-on body #fx .fx-tinfo .ti-none{padding-top:6px;font-size:12.5px;color:var(--mu)}
+html.fx-on body #fx .fx-tinfo .ti-none{padding-top:6px;font-size:13px;color:var(--mu)}
 html.fx-on body #fx .fx-tinfo .ti-hint{margin:0 0 12px;font-size:13px;color:#fbbf24}
 html.fx-on body #fx .fx-tinfo .ti-acts{display:flex;gap:8px;flex-wrap:wrap}
 html.fx-on body #fx .fx-tinfo .ti-acts .fx-btn{flex:0 0 auto!important;width:auto!important;min-height:42px;padding:0 18px!important}
 @media (max-width:820px){html.fx-on body #fx .fx-tinfo .ti-acts .fx-btn{flex:1 1 0!important}}
+
+/* (179) وصول: منطقة لمس 44px لروابط العناوين الصغيرة (بدون ما يتغيّر شكلها) */
+html.fx-on body #fx :is(.fx-sec,.fx-plan2,.fx-glass) > h3 .fx-link{position:relative}
+html.fx-on body #fx :is(.fx-sec,.fx-plan2,.fx-glass) > h3 .fx-link::after{content:"";position:absolute;inset:-10px -4px}
+/* وصول: رقم الامتحان القريب أبيض على برتقالي أغمق (كان 2.9:1) */
+html.fx-on body #fx .fx-exam.soon .fx-cnt{background:linear-gradient(160deg,#c2410c,#9a3412)!important;color:#fff!important}
+
+/* (179) بطاقة المحاضرة بالفاتح على الكمبيوتر كمان (كانت بيضا ونصها أبيض — بس التلفون كان متزبّط) */
+html.fx-on body #fx.light .fx-next{background:radial-gradient(140% 120% at 0% 0%,var(--b2) 0,transparent 45%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))!important;color:#fff!important;
+  box-shadow:0 20px 40px -20px color-mix(in srgb,var(--h1) 75%,transparent)!important}
+/* (179) تباين بالفاتح: العنبري «قريب» والمحاضرات اللي خلصت كانوا باهتين (2.6–2.9) */
+html.fx-on body #fx.light :is(.fx-lnw.soon,.fx-pl-st){color:#a35a00!important}
+html.fx-on body #fx.light .fx-ln.past{color:var(--mu)}
+/* (179) الكمبيوتر: جدول اليوم والمهام والامتحانات يبيّنوا بدون تمرير — بطاقة الخطة بطول محدود، ونصيحة الوقت/التنبيه تنزل تحتهم */
+@media (min-width:1100px){
+  html.fx-on body #fx .fx-main[data-v="today"] .fx-trow .fx-plan2{max-height:330px;overflow:auto;scrollbar-width:thin}
+  html.fx-on body #fx .fx-main[data-v="today"] > :is(.fx-brief,.fx-coach){order:5}
+}
+/* (179) تبديل الصفحات أسرع: البطاقات بتطلع سوا خلال 0.22 ث (كانت متتالية لحد ~0.6 ث فالصفحة تبيّن فاضية لحظة) */
+html.fx-on body #fx .fx-main.anim>*,html.fx-on body #fx .fx-main.anim :is(.fx-trow,.fx-tiles)>*,html.fx-on body #fx .fx-main.anim .fx-mrow{animation-duration:.22s!important;animation-delay:0s!important}
+/* (179) «ابدأ» بدل «0 د» ببطاقة التركيز */
+html.fx-on body #fx .fx-hs.zero .fx-hgo{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 8px 18px -10px var(--b1)}
+html.fx-on body #fx .fx-hs.zero .fx-hsv b{color:var(--b1)}
+html.fx-on body #fx .fx-hs.h2.zero .fx-hsv b{color:var(--tx)}
+/* (179) زر «+» العائم: بيختفي وإنت نازل + مسافة تحت المحتوى عشان ما يغطي آخر بطاقة */
+@media (max-width:820px){
+  html.fx-on body #fx .mx-fabwrap{transition:transform .25s cubic-bezier(.22,1,.36,1),opacity .2s}
+  html.fx-on body #fx .mx-fabwrap.mx-hide{transform:translateY(24px) scale(.6);opacity:0;pointer-events:none}
+  html.fx-on body #fx .fx-main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (prefers-reduced-motion:reduce){html.fx-on body #fx .mx-fabwrap{transition:none}}
+/* (179) أيقونات أسفل القائمة الجانبية بأسمائها (كانت أيقونات بلا كلام) */
+html.fx-on body #fx .fx-sicons{display:flex;gap:4px}
+html.fx-on body #fx .fx-sicons .fx-ib{width:auto!important;min-width:52px;height:auto!important;min-height:48px;padding:6px 6px 4px!important;border-radius:12px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+html.fx-on body #fx .fx-sicons .fx-ib small{font-size:11px;font-weight:700;color:var(--mu);line-height:1}
+html.fx-on body #fx .fx-sicons .fx-ib:hover small{color:var(--tx)}
+/* (179) سطر «بعدها» بالتذكرة */
+html.fx-on body #fx .fx-ticket .fx-tk-after{display:block;margin-top:10px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.92);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fx-on body #fx .fx-ticket .fx-tk-after em{font-style:normal;font-weight:800;color:var(--sand,#e8bd6a);margin-inline-end:4px}
+@media (min-width:821px){html.fx-on body #fx .fx-ticket .fx-tk-main{display:flex;flex-direction:column}html.fx-on body #fx .fx-ticket .fx-nact{margin-top:auto!important;padding-top:12px}}

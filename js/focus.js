@@ -125,8 +125,8 @@
     else if(todayT){ what = 'خلّص «' + todayT.title + '» — آخر موعد اليوم'; course = todayT.course || ''; }
     else { var nx = list.filter(function(e){ return e.start >= g[1]; })[0]; what = nx ? 'حضّر لمحاضرة ' + nx.name : 'راجع محاضرات اليوم وثبّتها'; course = nx ? nx.name : ''; }
     var len = g[1] - g[0], now = g[0] <= nm + 5;
-    return '<div class="fx-brief"><span class="fx-brief-ic">' + ic('spark') + '</span><span class="fx-brief-t"><small>' + (now ? 'هسا عندك فراغ' : 'أفضل وقت تذاكر اليوم') + '</small><b><span dir="ltr">' + hm(g[0]) + ' – ' + hm(g[1]) + '</span> · ' + dur(len) + '</b><em>' + esc(what) + '</em></span>' +
-      '<span class="fx-brief-a"><button type="button" class="fx-nbtn p" data-fx="study"' + (course ? ' data-c="' + esc(course) + '"' : '') + '>' + ic('play') + (now ? 'ابدأ هسا' : 'ابدأ') + '</button><button type="button" class="fx-nbtn g" data-fx="askai" data-v="خطّطلي باقي يومي">' + ic('spark') + 'خطّطلي</button></span></div>';
+    return '<div class="fx-brief"><span class="fx-brief-ic">' + ic('spark') + '</span><span class="fx-brief-t"><small>' + (now ? 'هلّق عندك فراغ' : 'أفضل وقت تذاكر اليوم') + '</small><b><span dir="ltr">' + hm(g[0]) + ' – ' + hm(g[1]) + '</span> · ' + dur(len) + '</b><em>' + esc(what) + '</em></span>' +
+      '<span class="fx-brief-a"><button type="button" class="fx-nbtn p" data-fx="study"' + (course ? ' data-c="' + esc(course) + '"' : '') + '>' + ic('play') + (now ? 'ابدأ هلّق' : 'ابدأ') + '</button><button type="button" class="fx-nbtn g" data-fx="askai" data-v="خطّطلي باقي يومي">' + ic('spark') + 'خطّطلي</button></span></div>';
   }
   /* فتح المساعد وإرسال سؤال (بيحمّل المساعد لو لسا ما تحمّل) */
   function askAI(text){ if(W.Assistant) W.Assistant.open(text || ''); }
@@ -147,8 +147,11 @@
     var ex = upcomingExams()[0], en = ex ? dayDiff(ex.date) : null, ep = en === null ? 0 : Math.max(6, Math.round((1 - Math.min(en, 30) / 30) * 100));
     function card(v, cls, rg, val, lbl, sub){ return '<button type="button" class="fx-hs ' + cls + '" data-fx="go" data-v="' + v + '">' + rg + '<span class="fx-hsv"><b>' + val + '</b><em>' + lbl + '</em><small>' + sub + '</small></span></button>'; }
     return '<div class="fx-hstats">' +
-      card('timer', 'h1', ring(fp, 'a'), dur(f.min) || '0 د', 'تركيز اليوم', fp >= 100 ? 'حقّقت هدفك 🎉' : 'من هدف ' + dur(f.goal)) +
-      card('tasks', 'h2', ring(wp, 'b'), wd + '/' + wk.length, 'مهام الأسبوع', wk.length ? (wp >= 100 ? 'خلصتهم كلهم 👏' : (wk.length - wd) + ' باقيات') : 'ما في مهام هالأسبوع') +
+      /* (179) بدل «0 د» و«0/2» المحبطين: دعوة لخطوة صغيرة */
+      (f.min > 0 ? card('timer', 'h1', ring(fp, 'a'), dur(f.min), 'تركيز اليوم', fp >= 100 ? 'حقّقت هدفك 🎉' : 'من هدف ' + dur(f.goal))
+                 : card('timer', 'h1 zero', '<span class="fx-hgo" aria-hidden="true">▶</span>', 'ابدأ', 'جلسة تركيز', '25 د بتكفي للبداية')) +
+      (wk.length && !wd ? card('tasks', 'h2 zero', ring(0, 'b'), String(wk.length), wk.length === 1 ? 'مهمة هالأسبوع' : 'مهام هالأسبوع', 'ابدأ بأسهل وحدة')
+                 : card('tasks', 'h2', ring(wp, 'b'), wd + '/' + wk.length, 'مهام الأسبوع', wk.length ? (wp >= 100 ? 'خلصتهم كلهم 👏' : (wk.length - wd) + ' باقيات') : 'ما في مهام هالأسبوع')) +
       card('exams', 'h3', ring(ep, 'c'), en === null ? '—' : en === 0 ? 'اليوم' : String(en), en === null ? 'امتحانات' : en === 0 ? 'امتحان!' : (en === 1 ? 'يوم' : en <= 10 ? 'أيام' : 'يوم') + ' للامتحان', ex ? esc(String(ex.name || 'امتحان').slice(0, 26)) : 'ما في امتحانات قريبة') +
       '</div>';
   }
@@ -183,13 +186,16 @@
       nx = '<div class="fx-next fx-ticket" style="--h:' + hue(Lc.name) + '"><div class="fx-tk-main"><small>' + (curL ? 'جارية الآن · باقي ' + dur(curL.end - nm) : 'حصتك الجاية بعد ' + dur(next.start - nm)) + '</small><h2>' + esc(Lc.name) + '</h2><span class="fx-nm"><span dir="ltr">' + hm(Lc.start) + ' – ' + hm(Lc.end) + '</span>' + (place(Lc) ? ' · ' + esc(place(Lc)) : '') + '</span>' +
         (curL ? '<i class="fx-prog"><i style="width:' + Math.round((nm - curL.start) / (curL.end - curL.start) * 100) + '%"></i></i>' : '') +
         (att && att.done ? '<span class="fx-nm fx-attok">✔ سُجّل حضورك</span>' : '') +
+        /* (179) «بعدها»: المحاضرة اللي بعد هاي — مفيدة وبتعبّي فراغ البطاقة على الكمبيوتر */
+        (function(){ var af = list.filter(function(e){ return e !== Lc && e.start > Lc.start; })[0]; if(!af) return '<span class="fx-tk-after">آخر محاضرة اليوم 🎉</span>';
+          return '<span class="fx-tk-after"><em>بعدها</em> ' + esc(af.name) + ' · <span dir="ltr">' + hm(af.start) + '</span>' + (place(af) ? ' · ' + esc(place(af)) : '') + (af.start - Lc.end >= 30 ? ' · فراغ ' + dur(af.start - Lc.end) : '') + '</span>'; })() +
         '<div class="fx-nact">' + (att && !att.done ? nbtn('p', 'attnow', ic('tick') + 'حضرت', ' data-n="' + esc(att.name) + '" data-k="' + esc(att.key) + '"') + nbtn('g', 'course', 'المادة', ' data-n="' + esc(Lc.name) + '"') : nbtn('p', 'course', 'افتح المادة', ' data-n="' + esc(Lc.name) + '"') + nbtn('g', 'study', ic('play') + 'تركيز')) + '</div></div>' + stub + '</div>';
     } else if(pItem){
       nx = '<div class="fx-next" style="--h:' + hue(pItem.c) + '"><small>خطوتك الجاية</small><h2>' + esc(pItem.t) + '</h2><span class="fx-nm">' + esc(pItem.c) + ' · 25 دقيقة تكفي</span>' +
-        '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'ابدأ هلق', ' data-k="' + esc(pItem.k) + '" data-c="' + esc(pItem.c) + '"') + nbtn('g', 'dpt', ic('tick') + 'خلصت', ' data-k="' + esc(pItem.k) + '"') + '</div></div>';
+        '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'ابدأ هلّق', ' data-k="' + esc(pItem.k) + '" data-c="' + esc(pItem.c) + '"') + nbtn('g', 'dpt', ic('tick') + 'خلصت', ' data-k="' + esc(pItem.k) + '"') + '</div></div>';
     } else if(tasks[0]){ var T0 = tasks[0];
       nx = '<div class="fx-next" style="--h:' + hue(T0.course) + '"><small>مهمة مستحقة</small><h2>' + esc(T0.title) + '</h2><span class="fx-nm">' + (T0.course ? esc(T0.course) + ' · ' : '') + when(dayDiff(T0.due)) + '</span>' +
-        '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'ابدأ هلق') + nbtn('g', 'tog', ic('tick') + 'خلصت', ' data-id="' + esc(T0.id) + '"') + '</div></div>';
+        '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'ابدأ هلّق') + nbtn('g', 'tog', ic('tick') + 'خلصت', ' data-id="' + esc(T0.id) + '"') + '</div></div>';
     } else {
       nx = '<div class="fx-next ok"><small>' + (tot ? 'خلّصت يومك' : 'يوم هادي') + '</small><h2>' + (tot ? 'شغل ممتاز، ريّح بالك' : 'ما عليك إشي اليوم') + '</h2><span class="fx-nm">' + (ex[0] ? 'أقرب امتحان: ' + esc(ex[0].name) + ' ' + when(dayDiff(ex[0].date)) : 'استغل الوقت بجلسة تركيز أو ضيف مهمة') + '</span>' +
         '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'جلسة تركيز') + nbtn('g', 'addtask', ic('plus') + 'مهمة') + '</div></div>';
@@ -730,26 +736,20 @@
   /* ---------- ثيمات تصميم الشريط الجانبي: كل ثيم لوحة كاملة (خلفية/شريط/كروت/حدود/تمييز) بنسختين ---------- */
   /* الترتيب: base, side, card, card2, hover, sel, ln, ed, ac */
   var PAL = [
-    ['vivid', 'حيوي', ['#0d1120', '#111628', '#151b2e', '#1b2238', '#1f2740', '#252f4c', '#222a44', '#2c3656', '#8b7bff'], ['#f5f6fb', '#ffffff', '#ffffff', '#f2f3fa', '#eceefa', '#e6e8f8', '#e6e8f2', '#d9dcec', '#6d4dff']],
-    ['neutral', 'محايد', ['#191919', '#202020', '#232323', '#2a2a2a', '#2c2c2c', '#323232', '#2f2f2f', '#373737', '#5b9cf5'], ['#ffffff', '#f7f7f5', '#ffffff', '#f7f7f5', '#efefed', '#e8e8e5', '#ebebe9', '#e2e2df', '#2f6feb']],
-    ['ocean', 'محيط', ['#0f1520', '#131b28', '#16202f', '#1c2738', '#1f2b3d', '#243349', '#223045', '#2a3a52', '#4f9dff'], ['#f8fafd', '#eef3fa', '#ffffff', '#f1f5fb', '#e6eef8', '#dbe6f5', '#e1e8f2', '#d5dfec', '#2563eb']],
-    ['forest', 'غابة', ['#111815', '#151e1a', '#18231e', '#1e2b25', '#213029', '#273830', '#24332c', '#2c3e35', '#3ecf8e'], ['#f7faf8', '#edf4ef', '#ffffff', '#f1f6f2', '#e5efe8', '#d9e8de', '#e0eae3', '#d3e1d7', '#15803d']],
-    ['violet', 'بنفسجي', ['#15131c', '#1a1724', '#1e1a29', '#252032', '#282237', '#2f2841', '#2b253a', '#342d46', '#a78bfa'], ['#faf9fd', '#f2effa', '#ffffff', '#f5f2fc', '#ebe6f8', '#e1daf4', '#e6e1f3', '#dad3ee', '#7c3aed']],
-    ['rose', 'وردي', ['#1a1316', '#21171b', '#251a1f', '#2d2026', '#312329', '#392930', '#35262c', '#3f2e35', '#f472b6'], ['#fdf8fa', '#f9eef2', '#ffffff', '#fbf2f5', '#f5e5ec', '#efd8e2', '#f1e2e8', '#ead3dd', '#db2777']],
-    ['amber', 'عنبري', ['#1a1712', '#201c16', '#241f18', '#2b251d', '#2f2820', '#372f25', '#332c22', '#3d342a', '#f5b544'], ['#fdfbf6', '#f7f1e4', '#ffffff', '#faf5ea', '#f2e9d6', '#ebdfc5', '#eee4d0', '#e4d8bf', '#b45309']],
     ['hashem', 'الهاشمية', ['#0c1420', '#101a29', '#132033', '#18283e', '#1b2c44', '#21354f', '#1e3048', '#283d59', '#3cc2a9'], ['#f1f5f4', '#ffffff', '#ffffff', '#eef4f2', '#e5efec', '#d8e8e3', '#dfe8e5', '#cfdcd8', '#127a6c']],
-    ['mono', 'أبيض وأسود', ['#111111', '#171717', '#1b1b1b', '#222222', '#242424', '#2b2b2b', '#282828', '#303030', '#e9e9e7'], ['#ffffff', '#f5f5f5', '#ffffff', '#f6f6f6', '#ededed', '#e4e4e4', '#e8e8e8', '#dedede', '#111111']]
+    ['vivid', 'حيوي', ['#0d1120', '#111628', '#151b2e', '#1b2238', '#1f2740', '#252f4c', '#222a44', '#2c3656', '#8b7bff'], ['#f5f6fb', '#ffffff', '#ffffff', '#f2f3fa', '#eceefa', '#e6e8f8', '#e6e8f2', '#d9dcec', '#6d4dff']]
   ];
   /* 162+: «حيوي» صار الافتراضي؛ اللي كان على «محايد» (الافتراضي القديم) بينقل مرة وحدة */
   try{ if(lsGet('ss_fx_pal_v2') !== '1'){ if((lsGet('ss_fx_pal') || 'neutral') === 'neutral') lsSet('ss_fx_pal', 'vivid'); lsSet('ss_fx_pal_v2', '1'); } }catch(e){}
-  function curPal(){ var id = lsGet('ss_fx_pal') || 'vivid'; return PAL.filter(function(x){ return x[0] === id; })[0] || PAL[0]; }
+  /* (179) بقي لوحتين بس (الباقي كانوا نسخ شبه متطابقة) و«الهاشمية» صارت الأساسية — نقل مرة وحدة للكل */
+  try{ if(lsGet('ss_fx_pal_v3') !== '1'){ lsSet('ss_fx_pal', 'hashem'); lsSet('ss_fx_pal_v3', '1'); } }catch(e){}
+  function curPal(){ var id = lsGet('ss_fx_pal') || 'hashem'; return PAL.filter(function(x){ return x[0] === id; })[0] || PAL[0]; }
   var BRAND = { vivid: ['#8b5cf6', '#22c3ee', '#6d7bff', '#7c3aed', '#5b5bf5', '#2f80ed', '#fcd34d'], hashem: ['#169482', '#4cc9b0', '#2fb09a', '#0b4a45', '#0f6b61', '#1d3c63', '#e8bd6a'] };
   function hexA(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function applyPal(dark){
     var P = curPal(), c = dark ? P[2] : P[3], h = d.documentElement;
     var V = { '--base': c[0], '--side': c[1], '--card': c[2], '--card2': c[3], '--hover': c[4], '--sel': c[5], '--ln': c[6], '--ed': c[7], '--ac': c[8], '--acs': hexA(c[8], dark ? .16 : .1) };
-    if(P[0] === 'mono'){ V['--pri'] = c[8]; V['--onpri'] = c[0]; }
-    if(root){ Object.keys(V).forEach(function(k){ root.style.setProperty(k, V[k]); }); if(P[0] !== 'mono'){ root.style.removeProperty('--pri'); root.style.removeProperty('--onpri'); } root.setAttribute('data-pal', P[0]); }
+    if(root){ Object.keys(V).forEach(function(k){ root.style.setProperty(k, V[k]); }); root.style.removeProperty('--pri'); root.style.removeProperty('--onpri'); root.setAttribute('data-pal', P[0]); }
     /* (178) ألوان الهوية (التدرّجات والبطاقة الكبيرة) على مستوى الصفحة — النوافذ اللي برّا #fx بتاخذها كمان */
     var B = BRAND[P[0]] || BRAND.vivid; ['--b1', '--b2', '--bm', '--h1', '--h2', '--h3', '--sand'].forEach(function(k, i){ h.style.setProperty(k, B[i]); }); h.setAttribute('data-fxpal', P[0]);
     var D = { '--dlg': c[2], '--dlg2': c[3], '--dlg-ln': c[6], '--dlg-in': c[3], '--dlg-inb': c[7], '--dlg-ac': c[8], '--pal-base': c[0], '--pal-ac': c[8] };
@@ -847,7 +847,7 @@
         cs.map(function(c){ return '<button type="button" class="fx-scrs" data-fx="course" data-n="' + esc(c.name) + '"><i class="fx-dot" style="--h:' + hue(c.name) + '"></i><span>' + esc(c.name) + '</span></button>'; }).join('') + '</div>' : '') +
       '<div class="fx-shd"><span>أدوات</span></div><nav class="fx-sgrp" aria-label="أدوات">' + it('budget', 'wallet', 'الميزانية') + it('timer', 'clock', 'مؤقت التركيز') + it('attendance', 'ucheck', 'الحضور') + it('plan', 'route', 'الخطة الدراسية') + it('more', 'more', 'المزيد') + '</nav>' +
       '<div class="fx-sfoot">' + it('settings', 'gear', 'الإعدادات') +
-        '<span class="fx-sicons"><button type="button" class="fx-ib" data-fx="ai" aria-label="المساعد" title="المساعد الذكي">' + ic('spark') + '</button><button type="button" class="fx-ib" data-fx="mode-cycle" aria-label="المظهر" title="المظهر">' + ic(root && root.classList.contains('light') ? 'sun' : 'moon') + '</button><button type="button" class="fx-ib" data-fx="sync" aria-label="المزامنة" title="المزامنة">' + ic('sync') + '</button></span></div>';
+        '<span class="fx-sicons"><button type="button" class="fx-ib" data-fx="ai" aria-label="المساعد" title="المساعد الذكي">' + ic('spark') + '<small>المساعد</small></button><button type="button" class="fx-ib" data-fx="mode-cycle" aria-label="المظهر" title="المظهر">' + ic(root && root.classList.contains('light') ? 'sun' : 'moon') + '<small>المظهر</small></button><button type="button" class="fx-ib" data-fx="sync" aria-label="المزامنة" title="المزامنة">' + ic('sync') + '<small>المزامنة</small></button></span></div>';
   }
   function build(){
     root = d.createElement('div'); root.id = 'fx'; root.setAttribute('dir', 'rtl');

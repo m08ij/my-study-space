@@ -180,7 +180,7 @@
       else state = '<span class="hub-pill ok">اليوم — بعد ' + until(e.start - st.nowMin) + '</span>';
     } else {
       var ahead = (e.dayIdx - st.dayIdx + 7) % 7;
-      state = '<span class="hub-pill muted">' + (ahead === 1 ? 'غداً' : DA()[e.dayIdx]) + ' · بعد ' + until(ahead * 1440 - st.nowMin + e.start) + '</span>';
+      state = '<span class="hub-pill muted">' + (ahead === 1 ? 'بكرة' : DA()[e.dayIdx]) + ' · بعد ' + until(ahead * 1440 - st.nowMin + e.start) + '</span>';
     }
     var conf = window.getTimetableConflicts ? window.getTimetableConflicts().keys[key] : false;
     var course = findCourse(e.name);

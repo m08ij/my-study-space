@@ -37,6 +37,13 @@
     menu.addEventListener('click', function(e){ var b = e.target.closest('[data-mx]'); if(!b) return; setOpen(false); vib(8); try{ FAB[+b.getAttribute('data-mx')][3](); }catch(err){} });
     d.addEventListener('click', function(e){ if(!menu.hidden && !wrap.contains(e.target)) setOpen(false); });
     d.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !menu.hidden) setOpen(false); });
+    /* (179) الزر بيغطي المحتوى: بيختفي وإنت نازل وبيرجع لما تطلع أو توصل للآخر */
+    var lastY = 0, ticking = false;
+    W.addEventListener('scroll', function(ev){ if(ticking) return; ticking = true; W.requestAnimationFrame(function(){ ticking = false;
+      var el = ev.target && ev.target.nodeType === 1 ? ev.target : (d.scrollingElement || d.documentElement), y = el.scrollTop || 0;
+      var atEnd = el.scrollHeight - y - el.clientHeight < 40, down = y > lastY + 6, up = y < lastY - 6;
+      if(menu.hidden){ if(down && y > 80 && !atEnd) wrap.classList.add('mx-hide'); else if(up || atEnd || y < 80) wrap.classList.remove('mx-hide'); }
+      if(down || up) lastY = y; }); }, { passive: true, capture: true });
   }
 
   /* ---------- 2) النوافذ: سحب لتحت للإغلاق ---------- */

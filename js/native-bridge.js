@@ -194,7 +194,7 @@
     if(!isNative()) return Promise.resolve({ native: false });
     var WB = plugin('WidgetBridge'); if(!WB) return Promise.resolve({ native: true, plugin: false });
     var entries = W.Schedule && W.Schedule.entries ? W.Schedule.entries() : [];
-    var data = widgetData({ now: new Date(), entries: entries, space: W.space || {}, helpers: widgetHelpers(), days: 7, dayplan: W.DayPlan ? W.DayPlan.widget : null });
+    var data = widgetData({ now: new Date(), entries: entries, space: W.space || {}, helpers: widgetHelpers(), days: 14, dayplan: W.DayPlan ? W.DayPlan.widget : null });
     return WB.update({ data: JSON.stringify(data) }).then(function(){ return { native: true, lectures: data.lectures.length }; }, function(e){ return { native: true, error: String(e && e.message || e) }; });
   }
   function openWidgetPicker(){
@@ -380,7 +380,8 @@
     var ub = d.getElementById('updateBtn'); if(ub && !ub._up){ ub._up = true; ub.addEventListener('click', function(){ if(W.closeSettingsMenu) W.closeSettingsMenu(); checkUpdate(true); }); }
     setTimeout(function(){ checkUpdate(false); }, 6000);
     var wb = d.getElementById('widgetBtn'); if(wb && !wb._wg){ wb._wg = true; wb.addEventListener('click', function(){ if(W.closeSettingsMenu) W.closeSettingsMenu(); openWidgetPicker(); }); }
-    d.addEventListener('visibilitychange', function(){ if(d.visibilityState === 'visible'){ pullAttendance(); pullTasks(); pullPlan(); scheduleSoon(); } });
+    d.addEventListener('visibilitychange', function(){ if(d.visibilityState === 'visible'){ pullAttendance(); pullTasks(); pullPlan(); scheduleSoon(); }
+      else if(isNative()){ clearTimeout(tmr); try{ pushWidget(); schedule(); }catch(e){} } });   /* (179) طلعت من التطبيق: نحدّث الودجت فوراً (كان بينتظر 2.5 ث فيضيع آخر تعديل) */
     if(typeof W.saveSpace === 'function' && !W.saveSpace._nb){ var orig = W.saveSpace; W.saveSpace = function(){ var r = orig.apply(this, arguments); scheduleSoon(); return r; }; W.saveSpace._nb = true; }
   }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 1500); }); else setTimeout(init, 1500);

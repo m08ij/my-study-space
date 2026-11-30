@@ -265,7 +265,7 @@
         '</div>' +
         '<input type="text" class="qc-input" id="qcInput" placeholder="مثال: واجب رياضيات يوم الأحد" autocomplete="off">' +
         '<div class="qc-hints">' +
-          '<button class="qc-hint" data-qc-hint="واجب شبكات غدًا">📝 مهمة</button>' +
+          '<button class="qc-hint" data-qc-hint="واجب شبكات بكرة">📝 مهمة</button>' +
           '<button class="qc-hint" data-qc-hint="امتحان شبكات 15/5">⏳ امتحان</button>' +
           '<button class="qc-hint" data-qc-hint="صرفت 20 د أكل">💰 مصروف</button>' +
           '<button class="qc-hint" data-qc-hint="ملاحظة: راجعت الفصل 3">📔 ملاحظة</button>' +

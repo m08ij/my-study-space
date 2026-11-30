@@ -40,7 +40,7 @@
   }
   function dayStartHtml(x){
     var h = x.now.getHours(), greet = h < 12 ? 'صباح الخير' : h < 18 ? 'نهارك سعيد' : 'مساء الخير';
-    var L = x.lectures, lecV = L.length ? String(L.length) : '0', lecS = L.length ? (x.next ? (x.next.now ? 'هسا: ' : 'أولها ') + x.next.start + (x.next.place ? ' · ' + x.next.place : '') : 'خلصت محاضرات اليوم') : 'يوم بلا محاضرات';
+    var L = x.lectures, lecV = L.length ? String(L.length) : '0', lecS = L.length ? (x.next ? (x.next.now ? 'هلّق: ' : 'أولها ') + x.next.start + (x.next.place ? ' · ' + x.next.place : '') : 'خلصت محاضرات اليوم') : 'يوم بلا محاضرات';
     var tkV = String(x.late + x.due), tkS = x.late ? x.late + ' متأخرة' : x.due ? 'مستحقة اليوم' : 'ما في إشي مستعجل';
     var exV = x.exam ? String(x.exam.days) : '—', exS = x.exam ? (x.exam.days === 0 ? 'اليوم! ' : x.exam.days === 1 ? 'بكرة · ' : (x.exam.days <= 10 ? 'أيام · ' : 'يوم · ')) + x.exam.name : 'ما في امتحانات قريبة';
     var top, topC = '';

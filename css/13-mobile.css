@@ -17,7 +17,7 @@
   html.fx-on body #fx .mx-fabmenu{position:absolute;bottom:68px;right:0;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   html.fx-on body #fx .mx-fabmenu[hidden]{display:none}
   html.fx-on body #fx .mx-fabit{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;font:inherit;animation:mxPop .22s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
-  html.fx-on body #fx .mx-fabit span{padding:7px 12px;border-radius:10px;background:var(--card,#151b2e);color:var(--tx,#eef1fb);border:1px solid var(--ed,#2b3350);font-size:13.5px;font-weight:700;box-shadow:0 8px 20px -12px rgba(0,0,0,.7)}
+  html.fx-on body #fx .mx-fabit span{padding:7px 12px;border-radius:10px;background:var(--card,#151b2e);color:var(--tx,#eef1fb);border:1px solid var(--ed,#2b3350);font-size:14px;font-weight:700;box-shadow:0 8px 20px -12px rgba(0,0,0,.7)}
   html.fx-on body #fx .mx-fabit i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:20px;background:var(--card2,#1b2238);border:1px solid var(--ed,#2b3350);box-shadow:0 8px 20px -12px rgba(0,0,0,.7)}
   html.fx-on body #fx .mx-fabwrap.open::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(5,8,18,.45)}
   html.fx-on body:has(.modal-backdrop,.hub-sheet-backdrop,.ocri-overlay,.fx-study,#aiPanel.show) #fx .mx-fabwrap{display:none}
@@ -46,7 +46,7 @@
     width:calc(100% / var(--mx-n,5) * .5);right:calc(100% / var(--mx-n,5) * var(--mx-i,0) + 100% / var(--mx-n,5) * .25);transition:right .32s cubic-bezier(.22,1,.36,1)}
   html.fx-on body #fx .fx-nav button{position:relative}
   html.fx-on body #fx .mx-badge{display:grid;place-items:center;position:absolute;top:4px;left:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;
-    background:#f43f5e;color:#fff;font-style:normal;font-size:10.5px;font-weight:800;box-shadow:0 0 0 2px var(--side,#111628)}
+    background:#f43f5e;color:#fff;font-style:normal;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--side,#111628)}
 
   /* ---------- 5) «اليوم» مطوي ---------- */
   html.fx-on body #fx .fx-sec.mx-fold .fx-ln:nth-of-type(n+4){display:none}
@@ -74,7 +74,7 @@
 
   /* ---------- 12) خطوط أوضح على الشاشة الصغيرة ---------- */
   html.fx-on body #fx .fx-glass h3,html.fx-on body #fx .fx-sec h3{font-size:14px!important}
-  html.fx-on body #fx .fx-ln{font-size:14.5px}
+  html.fx-on body #fx .fx-ln{font-size:15px}
   html.fx-on body #fx .fx-main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 }
 /* الحالات الفاضية بالكمبيوتر كمان */
@@ -108,11 +108,11 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
     box-shadow:0 18px 40px -12px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05) inset!important}
   html.fx-on body #fx.light .fx-nav{box-shadow:0 16px 36px -14px rgba(40,30,90,.35)!important}
   html.fx-on body #fx .fx-nav.mx-has::before{display:none}
-  html.fx-on body #fx .fx-nav button{min-height:54px!important;border-radius:18px!important;gap:3px!important;font-size:10.5px!important;font-weight:700!important;transition:color .2s,background-color .25s}
+  html.fx-on body #fx .fx-nav button{min-height:54px!important;border-radius:18px!important;gap:3px!important;font-size:11px!important;font-weight:700!important;transition:color .2s,background-color .25s}
   html.fx-on body #fx .fx-nav button .fx-i{width:22px;height:22px;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
   html.fx-on body #fx .fx-nav button.on{color:var(--tx)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--b1) 30%,transparent),color-mix(in srgb,var(--b2) 16%,transparent))!important}
   html.fx-on body #fx .fx-nav button.on .fx-i{color:#fff!important;transform:translateY(-1px) scale(1.08)}
-  html.fx-on body #fx.light .fx-nav button.on .fx-i{color:var(--b1)!important}
+  html.fx-on body #fx.light .fx-nav button.on .fx-i{color:#fff!important}  /* (179) كانت بلون الخلفية المتدرّجة فتختفي */
   html.fx-on body #fx .fx-nav button.on::before{display:none!important}
   html.fx-on body #fx .mx-fabwrap{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   html.fx-on body #fx .fx-main{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))!important}
@@ -144,7 +144,7 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
     background:linear-gradient(180deg,color-mix(in srgb,var(--tx) 4%,var(--card)) 0,var(--card) 70%)!important;box-shadow:0 14px 30px -22px rgba(0,0,0,.8)!important}
   html.fx-on body #fx.light :is(.fx-sec,.fx-glass){background:#fff!important;border-color:rgba(30,30,80,.07)!important;box-shadow:0 10px 26px -18px rgba(40,30,90,.3)!important}
   html.fx-on body #fx .fx-next.fx-glass{background:radial-gradient(140% 120% at 0% 0%,var(--b2) 0,transparent 45%),linear-gradient(135deg,var(--h1),var(--h2) 55%,var(--h3))!important}
-  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3{display:flex;align-items:center;gap:8px;font-size:15.5px!important;font-weight:800!important;color:var(--tx)!important;margin-bottom:8px!important}
+  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3{display:flex;align-items:center;gap:8px;font-size:16px!important;font-weight:800!important;color:var(--tx)!important;margin-bottom:8px!important}
   html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3::before{content:"";flex:none;width:6px;height:18px;border-radius:4px;background:var(--sbar,linear-gradient(180deg,var(--b1),var(--b2)))}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+1){--sbar:linear-gradient(180deg,#22d3ee,#3b82f6)}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+2){--sbar:linear-gradient(180deg,#a78bfa,#ec4899)}
