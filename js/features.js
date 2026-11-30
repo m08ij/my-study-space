@@ -271,14 +271,14 @@
     (space().courses || []).forEach(function(c){ opts.push({v: c.name, l: c.name}); });
     return [
       {key:'title', label:'العنوان'},
-      {key:'type', label:'النوع', type:'select', options: [
+      {key:'type', label:'النوع', type:'select', more: true, options: [
         {v:'task', l:'مهمة'}, {v:'assignment', l:'واجب'}, {v:'exam', l:'امتحان'},
         {v:'quiz', l:'كويز'}, {v:'project', l:'مشروع'}]},
-      {key:'course', label:'المادة', type:'select', options: opts},
-      {key:'due', label:'تاريخ التسليم', type:'date'},
-      {key:'priority', label:'الأولوية', type:'select', options: [{v:'high', l:'🔺 عالية'}, {v:'normal', l:'عادية'}, {v:'low', l:'🔻 منخفضة'}]},
-      {key:'status', label:'الحالة', type:'select', options: [{v:'todo', l:'قيد الانتظار'}, {v:'doing', l:'⏳ جارية'}, {v:'done', l:'✅ مكتملة'}]},
-      {key:'repeat', label:'التكرار', type:'select', options: [{v:'', l:'بدون تكرار'}, {v:'daily', l:'🔁 يومياً'}, {v:'weekly', l:'🔁 أسبوعياً'}]}
+      {key:'course', label:'المادة', type:'select', chips: opts.length <= 9, options: opts.map(function(o){ return o.v ? o : {v:'', l:o.l, c:'بلا مادة'}; })},
+      {key:'due', label:'تاريخ التسليم', type:'date', quick: 'date'},
+      {key:'priority', label:'الأولوية', type:'select', more: true, options: [{v:'high', l:'🔺 عالية'}, {v:'normal', l:'عادية'}, {v:'low', l:'🔻 منخفضة'}]},
+      {key:'status', label:'الحالة', type:'select', more: true, options: [{v:'todo', l:'قيد الانتظار'}, {v:'doing', l:'⏳ جارية'}, {v:'done', l:'✅ مكتملة'}]},
+      {key:'repeat', label:'التكرار', type:'select', more: true, options: [{v:'', l:'بدون تكرار'}, {v:'daily', l:'🔁 يومياً'}, {v:'weekly', l:'🔁 أسبوعياً'}]}
     ];
   }
   function applyStatus(t, status){
@@ -404,7 +404,7 @@
     (space().courses || []).forEach(function(c){ opts.push({v: c.name, l: c.name}); });
     window.showModal('إضافة امتحان', [
       {key:'name', label:'اسم الامتحان'},
-      {key:'course', label:'المادة', type:'select', options: opts},
+      {key:'course', label:'المادة', type:'select', chips: opts.length <= 9, options: opts.map(function(o){ return o.v ? o : {v:'', l:o.l, c:'بلا مادة'}; })},
       {key:'date', label:'التاريخ', type:'date'},
       {key:'time', label:'الوقت'},
       {key:'room', label:'القاعة'}
@@ -430,7 +430,7 @@
     (space().courses || []).forEach(function(c){ opts.push({v: c.name, l: c.name}); });
     window.showModal('تعديل امتحان', [
       {key:'name', label:'اسم الامتحان'},
-      {key:'course', label:'المادة', type:'select', options: opts},
+      {key:'course', label:'المادة', type:'select', chips: opts.length <= 9, options: opts.map(function(o){ return o.v ? o : {v:'', l:o.l, c:'بلا مادة'}; })},
       {key:'date', label:'التاريخ', type:'date'},
       {key:'time', label:'الوقت'},
       {key:'room', label:'القاعة'}

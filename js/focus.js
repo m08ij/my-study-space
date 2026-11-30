@@ -155,6 +155,16 @@
       card('exams', 'h3', ring(ep, 'c'), en === null ? '—' : en === 0 ? 'اليوم' : String(en), en === null ? 'امتحانات' : en === 0 ? 'امتحان!' : (en === 1 ? 'يوم' : en <= 10 ? 'أيام' : 'يوم') + ' للامتحان', ex ? esc(String(ex.name || 'امتحان').slice(0, 26)) : 'ما في امتحانات قريبة') +
       '</div>';
   }
+  /* (179) «شريط اليوم»: محاضراتك كقطع على خط زمني + مؤشر «هلّق» — يومك بنظرة وحدة */
+  function dayStrip(list, nm){
+    if(!list || !list.length) return '';
+    var a = Math.min(8 * 60, Math.floor(list[0].start / 60) * 60), b = Math.max(16 * 60, Math.ceil(list[list.length - 1].end / 60) * 60), span = b - a;
+    function pc(m){ return ((Math.max(a, Math.min(b, m)) - a) / span * 100).toFixed(2); }
+    var segs = list.map(function(e){ var cls = nm >= e.end ? ' past' : nm >= e.start ? ' now' : '';
+      return '<i class="ds-seg' + cls + '" style="right:' + pc(e.start) + '%;width:' + (pc(e.end) - pc(e.start)).toFixed(2) + '%;--h:' + hue(e.name) + '" title="' + esc(e.name) + ' ' + hm(e.start) + '"></i>'; }).join('');
+    var ticks = ''; for(var t = a; t <= b; t += 120) ticks += '<span style="right:' + pc(t) + '%">' + ((t / 60) % 12 || 12) + '</span>';
+    return '<div class="fx-dstrip" aria-hidden="true"><div class="ds-bar">' + segs + (nm >= a && nm <= b ? '<b class="ds-now" style="right:' + pc(nm) + '%"></b>' : '') + '</div><div class="ds-ticks">' + ticks + '</div></div>';
+  }
   /* (175) ملخص اليوم لشاشة البداية (planner.js) — نفس حسابات «اليوم» */
   function dayData(){
     var now = new Date(), nm = nowMin(), list = entries().filter(function(e){ return e.dayIdx === now.getDay(); }).sort(function(a, b){ return a.start - b.start; });
@@ -191,7 +201,9 @@
           return '<span class="fx-tk-after"><em>بعدها</em> ' + esc(af.name) + ' · <span dir="ltr">' + hm(af.start) + '</span>' + (place(af) ? ' · ' + esc(place(af)) : '') + (af.start - Lc.end >= 30 ? ' · فراغ ' + dur(af.start - Lc.end) : '') + '</span>'; })() +
         '<div class="fx-nact">' + (att && !att.done ? nbtn('p', 'attnow', ic('tick') + 'حضرت', ' data-n="' + esc(att.name) + '" data-k="' + esc(att.key) + '"') + nbtn('g', 'course', 'المادة', ' data-n="' + esc(Lc.name) + '"') : nbtn('p', 'course', 'افتح المادة', ' data-n="' + esc(Lc.name) + '"') + nbtn('g', 'study', ic('play') + 'تركيز')) + '</div></div>' + stub + '</div>';
     } else if(pItem){
-      nx = '<div class="fx-next" style="--h:' + hue(pItem.c) + '"><small>خطوتك الجاية</small><h2>' + esc(pItem.t) + '</h2><span class="fx-nm">' + esc(pItem.c) + ' · 25 دقيقة تكفي</span>' +
+      /* (179) «وضع الآن»: بين المحاضرات بيحكيلك قديش فراغك، وبالليل إنه خلص الدوام */
+      var gapTxt = next ? 'عندك فراغ ' + dur(next.start - nm) + ' قبل ' + esc(next.name) + ' · خطوتك الجاية' : (list.length && hr >= 15 ? 'خلص دوام اليوم 🌙 · خطوتك الجاية' : 'خطوتك الجاية');
+      nx = '<div class="fx-next" style="--h:' + hue(pItem.c) + '"><small>' + gapTxt + '</small><h2>' + esc(pItem.t) + '</h2><span class="fx-nm">' + esc(pItem.c) + ' · 25 دقيقة تكفي</span>' +
         '<div class="fx-nact">' + nbtn('p', 'study', ic('play') + 'ابدأ هلّق', ' data-k="' + esc(pItem.k) + '" data-c="' + esc(pItem.c) + '"') + nbtn('g', 'dpt', ic('tick') + 'خلصت', ' data-k="' + esc(pItem.k) + '"') + '</div></div>';
     } else if(tasks[0]){ var T0 = tasks[0];
       nx = '<div class="fx-next" style="--h:' + hue(T0.course) + '"><small>مهمة مستحقة</small><h2>' + esc(T0.title) + '</h2><span class="fx-nm">' + (T0.course ? esc(T0.course) + ' · ' : '') + when(dayDiff(T0.due)) + '</span>' +
@@ -216,7 +228,7 @@
     var lateN = allOpen.filter(function(t){ return t.due && dayDiff(t.due) < 0; }).length;
     var summary = (list.length ? 'عندك ' + list.length + (list.length === 1 ? ' محاضرة' : ' محاضرات') + ' اليوم' : 'ما في محاضرات اليوم') + (lateN ? '، و' + (lateN === 1 ? 'مهمة متأخرة وحدة' : lateN + ' مهام متأخرة') : '') + '.';
     var nm1 = ((sp().profile || {}).name || '').split(' ')[0];
-    var head = '<div class="fx-hello"><small>' + DA[now.getDay()] + '، ' + now.getDate() + '/' + (now.getMonth() + 1) + '</small><b>' + greet + (nm1 ? '، ' + esc(nm1) : '') + '</b><p class="fx-sum">' + summary + ' <span class="fx-hst">' + ic('flame') + st + (st === 1 ? ' يوم' : ' أيام') + '</span></p></div>';
+    var head = '<div class="fx-hello"><small>' + DA[now.getDay()] + '، ' + now.getDate() + '/' + (now.getMonth() + 1) + '</small><b>' + greet + (nm1 ? '، ' + esc(nm1) : '') + '</b><p class="fx-sum">' + summary + ' <span class="fx-hst">' + ic('flame') + st + (st === 1 ? ' يوم' : ' أيام') + '</span></p>' + dayStrip(list, nm) + '</div>';
     return head + homeStats() +
       '<div class="fx-trow">' + nx + planCard(now) + '</div>' + smartBrief(list, nm, ex, allOpen) + coachH() +
       sec('جدول اليوم', '<button type="button" class="fx-link" data-fx="go" data-v="timetable">' + (list.length ? list.length + (list.length === 1 ? ' محاضرة' : ' محاضرات') + ' · ' : '') + 'الأسبوع</button>', ttH) +
@@ -423,9 +435,12 @@
     if(!a.t) return '<span class="fx-attc">ما سجّلت حضور لسا</span>';
     var allowed = Math.floor(a.p / 3 + 1e-9) - a.a, cls, txt;
     if(a.pct < 75){ cls = 'bad'; txt = 'تحت 75%!'; }
-    else if(allowed <= 0){ cls = 'warn'; txt = 'ولا غياب كمان'; }
+    else if(allowed <= 0){ cls = 'bad'; txt = 'ولا غياب كمان'; }   /* (179) أحمر: على الحد */
     else { cls = allowed <= 2 ? 'warn' : 'ok'; txt = 'بتقدر تغيب ' + (allowed === 1 ? 'مرة وحدة' : allowed === 2 ? 'مرتين' : allowed + (allowed <= 10 ? ' مرات' : ' مرة')) + ' كمان'; }
-    return '<span class="fx-attc ' + cls + '"' + (h ? ' title="' + esc(h.text) + '"' : '') + '>' + txt + '</span>';
+    /* (179) عدّاد الغيابات كمربعات: المليانة = غبتها، الفاضية = لسا مسموحة */
+    var free = Math.max(0, allowed), tot = Math.min(12, a.a + free), sq = '';
+    for(var i = 0; i < tot; i++) sq += '<i class="' + (i < a.a ? 'used' : '') + '"></i>';
+    return '<span class="fx-attc ' + cls + '"' + (h ? ' title="' + esc(h.text) + '"' : '') + '>' + txt + '</span>' + (tot ? '<span class="fx-attsq ' + cls + '" aria-label="غبت ' + a.a + ' من ' + (a.a + free) + ' مسموحة">' + sq + '</span>' : '');
   }
   function vAttendance(){
     var names = (sp().courses || []).filter(function(c){ return c && c.name && !c.completed; }).map(function(c){ return c.name; });
@@ -443,7 +458,7 @@
     var inc = 0, exp = 0, cat = {}; m.forEach(function(x){ var a = +x.amount || 0; if(x.type === 'income') inc += a; else { exp += a; cat[x.category || 'أخرى'] = (cat[x.category || 'أخرى'] || 0) + a; } });
     var cats = Object.keys(cat).sort(function(a, b){ return cat[b] - cat[a]; }), mx = cats.length ? cat[cats[0]] : 1;
     var recent = all.slice().sort(function(a, b){ return String(a.date) < String(b.date) ? 1 : -1; }).slice(0, 12);
-    return '<div class="fx-kpis">' + kpi('wallet', 'الدخل هالشهر', money(inc)) + kpi('chart', 'المصروف هالشهر', money(exp)) + kpi('calc', 'الباقي', money(inc - exp), inc - exp < 0 ? 'صارف أكثر من دخلك' : '') + '</div>' +
+    return '<div class="fx-kpis">' + kpi('wallet', 'الدخل هالشهر', money(inc)) + kpi('chart', 'المصروف هالشهر', money(exp)) + kpi('calc', 'الباقي', money(inc - exp), inc - exp < 0 ? 'صارف أكثر من دخلك' : (function(){ var t = new Date(), dl = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate() - t.getDate() + 1; return inc - exp > 0 ? '≈ ' + money((inc - exp) / dl) + ' باليوم لآخر الشهر (' + dl + (dl === 1 ? ' يوم' : dl <= 10 ? ' أيام' : ' يوم') + ')' : ''; })()) + '</div>' +
       '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="call" data-v="addBudgetItem" data-id="expense">' + ic('plus') + 'مصروف</button><button type="button" class="fx-btn ghost" data-fx="call" data-v="addBudgetItem" data-id="income">' + ic('plus') + 'دخل</button></div>' + 
       '<div class="fx-grid2"><div class="fx-glass"><h3>وين راحت مصاريفك</h3>' + (cats.length ? cats.map(function(c){ return '<div class="fx-bar-row"><span>' + esc(catName(c)) + '</span><i style="--w:' + Math.max(4, Math.round(cat[c] / mx * 100)) + '%;--h:' + hue(c) + '"></i><b>' + money(cat[c]) + '</b></div>'; }).join('') : empty('ما في مصاريف هالشهر')) + '</div>' +
       '<div class="fx-glass"><h3>آخر الحركات</h3>' + (recent.length ? recent.map(function(x){ var inc1 = x.type === 'income';
@@ -467,7 +482,7 @@
         '<button type="button" class="fx-btn fx-tm-go" data-fx="tmgo">' + ic('play') + 'ابدأ ' + sel + ' دقيقة</button>' +
         '<div class="fx-tm-goal">ركّزت اليوم <b>' + dur(tdy) + '</b> من هدف ' + dur(goal) + ' · <button type="button" class="fx-link" data-fx="tmgoal">غيّر الهدف</button></div>' +
       '</div></div>';
-    var week = '<div class="fx-glass fx-tm-week"><h3>أسبوعك <small>' + dur(wTot) + ' · 🔥 ' + streakN + (streakN === 1 ? ' يوم' : ' أيام') + '</small></h3><div class="fx-tm-bars">' +
+    var week = !wTot ? '<div class="fx-glass fx-tm-week fx-tm-empty"><h3>أسبوعك</h3><p>🌱 لسا ما في جلسات هالأسبوع — أول 25 دقيقة بتزرع أول عمود هون.</p></div>' : '<div class="fx-glass fx-tm-week"><h3>أسبوعك <small>' + dur(wTot) + ' · 🔥 ' + streakN + (streakN === 1 ? ' يوم' : ' أيام') + '</small></h3><div class="fx-tm-bars">' +
       wk.map(function(x){ return '<span class="fx-tm-bar' + (x.today ? ' today' : '') + '" title="' + x.m + ' د"><i style="height:' + Math.max(4, Math.round(x.m / mx * 100)) + '%"></i><b>' + (x.m ? x.m : '') + '</b><small>' + x.d + '</small></span>'; }).join('') + '</div></div>';
     return hero + week + '<div class="fx-actions"><button type="button" class="fx-btn ghost" data-fx="call" data-v="openTimerSettings">' + ic('clock') + 'إعدادات المؤقت</button></div>';
   }
@@ -633,6 +648,16 @@
       for(var d = 1; d < L.length; d++){ L[d] = bary(L[d], preOf); idx(); }
       for(var d2 = L.length - 2; d2 >= 0; d2--){ L[d2] = bary(L[d2], function(n){ return kids[n] || []; }); idx(); }
     }
+    if(treeZoom === null) treeZoom = W.innerWidth <= 820 ? 'list' : 'sm';   /* (179) التلفون: قائمة مستويات بدل رسمة عريضة مقصوصة */
+    var TC0 = { 'uni-c': 'u', 'uni-e': 'e', 'faculty': 'f', 'major-c': 'm', 'major-e': 'e' };
+    function chipOf(n){ var st = cState(n, done, curN), x = DB[n] || {}, rel = treeSel === n ? ' sel' : pre[n] ? ' pre' : unl[n] ? ' unl' : treeSel ? ' dim' : '';
+      return '<button type="button" class="fx-tc fx-tchip st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '"><i class="tn-dot t-' + (TC0[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }
+    var tools = '<div class="fx-tg-tools" role="group" aria-label="طريقة العرض">' + [['list', 'قائمة'], ['sm', 'رسمة مصغّرة'], ['md', 'رسمة عادية']].map(function(z){ return '<button type="button" class="fx-tf' + (treeZoom === z[0] ? ' on' : '') + '" data-fx="tzoom" data-v="' + z[0] + '" aria-pressed="' + (treeZoom === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>';
+    if(treeZoom === 'list'){
+      return tools + '<div class="fx-tl' + (treeSel ? ' has-sel' : '') + '">' + L.map(function(row, k){ var dn = row.filter(function(n){ return done[n]; }).length;
+        return '<section class="fx-glass fx-tl-lvl"><h4><span class="fx-tl-n">' + (k + 1) + '</span>' + (k === 0 ? 'بداية السلسلة' : 'المستوى ' + (k + 1)) + '<small>' + dn + '/' + row.length + ' خلصت</small></h4><div class="fx-tg-chips">' + row.map(chipOf).join('') + '</div></section>'; }).join('') +
+        (lone.length ? '<section class="fx-glass fx-tl-lvl"><h4><span class="fx-tl-n">∗</span>مواد مستقلة<small>بدون متطلبات</small></h4><div class="fx-tg-chips">' + lone.map(chipOf).join('') + '</div></section>' : '') + '</div>';
+    }
     /* المستوى اللي فيه مواد كثير بيلتف على أكثر من سطر (حد 6 بالسطر) عشان الرسمة ما تصير عريضة كثير */
     var MAXR = 6, ROWS = []; L.forEach(function(row){ for(var q = 0; q < row.length; q += MAXR) ROWS.push(row.slice(q, q + MAXR)); });
     var NW = 150, GX = 14, LH = 104, NH = 50, PAD = 18, maxN = Math.max.apply(null, ROWS.map(function(r){ return r.length; })), TW = maxN * (NW + GX) + PAD * 2, H = ROWS.length * LH + PAD;
@@ -649,8 +674,7 @@
     var html = order.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {}, rel = treeSel === n ? ' sel' : pre[n] ? ' pre' : unl[n] ? ' unl' : treeSel ? ' dim' : '';
       return '<button type="button" class="fx-tc fx-tn st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" style="right:' + xy[n].r + 'px;top:' + xy[n].t + 'px;width:' + NW + 'px" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '">' +
         '<i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : st === 'lock' ? '' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('');
-    if(treeZoom === null) treeZoom = 'sm';   /* (178) المصغّر هو الأساس على كل الأجهزة، والتكبير اختياري */
-    return '<div class="fx-tg-tools"><button type="button" class="fx-tf" data-fx="tzoom" data-v="sm">تصغير</button><button type="button" class="fx-tf" data-fx="tzoom" data-v="md">عادي</button></div>' +
+    return tools +
       '<div class="fx-tg-wrap"><div class="fx-tg z-' + treeZoom + (treeSel ? ' has-sel' : '') + '" style="width:' + TW + 'px;height:' + H + 'px"><svg class="tg-svg" width="' + TW + '" height="' + H + '" aria-hidden="true">' + paths + '</svg>' + html + '</div></div>' +
       (lone.length ? '<div class="fx-glass fx-tg-lone"><h3>مواد بدون متطلبات <small>' + lone.length + ' مادة</small></h3><div class="fx-tg-chips">' + lone.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {};
         return '<button type="button" class="fx-tc fx-tchip st-' + st + (treeSel === n ? ' sel' : '') + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '"><i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('') + '</div></div>' : '');
@@ -674,17 +698,17 @@
     if(!(tg > 0)) tg = g ? Math.min(4, Math.ceil((+g.v + 0.01) * 4) / 4) : 3;
     var r = P.scenarios(hh, tg); if(!r) return '<p class="fx-note">عبّي موادك اللي خلصتها بالحاسبة فوق (الساعات والتقدير) عشان نحسبلك.</p>';
     var head = r.status === 'done' ? '🎉 هدفك ' + fx2(r.target) + ' محقق حتى لو هالفصل ضعيف' : r.status === 'ok' ? 'لتوصل <b>' + fx2(r.target) + '</b> لازم متوسطك هالفصل <b>' + fx2(r.need) + '</b> — يعني تقريباً <b>' + esc(r.letter) + '</b> (' + r.minPct + '%+) بكل المواد' : '🎯 ' + fx2(r.target) + ' ما بتتحقق بفصل واحد — أقصى إشي ' + fx2(r.maxGpa) + (r.semesters ? '، بتحتاج حوالي ' + r.semesters + ' فصول' : '');
-    return '<div class="fx-sc-head">' + head + '</div>' + r.rows.map(function(x){ var dd = x.gpa - r.totals.gpa; return '<div class="fx-gl"><span>لو كل موادك ' + esc(x.label) + '</span><b class="' + (dd > 0.004 ? 'good' : dd < -0.004 ? 'low' : 'mid') + '">' + fx2(x.gpa) + '</b></div>'; }).join('');
+    return '<div class="fx-sc-head">' + head + '</div>' + r.rows.map(function(x){ var dd = x.gpa - r.target; return '<div class="fx-gl"><span>لو كل موادك ' + esc(x.label) + '</span><b class="' + (dd > -0.004 ? 'good' : dd > -0.25 ? 'mid' : 'low') + '">' + fx2(x.gpa) + '</b></div>'; }).join('');
   }
   function scenBox(){ if(!W.Progress || !W.Progress.scenarios) return ''; var g = gpa();
-    return '<div class="fx-glass"><h3>شو لازم أجيب هالفصل؟</h3><div class="fx-airow fx-sc-in"><label>المعدل اللي بدك إياه<input type="number" id="fxScT" min="1" max="4" step="0.05" value="' + (g ? Math.min(4, Math.ceil((+g.v + 0.01) * 4) / 4).toFixed(2) : '3.00') + '"></label><label>ساعات هالفصل<input type="number" id="fxScH" min="1" max="30" value="' + semHours() + '"></label></div><div id="fxScOut">' + scenOut() + '</div></div>';
+    return '<div class="fx-glass"><h3>شو لازم أجيب هالفصل؟</h3><div class="fx-airow fx-sc-in"><label>المعدل اللي بدك إياه<input lang="en" type="number" id="fxScT" min="1" max="4" step="0.05" value="' + (g ? Math.min(4, Math.ceil((+g.v + 0.01) * 4) / 4).toFixed(2) : '3.00') + '"></label><label>ساعات هالفصل<input lang="en" type="number" id="fxScH" min="1" max="30" value="' + semHours() + '"></label></div><div id="fxScOut">' + scenOut() + '</div></div>';
   }
   function vGpa(){
     if(!Array.isArray(W.gpaRows)) W.gpaRows = [];
     var G = W.GRADES || {}, g = gpa(), keys = Object.keys(G);
     return '<div class="fx-glass fx-hero fx-plan-hero"><span class="fx-ring big" style="--p:' + (g ? Math.round(g.v / 4 * 100) : 0) + ';--h:250"><b id="fxGpaV">' + (g ? g.v : '—') + '</b></span><span class="fx-tb"><small>معدلك المحسوب</small><b class="fx-big" id="fxGpaH">' + (g ? g.h + ' <small>ساعة</small>' : '<small class="fx-gpa-empty">ضيف موادك وعلاماتها تحت، أو اضغط «عبّي من موادي»</small>') + '</b></span></div>' +
       '<div class="fx-glass"><h3>المواد <button type="button" class="fx-btn ghost sm" data-fx="gpafill">عبّي من موادي</button></h3>' + (W.gpaRows.length ? W.gpaRows.map(function(r, i){
-        return '<div class="fx-gpa-row"><input type="text" value="' + esc(r.name || '') + '" placeholder="اسم المادة" data-gi="' + i + '" data-gk="name" aria-label="اسم المادة"><input type="number" min="0" max="6" value="' + (+r.hrs || 0) + '" data-gi="' + i + '" data-gk="hrs" aria-label="الساعات"><select data-gi="' + i + '" data-gk="grade" aria-label="العلامة">' + keys.map(function(k){ return '<option' + (k === r.grade ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select><button type="button" class="fx-ib sm" data-fx="gpadel" data-v="' + i + '" aria-label="حذف">✕</button></div>'; }).join('') : empty('ما في مواد بالحاسبة', 'أضف مادة أو عبّي من موادك')) +
+        return '<div class="fx-gpa-row"><input type="text" value="' + esc(r.name || '') + '" placeholder="اسم المادة" data-gi="' + i + '" data-gk="name" aria-label="اسم المادة"><input lang="en" type="number" min="0" max="6" value="' + (+r.hrs || 0) + '" data-gi="' + i + '" data-gk="hrs" aria-label="الساعات"><select data-gi="' + i + '" data-gk="grade" aria-label="العلامة">' + keys.map(function(k){ return '<option' + (k === r.grade ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select><button type="button" class="fx-ib sm" data-fx="gpadel" data-v="' + i + '" aria-label="حذف">✕</button></div>'; }).join('') : empty('ما في مواد بالحاسبة', 'أضف مادة أو عبّي من موادك')) +
       '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="gpaadd">' + ic('plus') + 'مادة</button></div></div>' + scenBox();
   }
   function gpaInput(e){ var t = e.target; if(t && (t.id === 'fxScT' || t.id === 'fxScH')){ var o = d.getElementById('fxScOut'); if(o) o.innerHTML = scenOut(); return; }
@@ -727,7 +751,7 @@
     var diff = prev ? Math.round((tot - prev) / prev * 100) : null;
     return '<div class="fx-kpis">' + kpi('clock', 'ذاكرت هالأسبوع', dur(Math.round(tot)), diff === null ? '' : (diff >= 0 ? '▲ ' : '▼ ') + Math.abs(diff) + '% عن الماضي') + kpi('flame', 'أيام متتالية', streakN, 'ذاكرت فيها') + kpi('tasks', 'مهام خلصتها', done, 'هالأسبوع · مفتوحة ' + open) + kpi('today', 'نسبة حضورك', at ? Math.round(ap / at * 100) + '%' : '—', at ? ap + ' من ' + at : '') + '</div>' +
       '<div class="fx-glass"><h3>دقائق المذاكرة هالأسبوع</h3><div class="fx-chart">' + days.map(function(x){ return '<div class="fx-colb' + (x.today ? ' today' : '') + '"><small>' + (x.m ? Math.round(x.m) : '') + '</small><i style="height:' + Math.max(3, Math.round(x.m / mx * 100)) + '%"></i><span>' + x.d.replace('ال', '').slice(0, 3) + '</span></div>'; }).join('') + '</div></div>' +
-      (late ? '<div class="fx-glass fx-warnbox">عندك ' + late + ' مهام متأخرة — <button type="button" class="fx-link" data-fx="go" data-v="tasks">افتحها</button></div>' : '') + peakBox();
+      (late ? '<div class="fx-glass fx-warnbox">عندك ' + (late === 1 ? 'مهمة متأخرة وحدة' : late === 2 ? 'مهمتين متأخرات' : late + ' مهام متأخرة') + ' — <button type="button" class="fx-link" data-fx="go" data-v="tasks">افتحها</button></div>' : '') + peakBox();
   }
   var VIEWS = { today: ['اليوم', vToday], timetable: ['الجدول', vTimetable], tasks: ['المهام', vTasks], grades: ['العلامات', vGrades], more: ['المزيد', vMore], courses: ['موادي', vCourses], exams: ['الامتحانات', vExams], attendance: ['الحضور', vAttendance], budget: ['الميزانية', vBudget], timer: ['مؤقت التركيز', vTimer], settings: ['الإعدادات والمزامنة', vSettings], plan: ['الخطة الدراسية', vPlan], hulinks: ['روابط الجامعة', vLinks], tree: ['شجرة المواد', vTree], gpa: ['حاسبة المعدل', vGpa], prayer: ['مواقيت الصلاة', vPrayer], stats: ['إحصائياتي', vStats], campus: ['خريطة الجامعة', vCampus] };
   var NAV = ['today', 'timetable', 'tasks', 'grades', 'more'];
@@ -752,6 +776,7 @@
     if(root){ Object.keys(V).forEach(function(k){ root.style.setProperty(k, V[k]); }); root.style.removeProperty('--pri'); root.style.removeProperty('--onpri'); root.setAttribute('data-pal', P[0]); }
     /* (178) ألوان الهوية (التدرّجات والبطاقة الكبيرة) على مستوى الصفحة — النوافذ اللي برّا #fx بتاخذها كمان */
     var B = BRAND[P[0]] || BRAND.vivid; ['--b1', '--b2', '--bm', '--h1', '--h2', '--h3', '--sand'].forEach(function(k, i){ h.style.setProperty(k, B[i]); }); h.setAttribute('data-fxpal', P[0]);
+    h.style.setProperty('--fxac', c[8]);   /* (179) لون التمييز القديم (--fxac) كان يضل بنفسجي (بطاقة المعدل، الخطة…) — صار يتبع اللوحة */
     var D = { '--dlg': c[2], '--dlg2': c[3], '--dlg-ln': c[6], '--dlg-in': c[3], '--dlg-inb': c[7], '--dlg-ac': c[8], '--pal-base': c[0], '--pal-ac': c[8] };
     Object.keys(D).forEach(function(k){ h.style.setProperty(k, D[k]); });
     var meta = d.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', c[0]);
@@ -806,6 +831,15 @@
     function norm(s){ return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
     function draw(){
       var q = norm(inp.value.trim()); items = [];
+      /* (179) البحث فاضي = اقتراحات ذكية أولاً: المحاضرة الجاية، المهمة الأهم، أقرب امتحان، ومهمة جديدة */
+      if(!q){ try{
+        var now0 = new Date(), nm0 = nowMin(), nl0 = entries().filter(function(e){ return e.dayIdx === now0.getDay() && e.end > nm0; }).sort(function(x, y){ return x.start - y.start; })[0];
+        if(nl0){ var c0 = (sp().courses || []).filter(function(c){ return c.name === nl0.name; })[0]; items.push({ l: (nm0 >= nl0.start ? '● هلّق: ' : 'الجاية: ') + nl0.name + ' · ' + hm(nl0.start) + (place(nl0) ? ' · ' + place(nl0) : ''), s: 'محاضرة', run: function(){ if(c0 && W.Hub && W.Hub.openCourse) W.Hub.openCourse(c0.id); else go('timetable'); } }); }
+        var t0 = (sp().tasks || []).filter(function(t){ return t && t.title && !t.done; }).sort(function(x, y){ return String(x.due || '9999') < String(y.due || '9999') ? -1 : 1; })[0];
+        if(t0) items.push({ l: '✓ ' + t0.title + (t0.due ? ' · ' + when(dayDiff(t0.due)) : ''), s: 'أهم مهمة · اضغط لإنجازها', run: function(){ if(W.toggleTask) W.toggleTask(t0.id); soon(); } });
+        var e0 = upcomingExams()[0]; if(e0) items.push({ l: '⏳ ' + e0.name + ' · ' + when(dayDiff(e0.date)), s: 'أقرب امتحان', run: function(){ go('exams'); } });
+        items.push({ l: '＋ مهمة جديدة', s: 'إضافة', run: function(){ if(W.addTask) W.addTask(); } });
+      }catch(err){} }
       Object.keys(VIEWS).forEach(function(k){ if(!q || norm(VIEWS[k][0]).indexOf(q) > -1) items.push({ l: 'افتح ' + VIEWS[k][0], s: 'صفحة', run: function(){ go(k); } }); });
       if(!q || 'دراسه'.indexOf(q) > -1 || norm('ابدأ جلسة').indexOf(q) > -1) items.push({ l: 'ابدأ جلسة دراسة', s: 'تركيز', run: openStudy });
       if(q){ (sp().courses || []).forEach(function(c){ if(norm(c.name).indexOf(q) > -1) items.push({ l: c.name, s: 'مادة', run: function(){ if(W.Hub && W.Hub.openCourse) W.Hub.openCourse(c.id); } }); });
@@ -970,7 +1004,7 @@
     else if(a === 'call'){ var id = b.getAttribute('data-id'); if(/^(addMyCourse|addExam|editExam|deleteExam|openExamPlan|addBudgetItem|editBudget|deleteBudget|openTimerSettings|downloadBackup|restorePreviousBackup|exportCalendar|exportPDF|importFromPlan)$/.test(v) && typeof W[v] === 'function') W[v](id || undefined); }
     else if(a === 'tgo'){ treeSel = v || null; treeF = 'all'; go('tree'); }
     else if(a === 'tfilter'){ treeSel = null; treeF = v ? 't:' + v : 'all'; go('tree'); }
-    else if(a === 'tzoom'){ treeZoom = v === 'sm' ? 'sm' : 'md'; render(false); }
+    else if(a === 'tzoom'){ treeZoom = v === 'sm' || v === 'list' ? v : 'md'; render(false); }
     else if(a === 'tfilt'){ treeF = v || 'all'; render(false); }
     else if(a === 'tsel'){   /* (178) نحافظ على مكانك بالرسمة، وبعدين نقرّب المادة المختارة للوسط */
       var tw0 = d.querySelector('.fx-tg-wrap'), sl = tw0 ? tw0.scrollLeft : 0, stp = tw0 ? tw0.scrollTop : 0;

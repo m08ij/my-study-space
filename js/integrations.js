@@ -38,7 +38,7 @@
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div');
     bd.className = 'modal-backdrop show';
-    var fieldsHtml = '';
+    var fieldsHtml = '', moreHtml = '';
     fields.forEach(function(f){
       var val = values[f.key] !== undefined ? values[f.key] : '';
       var inputHtml;
@@ -52,10 +52,17 @@
         inputHtml = '<textarea id="mf_' + f.key + '" rows="3" autocomplete="off">' + esc(val) + '</textarea>';
       } else {
         /* autocomplete=off: اقتراحات المتصفح/الهاتف (عناوين، بطاقات) كانت تغطي الحقول؛ inputmode=decimal: لوحة أرقام بفاصلة عشرية للمبالغ/العلامات */
-        inputHtml = '<input id="mf_' + f.key + '" type="' + (f.type || 'text') + '" value="' + esc(val) + '" placeholder="' + esc(f.placeholder || '') + '" autocomplete="off"' + (f.type === 'number' ? ' inputmode="decimal"' : '') + '>';
+        inputHtml = '<input id="mf_' + f.key + '" type="' + (f.type || 'text') + '" value="' + esc(val) + '" placeholder="' + esc(f.placeholder || '') + '" autocomplete="off"' + (f.type === 'number' ? ' inputmode="decimal"' : '') + (f.type === 'date' || f.type === 'time' ? ' lang="en"' + (val ? '' : ' class="dt-empty"') : '') + '>';
       }
-      fieldsHtml += '<div class="form-group"><label for="mf_' + f.key + '">' + esc(f.label) + '</label>' + inputHtml + '</div>';
+      /* (179) أزرار سريعة: f.chips (لقوائم الاختيار — القائمة نفسها بتختفي) و f.quick='date' (اليوم/بكرة/…) */
+      var chipsHtml = '';
+      if(f.chips && f.type === 'select'){ chipsHtml = '<div class="mf-chips" data-for="mf_' + f.key + '">' + f.options.map(function(o){ return '<button type="button" class="mf-chip' + (String(val) === String(o.v) ? ' on' : '') + '" data-v="' + esc(o.v) + '"' + (o.h != null ? ' style="--h:' + o.h + '"' : '') + '>' + esc(o.c || o.l) + '</button>'; }).join('') + '</div>'; inputHtml = inputHtml.replace('<select ', '<select hidden '); }
+      if(f.quick === 'date'){ var qd = function(n){ var x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); };
+        chipsHtml = '<div class="mf-chips" data-for="mf_' + f.key + '">' + [['', 'بلا موعد'], [qd(0), 'اليوم'], [qd(1), 'بكرة'], [qd(2), 'بعد يومين'], [qd(7), 'بعد أسبوع']].map(function(q){ return '<button type="button" class="mf-chip' + (String(val) === q[0] ? ' on' : '') + '" data-v="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>'; }
+      var grp = '<div class="form-group' + (chipsHtml ? ' has-chips' : '') + '"><label for="mf_' + f.key + '">' + esc(f.label) + '</label>' + chipsHtml + inputHtml + '</div>';
+      if(f.more) moreHtml += grp; else fieldsHtml += grp;   /* «خيارات أكثر» بتتجمّع بالآخر */
     });
+    if(moreHtml) fieldsHtml += '<details class="mf-more"><summary>خيارات أكثر</summary>' + moreHtml + '</details>';
     bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><h3>' + esc(title) + '</h3>' + fieldsHtml +
       '<div class="modal-actions">' +
         (onDelete ? '<button class="btn btn-sm btn-danger" id="mDel">🗑 حذف</button>' : '') +
@@ -71,6 +78,10 @@
       if(opener && opener.focus && document.contains(opener)){ try{ opener.focus(); }catch(e){} }   /* رجوع التركيز لما فتح النافذة */
     }
     bd.querySelector('#mCancel').onclick = close;
+    /* (179) الأزرار السريعة بتعبّي الحقل */
+    bd.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('.mf-chip'); if(!c) return; var box = c.parentNode, inp = document.getElementById(box.getAttribute('data-for')); if(!inp) return;
+      inp.value = c.getAttribute('data-v'); box.querySelectorAll('.mf-chip').forEach(function(x){ x.classList.toggle('on', x === c); }); try{ inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }catch(err){} });
+    bd.addEventListener('input', function(e){ var t = e.target; if(!t || !t.id || t.type !== 'date') return; t.classList.toggle('dt-empty', !t.value); var box = bd.querySelector('.mf-chips[data-for="' + t.id + '"]'); if(box) box.querySelectorAll('.mf-chip').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-v') === t.value); }); });
     bd.onclick = function(e){ if(e.target === bd) close(); };
     /* Enter يحفظ (عدا حقول النص الطويل) */
     bd.addEventListener('keydown', function(e){
