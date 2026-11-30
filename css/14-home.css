@@ -826,3 +826,17 @@ html.fx-on body #fx .fx-tm-empty p{margin:6px 0 2px;font-size:14px;line-height:1
 /* (179) خانة التاريخ الفاضية: المتصفح بيرسم «يوم/شهر/سنة» مخربط بالعربي — بنخفيه لحد ما تختار تاريخ */
 html.fx-skin .modal input.dt-empty:not(:focus)::-webkit-datetime-edit{opacity:0}
 html.fx-skin .modal input.dt-empty:not(:focus){color:transparent}
+/* (180) جاهزية الامتحان · مود الامتحان · تقرير الأسبوع · عاصفة المهام · المفضلة */
+html.fx-on body #fx .fx-ready{display:flex;align-items:center;gap:8px;margin-top:8px}
+html.fx-on body #fx .fx-ready>i{flex:1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden}
+html.fx-on body #fx .fx-ready>i>i{display:block;height:100%;border-radius:99px;background:#f59e0b}
+html.fx-on body #fx .fx-ready.ok>i>i{background:#10b981}html.fx-on body #fx .fx-ready.low>i>i{background:#ef4444}
+html.fx-on body #fx .fx-ready em{font-style:normal;font-size:12px;font-weight:700;color:var(--mu);white-space:nowrap}
+html.fx-on body #fx .fx-xmode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 14px;padding:12px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#9a3412,#c2410c);box-shadow:0 12px 26px -16px #c2410c}
+html.fx-on body #fx .fx-xmode span{flex:1;min-width:180px;font-size:14px}
+html.fx-on body #fx .fx-xmode .fx-link{color:#fff!important;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 12px!important}
+html.fx-on body #fx .fx-wrep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px!important;margin:0 0 14px!important;font-size:14px}
+html.fx-on body #fx .fx-wrep span{color:var(--mu);font-weight:700}
+html.fx-on body #fx .fx-storm{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--b1) 12%,transparent);border:1px solid color-mix(in srgb,var(--b1) 30%,transparent)}
+html.fx-on body #fx .fx-storm span{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.fx-on body #fx .fx-storm .fx-btn{flex:none;width:auto!important}
