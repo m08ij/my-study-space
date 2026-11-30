@@ -23,7 +23,7 @@
   function saveSp(){ try{ if(W.saveSpace) W.saveSpace(); }catch(e){} }
 
   /* ---------- 1) زر «+» العائم ---------- */
-  var FAB = [['task', 'مهمة', '✓', function(){ if(W.addTask) W.addTask(); }], ['exam', 'امتحان', '⏳', function(){ if(W.addExam) W.addExam(); }],
+  var FAB = [['task', 'مهمة', '✓', function(){ var F = W.FocusUI; if(F && F.go && document.documentElement.classList.contains('fx-on')){ F.go('tasks'); setTimeout(function(){ var i = document.querySelector('#fx .fx-add input'); if(i) i.focus(); else if(W.addTask) W.addTask(); }, 150); } else if(W.addTask) W.addTask(); }], ['exam', 'امتحان', '⏳', function(){ if(W.addExam) W.addExam(); }],
     ['expense', 'مصروف', '💸', function(){ if(W.addBudgetItem) W.addBudgetItem('expense'); }], ['note', 'ملاحظة', '📔', function(){ if(W.addCourseNote) W.addCourseNote(); }]];
   function buildFab(){
     var r = root(); if(!r || d.getElementById('mxFab')) return;

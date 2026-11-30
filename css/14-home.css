@@ -840,3 +840,41 @@ html.fx-on body #fx .fx-wrep span{color:var(--mu);font-weight:700}
 html.fx-on body #fx .fx-storm{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--b1) 12%,transparent);border:1px solid color-mix(in srgb,var(--b1) 30%,transparent)}
 html.fx-on body #fx .fx-storm span{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fx-on body #fx .fx-storm .fx-btn{flex:none;width:auto!important}
+
+/* (182) مفتاح الصفحات المدموجة · المزيد عن يومك · حضرت؟ · بكرة · شو لو؟ · بطاقة المحاضرة · سحب المهام · نقطة المزامنة */
+html.fx-on body #fx .fx-vsw{display:flex;width:100%;max-width:420px;margin:0 0 14px}
+html.fx-on body #fx .fx-vsw button{flex:1}
+html.fx-on body #fx .fx-dmore{grid-column:1/-1;margin-top:6px}
+html.fx-on body #fx .fx-dmore>summary{cursor:pointer;list-style:none;padding:12px 14px;border-radius:14px;font-weight:700;color:var(--fxmut,inherit);opacity:.85;text-align:center;border:1px dashed color-mix(in srgb,currentColor 25%,transparent)}
+html.fx-on body #fx .fx-dmore>summary::-webkit-details-marker{display:none}
+html.fx-on body #fx .fx-dmore[open]>summary{margin-bottom:12px}
+html.fx-on body #fx .fx-dmore>*+*{margin-top:12px}
+html.fx-on body #fx .fx-lask{grid-column:1/-1;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;margin-bottom:12px;background:color-mix(in srgb,var(--fxac,#3cc2a9) 14%,transparent);border:1px solid color-mix(in srgb,var(--fxac,#3cc2a9) 35%,transparent)}
+html.fx-on body #fx .fx-tmrw{grid-column:1/-1}
+html.fx-on body #fx .fx-tmrw h3{margin:0 0 6px}
+html.fx-on body #fx .fx-tmrw p{margin:4px 0}
+html.fx-on body #fx .fx-tmx{color:#e0a030;font-weight:700}
+html.fx-on body #fx .fx-wif{margin-top:14px}
+html.fx-on body #fx .fx-wif label{display:block;margin-bottom:8px}
+html.fx-on body #fx .fx-wif em{font-style:normal;font-weight:800;color:var(--fxac,#3cc2a9)}
+html.fx-on body #fx .fx-wif input{width:100%;accent-color:var(--fxac,#3cc2a9);min-height:32px}
+html.fx-on body #fx .fx-wif p{margin:8px 0 0}
+html.fx-on body #fx .fx-wifv{font-size:1.5em}
+html.fx-on body #fx .fx-wif small{display:block;opacity:.75;margin-top:4px;line-height:1.7}
+html.fx-on body #fx .fx-lecov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+html.fx-on body #fx .fx-lecc{position:relative;width:100%;max-width:400px;padding:20px;border-radius:20px;background:var(--fxcard,#13243a);color:inherit;border-top:5px solid hsl(var(--h) 65% 55%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+html.fx-on body #fx.light .fx-lecc{background:#fff}
+html.fx-on body #fx .fx-lecc h2{margin:4px 0}
+html.fx-on body #fx .fx-lecx{position:absolute;top:10px;inset-inline-end:10px}
+html.fx-on body #fx .fx-lecs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+html.fx-on body #fx .fx-lecs span{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border-radius:12px;background:color-mix(in srgb,currentColor 7%,transparent)}
+html.fx-on body #fx .fx-lecs b{font-size:1.3em}
+html.fx-on body #fx .fx-lecs small{opacity:.75;font-size:.8em}
+@media (max-width:820px){html.fx-on body #fx .fx-lecov{align-items:flex-end;padding:0}html.fx-on body #fx .fx-lecc{max-width:none;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+html.fx-on body #fx .fx-task,html.fx-on body #fx .fx-lntask{transition:transform .18s,background .18s}
+html.fx-on body #fx .sw-done{background:color-mix(in srgb,#2fb97f 22%,transparent)!important}
+html.fx-on body #fx .sw-later{background:color-mix(in srgb,#e0a030 22%,transparent)!important}
+html.fx-on body #fx #fxSync{position:relative}
+html.fx-on body #fx #fxSync::after{content:"";position:absolute;top:6px;inset-inline-end:6px;width:8px;height:8px;border-radius:50%;background:#9aa5b1}
+html.fx-on body #fx #fxSync.lv-ok::after{background:#2fb97f}
+html.fx-on body #fx #fxSync.lv-warn::after{background:#e0a030}

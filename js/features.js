@@ -384,7 +384,7 @@
       nextMsg = ' 🔁 جدولت التالية ' + due2;
     }
     saveSpace(); window.renderTasks(); window.renderDashboard();
-    if(t.done) toast('✓ أحسنت!' + nextMsg, 'success', nextMsg ? 2600 : 1200);
+    if(t.done){ if(!nextMsg && window.toastUndo) window.toastUndo('✓ أحسنت! خلصت المهمة', function(){ window.toggleTask(id); }, 4000); else toast('✓ أحسنت!' + nextMsg, 'success', nextMsg ? 2600 : 1200); }   /* (182) تراجع عن الإنجاز */
   };
 
   window.deleteTask = function(id){
