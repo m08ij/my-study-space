@@ -148,6 +148,8 @@
     /* رابط مباشر (#exams) أو نقر إشعار: له الأولوية على آخر تبويب محفوظ (كان يُستبدل فيضيع الرابط) */
     var hashTab = location.hash ? location.hash.slice(1) : '';
     if(hashTab && document.getElementById(hashTab) && document.getElementById(hashTab).classList.contains('section')) currentTab = hashTab;
+    /* (179) الواجهة الجديدة: صفحاتها مش أقسام قديمة (#budget…)، فكان «activeTab» القديم يغلب ويرجّعك لصفحة ثانية بعد التحديث */
+    else if(window.FocusUI){ var fv = ''; try{ fv = localStorage.getItem('ss_fx_view') || ''; }catch(e){} currentTab = hashTab || fv || currentTab; }
     /* أجهزة اللمس/التطبيق: نضع مدخل «قاعدة» تحت الصفحة الأولى ليتحكّم BackNav (ux.js) بزر الرجوع: يغلق النافذة المفتوحة أولاً، ثم يرجع بين الصفحات،
        وعند الوصول للقاعدة يطلب «اضغط مرة ثانية للخروج». على سطح المكتب لا نغيّر سلوك المتصفح. */
     var guard = !!(window.BackNav && window.BackNav.enabled);
@@ -1399,7 +1401,7 @@
 
     safeRun('Initial tab', function(){
       var tab = location.hash.slice(1) || window.S.get('activeTab', 'dashboard');
-      if(document.getElementById(tab)) window.switchTab(tab, false);
+      if(document.getElementById(tab) || window.FocusUI) window.switchTab(tab, false);   /* (179) FocusUI.go بيعرف صفحاته وبيرجع لـ«اليوم» لو الاسم غريب */
       else window.switchTab('dashboard', false);
     });
 

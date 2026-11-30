@@ -744,3 +744,12 @@ html.fx-on body #fx .fx-sicons .fx-ib:hover small{color:var(--tx)}
 html.fx-on body #fx .fx-ticket .fx-tk-after{display:block;margin-top:10px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.92);background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.fx-on body #fx .fx-ticket .fx-tk-after em{font-style:normal;font-weight:800;color:var(--sand,#e8bd6a);margin-inline-end:4px}
 @media (min-width:821px){html.fx-on body #fx .fx-ticket .fx-tk-main{display:flex;flex-direction:column}html.fx-on body #fx .fx-ticket .fx-nact{margin-top:auto!important;padding-top:12px}}
+/* (179) التلفون: أهداف لمس ≥40px بكل الصفحات (تعديل/حذف 34، مربع الإنجاز 26، أزرار المظهر 32، مواد المؤقت 34) */
+@media (max-width:820px){
+  html.fx-on body #fx .fx-ib.sm{width:40px!important;height:40px!important;min-width:40px}
+  html.fx-on body #fx :is(.fx-check,.fx-ck){position:relative}
+  html.fx-on body #fx :is(.fx-check,.fx-ck)::after{content:"";position:absolute;inset:-9px}
+  html.fx-on body #fx .fx-seg button{min-height:40px}
+  html.fx-on body #fx .fx-tm-c{min-height:40px}
+  html.fx-on body #fx .bp-f small{font-size:12px!important}
+}
