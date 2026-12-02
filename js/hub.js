@@ -499,12 +499,13 @@
       return true;
     });
   }
-  function addGradeFor(name){
+  window.addGradeFor = function(n, pre){ addGradeFor(n, pre); };   /* (184) للعلامات وبطاقة «كيف كان الامتحان» */
+  function addGradeFor(name, pre){
     window.showModal('علامة — ' + name, [
       { key: 'name', label: 'اسم التقييم (مثل: امتحان 1)' },
       { key: 'score', label: 'العلامة', type: 'number' },
       { key: 'weight', label: 'من (الوزن)', type: 'number' }
-    ], { name: '', score: 0, weight: 10 }, function(data){
+    ], { name: pre || '', score: '', weight: pre ? 20 : 10 }, function(data){
       if(!data.name){ toast('أدخل اسمًا', 'warn'); return false; }
       var score = parseFloat(data.score) || 0, weight = parseFloat(data.weight) || 0;
       if(score > weight){ toast('⚠️ العلامة أكبر من الوزن', 'warn', 2500); return { field: 'score' }; }
@@ -513,7 +514,7 @@
       if(!g){ g = { name: name, items: [] }; window.space.grades.push(g); }
       if(!Array.isArray(g.items)) g.items = [];
       g.items.push({ name: data.name, score: score, weight: weight });
-      window.saveSpace(); if(window.renderGradeCalc) window.renderGradeCalc(); afterChange();
+      window.saveSpace(); if(window.renderGradeCalc) window.renderGradeCalc(); afterChange(); if(window.FocusUI && window.FocusUI.soon) window.FocusUI.soon();
       return true;
     });
   }

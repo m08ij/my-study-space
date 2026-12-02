@@ -839,6 +839,8 @@
     if(!window.space.attendance) window.space.attendance = {};
     if(!window.space.attendance[name]) window.space.attendance[name] = {present:0, absent:0};
     window.space.attendance[name][type]++;
+    /* (185) سجل بالتواريخ (إضافي ومتوافق): آخر 200 تسجيل */
+    var A0 = window.space.attendance[name]; if(!Array.isArray(A0.log)) A0.log = []; A0.log.push({ d: window.today ? window.today() : new Date().toISOString().slice(0, 10), s: type === 'absent' ? 'a' : 'p' }); if(A0.log.length > 200) A0.log.splice(0, A0.log.length - 200);
     saveSpace(); window.renderAttendance(); window.renderDashboard();
     if(type === 'absent' && window.attendanceHint){ var hint = window.attendanceHint(window.space.attendance[name].present, window.space.attendance[name].absent, window.weeklyLectures ? window.weeklyLectures(name) : 0); if(hint) toast(hint.text, 'warn', 4500); }
   };

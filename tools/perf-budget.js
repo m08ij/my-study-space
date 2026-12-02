@@ -2,7 +2,7 @@
    الاستعمال: node tools/perf-budget.js <مجلد فيه app.bundle.js/css — مثلاً مجلد النشر بعد bundle.js>   (يرجع 1 إن تجاوز الحدّ)
    الحدود = الحجم الحالي + هامش ~6%؛ ارفعها عمداً فقط بعد التأكد أن الميزة تستاهل. */
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const BUDGET = { js: 300 * 1024, css: 68 * 1024, fonts: 70 * 1024, lazy: 70 * 1024 };   /* gzip */
+const BUDGET = { js: 300 * 1024, css: 72 * 1024, fonts: 70 * 1024, lazy: 70 * 1024 };   /* gzip */
 const gz = f => zlib.gzipSync(fs.readFileSync(f), { level: 9 }).length;
 function check(dir){
   const out = { rows: [], ok: true };
