@@ -1074,3 +1074,14 @@ html.fx-on body #fx .fx-semc-b small{font-size:11px;opacity:.75;text-align:cente
   html.fx-on body #fx .fx-main:is([data-v="courses"],[data-v="exams"],[data-v="budget"]) .fx-actions>.fx-btn{flex:0 0 auto!important;width:auto!important;min-width:180px}
   html.fx-on body #fx .fx-main[data-v="today"] .fx-trow>.fx-next{align-self:start!important}
 }
+
+/* (187) الجدول والعلامات على الجوال */
+@media (max-width:820px){
+  html.fx-on body #fx .fx-tl-b.done{opacity:.78;filter:saturate(.75)}
+  html.fx-on body #fx .fx-only-narrow>.fx-actions>.fx-btn{white-space:nowrap}
+  html.fx-on body #fx .fx-ttnext{display:block;width:100%;margin:4px 0 8px;padding:12px 14px;min-height:44px;font:inherit;font-size:13.5px;color:var(--tx);text-align:start;cursor:pointer}
+  html.fx-on body #fx .fx-gpa .fx-gpa-b{padding:12px 16px!important}
+  html.fx-on body #fx .fx-gwrap .fx-gcard{padding:12px!important;gap:10px}
+  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-needs{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px}
+  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-need{flex:1 1 0;min-width:0;padding:5px 4px!important;text-align:center;white-space:nowrap;font-size:12px}
+}

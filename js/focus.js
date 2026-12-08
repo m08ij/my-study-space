@@ -296,6 +296,11 @@
     var mobile = '<div class="fx-mdays">' + days.map(function(i){ var n = all.filter(function(e){ return e.dayIdx === i; }).length; return '<button type="button" class="fx-mday' + (hotDay(i, n) ? ' hot' : '') + (i === ttDay ? ' on' : '') + (i === nowD ? ' today' : '') + '" data-fx="day" data-v="' + i + '"><small>' + DA[i].replace('ال', '') + '</small><b>' + dOf(i).getDate() + '</b><i>' + (n ? new Array(Math.min(n, 4) + 1).join('•') : '') + '</i></button>'; }).join('') + '</div>' +
       (list.length ? timeline(list, ttDay === nowD, nm)
         : '<div class="fx-mempty">' + empty('ما في محاضرات ' + DA[ttDay], 'يوم فاضي — مناسب لجلسة مذاكرة') + '</div>');
+    /* (187) خلص دوام اليوم: سطر بيوديك على أول يوم جاي */
+    if(ttDay === nowD && list.length && list.every(function(e){ return nm >= e.end; })){
+      for(var k = 1; k < 7; k++){ var nd = (nowD + k) % 7, nl = all.filter(function(e){ return e.dayIdx === nd; }).sort(function(a, b){ return a.start - b.start; });
+        if(nl.length){ if(days.indexOf(nd) > -1 && nd > nowD) mobile += '<button type="button" class="fx-glass fx-ttnext" data-fx="day" data-v="' + nd + '">✓ خلص دوام اليوم · ' + (k === 1 ? 'بكرة' : DA[nd]) + ' أولها <b>' + esc(nl[0].name) + '</b> <span dir="ltr">' + hm(nl[0].start) + '</span></button>'; break; } }
+    }
     return bar + '<div class="fx-only-wide">' + grid + '</div><div class="fx-only-narrow">' + mobile + '<div class="fx-actions">' + acts + more + '</div></div>' +
       spBox();
   }
@@ -326,7 +331,7 @@
   /* «شو لازم أجيب بالفاينل»: الباقي = 100 − المحسوب، والمطلوب لكل حدّ = الحد − اللي جمعته */
   function needLine(x){
     if(!x.of || x.of >= 100) return '';
-    var left = 100 - x.of, out = [[90, 'A'], [80, 'B'], [70, 'C']].map(function(g){ var n = Math.max(0, g[0] - x.got); return n > left ? null : '<span class="fx-need"><b>' + g[1] + '</b> لازم ' + (Math.round(n * 10) / 10) + ' من ' + left + '</span>'; }).filter(Boolean);
+    var left = 100 - x.of, out = [[90, 'A'], [80, 'B'], [70, 'C']].map(function(g){ var n = Math.max(0, g[0] - x.got); return n > left ? null : '<span class="fx-need"><b>' + g[1] + '</b> لازم ' + (Math.round(n * 10) / 10) + '</span>'; }).filter(Boolean);
     return '<div class="fx-needs">' + (out.length ? out.join('') : '<span class="fx-need low">ركّز على اللي باقي — الحدود العالية صعبة</span>') + '</div>';
   }
   function impBtn(t){ return W.ExamImport ? '<button type="button" class="fx-btn ghost" data-fx="eximp">' + (t || '📷 من صورة') + '</button>' : ''; }
