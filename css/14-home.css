@@ -936,7 +936,7 @@ html.fx-on body #fx .cm-fullroot .cm-zoom{top:auto!important;bottom:14px!importa
 html.cm-isfull .mx-fabwrap,html.cm-isfull .fx-nav,html.cm-isfull .mx-nav{display:none!important}
 html.cm-isfull,html.cm-isfull body{overflow:hidden!important}
 @media (max-width:820px){
-  .cm-zoom{gap:5px!important;inset-inline-start:10px!important;top:10px!important}
+  .cm-zoom{gap:5px!important;inset-inline-start:10px!important;top:60px!important;max-height:calc(100% - 72px)}
   .cm-zoom button{width:34px!important;height:34px!important;font-size:15px}
   .cm-layers{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .cm-layers button{flex:0 0 auto}
