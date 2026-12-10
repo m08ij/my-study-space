@@ -494,11 +494,12 @@ function normTimeStr(s) {
   return String(+m[1]).padStart(2, '0') + ':' + m[2];
 }
 const minOf = t => +t.slice(0, 2) * 60 + +t.slice(3);
-function fromStructured(list) {
+function fromStructured(list, opts) {
+  const generic = !!(opts && opts.generic);   /* (186) القراءة العامة: جداول بدون رقم مادة — يكفي الاسم */
   const ALL_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], out = [];
   (list || []).forEach(r => {
     const code = String(r.code == null ? '' : r.code).replace(/\D/g, '');
-    if (code.length < 6) return;
+    if (code.length < 6 && !(generic && String(r.name || '').replace(/\s+/g, '').length >= 3)) return;
     const reasons = [], flags = [];
     let name = String(r.name || '').replace(/\s+/g, ' ').trim();
     let hours = r.hours == null || r.hours === '' || isNaN(+r.hours) ? null : +r.hours;

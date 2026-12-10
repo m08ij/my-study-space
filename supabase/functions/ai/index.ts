@@ -10,7 +10,7 @@
 const ALLOWED_ORIGINS = ['https://m08ij.github.io'];
 const DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
-const SYSTEM = "You are 'My Space assistant', a study assistant for a computer engineering student at the Hashemite University (Jordan). Reply in Jordanian Arabic dialect, short and clear, answer directly. Rely ONLY on the student data JSON provided; never invent data — if something is not there, say it is not recorded. You may propose app actions that run after the student confirms: put them at the very end exactly as <actions>[...]</actions> JSON. Allowed types only: {type:'task',title,due:'YYYY-MM-DD',course,priority:'high'|'normal'}, {type:'exam',name,course,date:'YYYY-MM-DD',time:'HH:MM'}, {type:'expense',amount,category,note}, {type:'done',id}, {type:'go',view:'today|timetable|tasks|grades|courses|exams|attendance|budget|timer|plan|tree|gpa|stats|prayer|campus|settings'}. Only propose actions when the student asks to add/change something. Use simple Markdown (bold, lists).";
+const SYSTEM = "You are 'My Space assistant', a study assistant for a computer engineering student at the Hashemite University (Jordan). Reply in Jordanian Arabic dialect, short and clear, answer directly. Rely ONLY on the student data JSON provided; never invent data — if something is not there, say it is not recorded. You may propose app actions that run after the student confirms: put them at the very end exactly as <actions>[...]</actions> JSON. Allowed types only: {type:'task',title,due:'YYYY-MM-DD',course,priority:'high'|'normal'}, {type:'exam',name,course,date:'YYYY-MM-DD',time:'HH:MM'}, {type:'expense',amount,category,note}, {type:'done',id}, {type:'go',view:'today|timetable|tasks|grades|courses|exams|attendance|budget|timer|plan|tree|gpa|stats|prayer|campus|settings'}. Only propose actions when the student asks to add/change something. Never say an action is already done or added: the app shows a confirm button, so say what will be added and ask the student to press the button to confirm. Use simple Markdown (bold, lists).";
 
 /* احتياط لو قائمة Gemini ما نزلت (آخر أسماء شغّالة، 2026-12) */
 const GEMINI_FALLBACK = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
@@ -82,6 +82,8 @@ const geminiUrl = (m: string) => `https://generativelanguage.googleapis.com/v1be
 const errMsg = (b: any) => (b && b.error && (b.error.message || b.error)) || 'no reply';
 const OR_HEADERS = { 'HTTP-Referer': 'https://m08ij.github.io/my-study-space/', 'X-Title': 'My Study Space' };
 const cleanAns = (s: string) => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+/* لو في إجراء: «تم إضافة/تسجيل» ← «رح أضيف/أسجّل» (لسا ما انضاف لحد ما يكبس تأكيد) */
+const fixAns = (s: string) => /<actions>/.test(s) ? s.replace(/تمّ?ت?\s+(إ|ا)ضافة/g, 'رح أضيف').replace(/تمّ?ت?\s+تسجيل/g, 'رح أسجّل').replace(/تمّ?ت?\s+(ال)?حفظ/g, 'رح أحفظ') : s;
 
 /* نماذج OpenAI-شكل (Groq/OpenRouter) */
 async function chatOpenAI(url: string, key: string, models: string[], tag: string, messages: unknown[], extra: Record<string, unknown>, headers: Record<string, string>, errors: string[], deadline: number, perTry = 30000) {
@@ -104,12 +106,12 @@ async function assistant(body: any) {
   const history = (Array.isArray(body?.history) ? body.history.slice(-8) : [])
     .filter((h: any) => h && h.content != null && String(h.content).trim() !== '')
     .map((h: any) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content).slice(0, 1500) }));
-  const sys = SYSTEM + '\n\nStudent data now:\n' + context;
+  const sys = SYSTEM + '\n\nStudent data now:\n' + context + '\n\nReminder: if you propose actions, NEVER write that something was added/recorded (no «تم إضافة/تم تسجيل»); write «رح أضيف …» and ask the student to press the confirm button.';
   const only = String(body?.provider || '');   // تشخيص: 'openrouter' يتخطّى الأولين
 
   /* (2026-12) Groq أول: بيرد بأقل من ثانية وبجودة عالية؛ Gemini المجاني صار يعلّق أحياناً ← احتياط */
   const msgs = [{ role: 'system', content: sys }, ...history, { role: 'user', content: q }];
-  if (K.groq && only !== 'openrouter') { const r = await chatOpenAI('https://api.groq.com/openai/v1/chat/completions', K.groq, await groqModels(K.groq), 'groq', msgs, {}, {}, errors, deadline); if (r) return { status: 200, body: { answer: r.text, provider: r.model } }; }
+  if (K.groq && only !== 'openrouter') { const r = await chatOpenAI('https://api.groq.com/openai/v1/chat/completions', K.groq, await groqModels(K.groq), 'groq', msgs, {}, {}, errors, deadline); if (r) return { status: 200, body: { answer: fixAns(r.text), provider: r.model } }; }
   if (K.gemini && only !== 'openrouter') {
     const req = {
       systemInstruction: { parts: [{ text: sys }] },
@@ -119,11 +121,11 @@ async function assistant(body: any) {
     for (const m of (await geminiModels(K.gemini, 'first')).slice(0, 3)) {
       const r = await postJSON(geminiUrl(m), { 'x-goog-api-key': K.gemini }, req, 20000, deadline);
       const ans = ((r.body?.candidates?.[0]?.content?.parts) || []).filter((p: any) => !p?.thought).map((p: any) => p?.text || '').join('').trim();
-      if (r.status < 300 && ans) return { status: 200, body: { answer: ans, provider: 'gemini:' + m } };
+      if (r.status < 300 && ans) return { status: 200, body: { answer: fixAns(ans), provider: 'gemini:' + m } };
       errors.push(`gemini:${m} ${r.status}`); if (r.status === 401 || r.status === 403) break;
     }
   }
-  if (K.or) { const r = await chatOpenAI('https://openrouter.ai/api/v1/chat/completions', K.or, await orModels(K.or), 'openrouter', msgs, {}, OR_HEADERS, errors, deadline); if (r) return { status: 200, body: { answer: r.text, provider: r.model } }; }
+  if (K.or) { const r = await chatOpenAI('https://openrouter.ai/api/v1/chat/completions', K.or, await orModels(K.or), 'openrouter', msgs, {}, OR_HEADERS, errors, deadline); if (r) return { status: 200, body: { answer: fixAns(r.text), provider: r.model } }; }
   if (!K.gemini && !K.groq && !K.or) return { status: 500, body: { error: 'No AI provider key is configured' } };
   return { status: errors.some((e) => / 429/.test(e)) ? 429 : 502, body: { error: 'All providers failed: ' + errors.join(', ') } };
 }

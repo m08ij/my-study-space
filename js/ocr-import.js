@@ -247,7 +247,7 @@
       var txt = parts ? parts.map(function(p){ return p.text || ''; }).join('') : '';
       if(!txt){ var why = (j && j.promptFeedback && j.promptFeedback.blockReason) || 'رد فاضي'; throw Object.assign(new Error('Gemini ما رجّع نتيجة (' + why + ')'), { code: 'gemini' }); }
       var list; try{ list = JSON.parse(txt); }catch(e){ throw Object.assign(new Error('رد Gemini مش JSON صالح'), { code: 'gemini' }); }
-      return { rows: window.OcrParse.fromStructured(Array.isArray(list) ? list : []), seconds: Math.round((Date.now() - t0) / 1000), model: model };
+      return { rows: window.OcrParse.fromStructured(Array.isArray(list) ? list : [], { generic: generic }), seconds: Math.round((Date.now() - t0) / 1000), model: model };
     });
   }
   /* سلسلة نماذج: لو حصة النموذج خلصت أو Google مشغول نجرّب اللي بعده (لكل نموذج حصة مستقلة) */
