@@ -93,7 +93,7 @@
     E.msgs.innerHTML = '';
     var w = d.createElement('div'); w.className = 'asst-welcome';
     w.innerHTML = '<div class="asst-logo">✦</div><b>أهلين! أنا مساعد مساحتي</b><p>اسألني عن جدولك، امتحاناتك، مهامك أو كيف تذاكر — بفهم وضعك من بياناتك.</p>' +
-      '<span class="asst-badge">' + (W.N8n && W.N8n.enabled() ? 'مدعوم بـ n8n + Gemini' : 'الخدمة مش مربوطة حالياً') + '</span>';
+      '<span class="asst-badge">' + (W.N8n && W.N8n.enabled() ? 'مدعوم بـ Gemini · Groq · OpenRouter' : 'الخدمة مش مربوطة حالياً') + '</span>';
     E.msgs.appendChild(w);
     hist.forEach(function(x){ addMsg(x.role, x.role === 'user' ? esc(x.content) : md(parse(x.content).text)); });
   }
@@ -112,7 +112,7 @@
 
   function consent(cb){
     if(ls(CKEY) === '1'){ cb(); return; }
-    var msg = 'المساعد بيبعت سؤالك مع ملخص من بياناتك الدراسية (مواد، جدول، مهام، امتحانات، علامات، حضور) لخادم n8n، ومنه لـGoogle Gemini عشان يجاوبك. ما بيتخزّن إشي غير سؤالك وجوابه. موافق؟';
+    var msg = 'المساعد بيبعت سؤالك مع ملخص من بياناتك الدراسية (مواد، جدول، مهام، امتحانات، علامات، حضور) لخادم الموقع، ومنه لخدمة ذكاء اصطناعي (Gemini أو Groq أو OpenRouter) عشان يجاوبك. ما بيتخزّن إشي غير سؤالك وجوابه. موافق؟';
     var yes = function(){ ls(CKEY, '1'); cb(); };
     if(W.customConfirm) W.customConfirm(msg, yes, { danger: false, okLabel: 'موافق', title: 'المساعد الذكي' }); else if(W.confirm(msg)) yes();
   }
@@ -174,7 +174,7 @@
     var head = E.panel.querySelector('.ai-header');
     if(head && !d.getElementById('aiClear')){ var c = d.createElement('button'); c.type = 'button'; c.id = 'aiClear'; c.className = 'ai-close'; c.title = 'محادثة جديدة'; c.setAttribute('aria-label', 'محادثة جديدة'); c.textContent = '↺'; c.addEventListener('click', clear); head.insertBefore(c, E.close); }
     var nm = E.panel.querySelector('.ai-name'), stt = E.panel.querySelector('.ai-status');
-    if(nm) nm.textContent = 'مساعد مساحتي'; if(stt) stt.textContent = W.N8n && W.N8n.enabled() ? 'n8n · Gemini' : 'غير مربوط';
+    if(nm) nm.textContent = 'مساعد مساحتي'; if(stt) stt.textContent = W.N8n && W.N8n.enabled() ? 'Gemini · Groq' : 'غير مربوط';
     var av = E.panel.querySelector('.ai-avatar'); if(av) av.textContent = '✦';
     if(E.input) E.input.placeholder = 'اسألني أي إشي عن دراستك…';
   }

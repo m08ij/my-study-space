@@ -520,15 +520,15 @@
         segRow('الأصوات والاهتزاز', 'feel', lsGet('ss_fx_feel') === 'off' ? 'off' : 'on', [['on', 'شغّالة'], ['off', 'مطفية']]) +
         segRow('خلفية حسب الوقت', 'tod', lsGet('ss_fx_tod') === '0' ? '0' : '1', [['1', 'شغّالة'], ['0', 'ثابتة']]) + '</div>') +
       sset('notif', 'الإشعارات', 'تذكيرات المحاضرات والمهام والامتحانات وساعات الهدوء.', sgroup([srow('notifBtn', 'clock', 'الإشعارات والتذكيرات', '', 35)])) +
-      sset('ai', 'الذكاء الاصطناعي', 'مساعد دراسي وقراءة صور بالذكاء الاصطناعي عبر n8n.', aiBox() + (W.N8n && W.N8n.enabled() ? '' : sgroup([srow('ocrLabBtn', 'camera', 'مفتاح Gemini للصور', 'لقراءة الجدول والامتحانات والعلامات من صورة', 265)]))) +
+      sset('ai', 'الذكاء الاصطناعي', 'مساعد دراسي وقراءة صور بالذكاء الاصطناعي — مجاناً (Gemini + Groq + OpenRouter).', aiBox() + (W.N8n && W.N8n.enabled() ? '' : sgroup([srow('ocrLabBtn', 'camera', 'مفتاح Gemini للصور', 'لقراءة الجدول والامتحانات والعلامات من صورة', 265)]))) +
       sset('data', 'البيانات والنسخ', 'نسخة يومية تلقائية على جهازك، وبتقدر تنزّل نسخة بأي وقت.', sgroup([srow('exportBackupBtn', 'book', 'نزّل نسخة احتياطية', 'ملف فيه كل بياناتك', 145), srow('importBackupBtn', 'plus', 'استرجع من ملف', 'ملف JSON من نسخة سابقة', 145), srow('restorePrevBtn', 'clock', 'استرجع نسخة سابقة', 'من النسخ اليومية التلقائية', 145)])) +
       sset('app', 'التطبيق', '', sgroup([native ? srow('widgetBtn', 'grades', 'ودجتات الشاشة الرئيسية', '', 300) : '', native ? srow('updateBtn', 'cloud', 'فحص التحديثات', '', 300) : '', !native ? srow('pwaInstallBtn', 'plus', 'ثبّت التطبيق', 'أيقونة على شاشتك ويشتغل بدون نت', 300) : '', srow('onbBtn', 'route', 'الجولة التعريفية', 'تعرّف على التطبيق من جديد', 300)])) +
       sset('adv', 'متقدم', '', sgroup([srow('integrityBtn', 'tasks', 'فحص سلامة البيانات', '', 0), srow('diagBtn', 'more', 'سجل الأخطاء', '', 0)]));
     return '<div class="fx-settings">' + nav + '<div class="fx-scont">' + body + '<small class="fx-note fx-ver">مساحتي الدراسية · الإصدار ' + esc(W.APP_BUILD || '') + '</small></div></div>';
   }
   function aiBox(){ var N = W.N8n, on = !!(N && N.enabled());
-    return '<div class="fx-sgroup fx-spad fx-n8n"><div class="fx-n8n-h"><span class="fx-sric" style="--h:15">' + ic('spark') + '</span><span class="fx-srt"><b>المساعد وقراءة الصور عبر n8n</b><small>' + (on ? 'مربوط بخادم n8n · الذكاء من Google Gemini' : 'الخادم مش مربوط حالياً') + '</small></span><span class="fx-spill lv-' + (on ? 'ok' : 'warn') + '"><i></i>' + (on ? 'شغّال' : 'غير مربوط') + '</span></div>' +
-      '<p class="fx-note">أسئلتك للمساعد وصور الجداول بتنبعت لخادم n8n، وهو اللي بيكلّم Gemini بمفتاح محفوظ عنده — ما في مفاتيح بالموقع.</p>' +
+    return '<div class="fx-sgroup fx-spad fx-n8n"><div class="fx-n8n-h"><span class="fx-sric" style="--h:15">' + ic('spark') + '</span><span class="fx-srt"><b>المساعد وقراءة الصور</b><small>' + (on ? 'مربوط بخادم الذكاء الاصطناعي · الذكاء من Google Gemini' : 'الخادم مش مربوط حالياً') + '</small></span><span class="fx-spill lv-' + (on ? 'ok' : 'warn') + '"><i></i>' + (on ? 'شغّال' : 'غير مربوط') + '</span></div>' +
+      '<p class="fx-note">أسئلتك للمساعد وصور الجداول بتنبعت لخادم الذكاء الاصطناعي، وهو اللي بيكلّم Gemini بمفتاح محفوظ عنده — ما في مفاتيح بالموقع.</p>' +
       '<div class="fx-actions"><button type="button" class="fx-btn sm" data-fx="ai">' + ic('spark') + 'افتح المساعد</button></div></div>';
   }
 

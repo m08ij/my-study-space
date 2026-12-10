@@ -216,7 +216,8 @@
   var retryMs = 5000;
   /* عبر n8n (بدون مفتاح شخصي): Google المجاني كثير «مضغوط» (503) — الأسرع ننطّ بين النماذج بدل ما نستنى نفس النموذج.
      الخفيف أول (أسرع وأقل ضغطاً، ودقيق للجداول بالقياس: 5/5 صفوف صح بـ9–11 ث)، 7 محاولات خلال ~دقيقة. */
-  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
+  /* (186) الخادم الجديد (Supabase) بيبدّل النماذج لحاله (Gemini ← Groq ← OpenRouter)، فمحاولتين طوال بكفّوا */
+  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
   function modelChain(){
     if(viaN8n()) return N8N_CHAIN.slice();
     var out = [gmodel()]; MODEL_PRESETS.forEach(function(m){ if(out.indexOf(m.id) < 0) out.push(m.id); }); return out;
@@ -271,10 +272,10 @@
   }
 
   /* طلب مع مهلة وإلغاء؛ يرجّع JSON أو يرمي خطأ برمز: timeout | server | google | unreachable */
-  /* طلب Gemini: بمفتاحك الشخصي لو حاطّه، وإلا عبر خادم n8n (المفتاح محفوظ عنده) — نفس جسم الطلب ونفس الرد */
+  /* طلب Gemini: بمفتاحك الشخصي لو حاطّه، وإلا عبر خادم الذكاء الاصطناعي (المفتاح محفوظ عنده) — نفس جسم الطلب ونفس الرد */
   function viaN8n(){ return !gkey() && !!(window.N8n && window.N8n.enabled()); }
   function gfetch(model, bodyStr){
-    if(viaN8n()) return window.N8n.gemini(model, JSON.parse(bodyStr), 40000).catch(function(e){   /* 40 ث لكل محاولة (كانت 3 د): الناجحة بتاخذ 9–20 ث، والعالقة ما بنستناها */
+    if(viaN8n()) return window.N8n.gemini(model, JSON.parse(bodyStr), 140000).catch(function(e){   /* 40 ث لكل محاولة (كانت 3 د): الناجحة بتاخذ 9–20 ث، والعالقة ما بنستناها */
       var c = e && e.code === 'timeout' ? 'timeout' : e && e.code === 'network' ? 'unreachable' : 'gemini';
       throw Object.assign(e || new Error('n8n'), { code: c, status: (e && e.status) || (c === 'gemini' ? 500 : 0) });
     });
@@ -431,7 +432,7 @@
     var box = el('div', 'ocri-box');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'موافقة إرسال الصورة');
     box.appendChild(el('div', 'ocri-title', '🔒 قبل ما نحلّل صورتك'));
-    box.appendChild(el('div', 'ocri-sub', viaN8n() ? 'الصورة بتنرسل لخادم n8n تبع الموقع، وهو بيبعتها لـGoogle Gemini عشان يقرأها — وقت التحليل فقط وما بتنحفظ.' : 'الصورة بتنرسل لسيرفرات Google (Gemini) وقت التحليل فقط، وبالطبقة المجانية ممكن يستعملها Google لتحسين منتجاته.'));
+    box.appendChild(el('div', 'ocri-sub', viaN8n() ? 'الصورة بتنرسل لخادم الذكاء الاصطناعي تبع الموقع، وهو بيبعتها لـGoogle Gemini عشان يقرأها — وقت التحليل فقط وما بتنحفظ.' : 'الصورة بتنرسل لسيرفرات Google (Gemini) وقت التحليل فقط، وبالطبقة المجانية ممكن يستعملها Google لتحسين منتجاته.'));
     box.appendChild(el('div', 'ocri-sub', 'تجنّب الصور اللي فيها معلومات شخصية حساسة غير جدولك.'));
     var row = el('div', 'ocri-actions');
     var ok = el('button', 'ocri-btn', 'موافق، كمّل'); ok.type = 'button';
@@ -544,7 +545,7 @@
     var b = document.getElementById('ocrLabBtn'); if(!b) return;
     var on = enabled(), t = b.querySelector('.ol-t');
     b.setAttribute('aria-checked', on ? 'true' : 'false');
-    if(t) t.textContent = gkey() ? 'جاهز — Gemini' : viaN8n() ? 'جاهز — عبر n8n' : (isLocalHost(window.location.hostname) ? 'شغّالة على localhost — الخدمة المحلية' : (on ? 'مفعّل — الخدمة المحلية' : 'يحتاج مفتاح Gemini مجاني (اضغط للإعداد)'));
+    if(t) t.textContent = gkey() ? 'جاهز — Gemini' : viaN8n() ? 'جاهز — عبر خادم الموقع' : (isLocalHost(window.location.hostname) ? 'شغّالة على localhost — الخدمة المحلية' : (on ? 'مفعّل — الخدمة المحلية' : 'يحتاج مفتاح Gemini مجاني (اضغط للإعداد)'));
   }
   function openSettings(opts){
     opts = opts || {};

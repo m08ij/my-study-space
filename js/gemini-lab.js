@@ -52,7 +52,7 @@
   }
 
   function post(body, signal){
-    /* بدون مفتاح شخصي: عبر خادم n8n (نفس جسم الطلب ونفس رد Gemini) */
+    /* بدون مفتاح شخصي: عبر خادم الذكاء الاصطناعي (نفس جسم الطلب ونفس رد Gemini) */
     if(n8nOn()) return window.N8n.gemini(model(), JSON.parse(body), TIMEOUT_MS).catch(function(e){
       var c = e && e.code === 'timeout' ? 'timeout' : e && e.code === 'network' ? 'unreachable' : 'gemini';
       throw Object.assign(e || new Error('n8n'), { code: c, status: (e && e.status) || (c === 'gemini' ? 500 : 0) });

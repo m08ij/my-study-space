@@ -1,5 +1,5 @@
 /* ============================================================
-   n8n.js — الربط مع خادم n8n (n8n Cloud)
+   n8n.js — الربط مع خادم الذكاء الاصطناعي (n8n Cloud)
    كل خدمات الذكاء الاصطناعي بالموقع بتمرّ من هون:
      • POST {BASE}/assistant  ← المساعد الذكي  { question, history, context } → { answer }
      • POST {BASE}/gemini     ← قراءة الصور (جدول/امتحانات/علامات) { model, request } → رد Gemini الخام
@@ -12,7 +12,8 @@
   var W = window;
 
   /* ⬇️ رابط Webhooks بـn8n Cloud (Production) — مثال: https://NAME.app.n8n.cloud/webhook */
-  var N8N_BASE = 'https://m08ij.app.n8n.cloud/webhook';
+  /* (186) n8n انتهى ← Supabase Edge Function «ai» (نفس المسارات /assistant و /gemini؛ Gemini + Groq + OpenRouter مجاناً) — المصدر: supabase/functions/ai */
+  var N8N_BASE = 'https://serlheaqobgnyuzfnqtl.supabase.co/functions/v1/ai';
 
   function base(){
     var o = ''; try{ o = (localStorage.getItem('ss_n8n_base') || '').trim(); }catch(e){}
@@ -23,7 +24,7 @@
 
   /* طلب JSON مع مهلة؛ الأخطاء بترجع برمز واضح: off | timeout | network | server */
   function post(path, body, ms){
-    if(!enabled()) return Promise.reject(Object.assign(new Error('خدمة n8n مش مربوطة'), { code: 'off' }));
+    if(!enabled()) return Promise.reject(Object.assign(new Error('خدمة الذكاء الاصطناعي مش مربوطة'), { code: 'off' }));
     var ctrl = W.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms || 45000);
     return fetch(base() + '/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
       .then(function(r){
@@ -34,14 +35,14 @@
           if(j.error && !j.candidates && !j.answer){ var e3 = new Error(String(j.error.message || j.error)); e3.code = 'server'; e3.status = j.status || 500; throw e3; }
           return j;
         });
-      }, function(e){ clearTimeout(timer); throw Object.assign(new Error(e && e.name === 'AbortError' ? 'انتهت المهلة' : 'تعذّر الاتصال بخادم n8n'), { code: e && e.name === 'AbortError' ? 'timeout' : 'network' }); });
+      }, function(e){ clearTimeout(timer); throw Object.assign(new Error(e && e.name === 'AbortError' ? 'انتهت المهلة' : 'تعذّر الاتصال بخادم الذكاء الاصطناعي'), { code: e && e.name === 'AbortError' ? 'timeout' : 'network' }); });
   }
 
   function explain(e){
     var c = e && e.code;
     if(c === 'off') return 'الخدمة الذكية مش مربوطة حالياً.';
     if(c === 'timeout') return 'الخادم أخذ وقت طويل — جرّب كمان مرة.';
-    if(c === 'network') return 'ما قدرت أوصل لخادم n8n — تأكد من الإنترنت.';
+    if(c === 'network') return 'ما قدرت أوصل لخادم الذكاء الاصطناعي — تأكد من الإنترنت.';
     if(e && e.status === 429) return 'في ضغط على الخدمة هسا — استنى دقيقة وجرّب.';
     return 'صار خطأ بالخادم' + (e && e.message ? ': ' + String(e.message).slice(0, 120) : '') + '.';
   }

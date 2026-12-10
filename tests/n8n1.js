@@ -5,7 +5,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   const { w } = boot({ ss_n8n_base: 'off', welcomeDone: 'true', ss_onboarding_done_v1: 'true', space: JSON.stringify({ profile: { name: 'سامي' }, courses: [{ name: 'برمجة', code: '1', hours: 3 }], tasks: [], exams: [] }) });
   await sl(1500);
   const N = w.N8n;
-  o.N_default = /^https:\/\/m08ij\.app\.n8n\.cloud\/webhook$/.test(w.eval("(function(){localStorage.removeItem('ss_n8n_base');var b=N8n.base();localStorage.setItem('ss_n8n_base','off');return b})()"));
+  o.N_default = /^https:\/\/serlheaqobgnyuzfnqtl\.supabase\.co\/functions\/v1\/ai$/.test(w.eval("(function(){localStorage.removeItem('ss_n8n_base');var b=N8n.base();localStorage.setItem('ss_n8n_base','off');return b})()"));
   o.N_off = !!N && N.enabled() === false;                                   // بدون عنوان: غير مربوط
   o.N_offErr = await N.ask('x').then(() => false, e => e.code === 'off');
   o.N_ocrOff = w.GeminiLab && w.GeminiLab.hasKey() === false;               // قراءة الصور بدون n8n ولا مفتاح
@@ -29,7 +29,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   o.N_err429 = e1.status === 429 && /ضغط/.test(N.explain(e1));
   w.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
   const e2 = await N.ask('x').catch(e => e);
-  o.N_errNet = e2.code === 'network' && /n8n/.test(N.explain(e2));
+  o.N_errNet = e2.code === 'network' && /خادم الذكاء الاصطناعي/.test(N.explain(e2));
   /* إعدادات: كرت n8n بدل OpenRouter */
   w.FocusUI.go('settings'); await sl(300);
   o.N_settingsCard = !!w.document.querySelector('.fx-n8n') && !w.document.getElementById('fxOrKey');
