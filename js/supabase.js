@@ -104,6 +104,14 @@
     }catch(e){ console.warn('Supabase load failed:', e); api.lastLoadStatus = 'error'; return null; }
   }
 
+  /* (189) قراءة حساب برمز معيّن بدون ما نبدّل الرمز الحالي — للمعاينة قبل فتحه (account.js) */
+  async function loadCode(k){
+    k = String(k || '').toUpperCase(); if(!validCode(k)) return { status: 'invalid' };
+    var c = init(); if(!c || !rpcAvailable(c)) return { status: 'error' };
+    try{ var rr = await c.rpc('get_space', { p_code: k }); if(rr.error) return { status: 'error' }; return rr.data && rr.data.data ? { status: 'ok', data: rr.data.data, updated_at: rr.data.updated_at } : { status: 'empty' }; }
+    catch(e){ return { status: 'error' }; }
+  }
+
   /* قراءة updated_at فقط (خفيفة) — لكشف التعديل من جهاز آخر قبل الحفظ */
   async function peekUpdatedAt(){
     var c = init(); if(!c) return { status: 'error' };
@@ -292,11 +300,11 @@
           '<button class="btn" id="syncCopy" type="button">📋 نسخ الرمز</button>' +
           '<button class="btn" id="syncShare" type="button">📤 مشاركة</button>' +
         '</div>' +
-        '<div class="sync-steps"><b>كيف تستخدمه؟</b><span>على جهاز آخر: افتح التطبيق ← المزامنة السحابية ← «تغيير» وأدخل هذا الرمز، فتظهر نفس بياناتك.</span></div>' +
+        '<div class="sync-steps"><b>كيف تستخدمه؟</b><span>على جهاز آخر: بشاشة البداية اضغط «عندي حساب»، أو من الإعدادات ← «افتح حسابي بالرمز»، واكتب هالرمز.</span></div>' +
         '<div class="sync-warn">🔐 أي شخص يملك هذا الرمز يصل لبياناتك. احفظه بمكان آمن ولا تنشره.</div>' +
         '<div class="sync-backup"><div class="sync-backup-head"><b>💾 نسخة احتياطية على جهازك</b><span id="syncBkInfo"></span></div>' +
           '<div class="sync-actions"><button class="btn btn-sm btn-ghost" id="syncBkExport" type="button">⬇️ تصدير نسخة</button><button class="btn btn-sm btn-ghost" id="syncBkImport" type="button">⬆️ استيراد نسخة</button></div></div>' +
-        '<div class="sync-footer"><button class="btn btn-ghost" id="syncChange" type="button">🔄 تغيير الرمز</button><button class="btn btn-ghost" id="syncClose" type="button">إغلاق</button></div>' +
+        '<div class="sync-footer"><button class="btn btn-ghost" id="syncChange" type="button">فتح حساب ثاني</button><button class="btn btn-ghost" id="syncClose" type="button">إغلاق</button></div>' +
       '</div>';
     document.body.appendChild(bd);
 
@@ -323,21 +331,7 @@
       if(navigator.share) navigator.share({ title: 'مساحتي الدراسية', text: msg }).catch(function(){});
       else window.copyText(msg, '📋 نُسخ الرابط');
     };
-    bd.querySelector('#syncChange').onclick = function(){
-      bd.remove();
-      if(typeof window.showModal === 'function'){
-        window.showModal('🔄 تغيير رمز المزامنة', [
-          { key: 'code', label: 'الرمز الجديد (اتركه فارغاً للتوليد)', placeholder: 'ABC123' }
-        ], { code: '' }, function(data){
-          var newCode = String(data.code || '').replace(/[\s\-]/g, '').toUpperCase() || genCode();
-          if(!validCode(newCode)){ if(window.toast) window.toast('الرمز غير صالح — يجب أن يكون 6 إلى 32 حرفاً إنجليزياً أو رقماً', 'warn', 4000); return false; }
-          setCode(newCode);
-          if(window.toast) window.toast('✅ تم التغيير — جاري إعادة التحميل...', 'success');
-          setTimeout(function(){ location.reload(); }, 1000);
-          return true;
-        });
-      }
-    };
+    bd.querySelector('#syncChange').onclick = function(){ bd.remove(); if(window.Account) window.Account.open({ fresh: true }); };   /* (189) كان يبدّل الرمز فوراً بدون ما يتأكد إنه موجود، ويضيّع القديم */
     bd.querySelector('#syncClose').onclick = function(){ bd.remove(); };
     bd.querySelector('#syncX').onclick = function(){ bd.remove(); };
     function bkInfo(){
@@ -375,7 +369,7 @@
     rpcMode: function(){ return CFG.useRpc ? (rpcMissing ? 'fallback' : 'rpc') : 'table'; },
     lastLoadStatus: null,
     init: init, load: lazyApi(load), save: lazyApi(save), peekUpdatedAt: lazyApi(peekUpdatedAt), libReady: libReady,
-    getCode: getCode, setCode: setCode,
+    getCode: getCode, setCode: setCode, genCode: genCode, loadCode: lazyApi(loadCode),
     listCourseFiles: lazyApi(listCourseFiles),
     listCourseFilesMulti: lazyApi(listCourseFilesMulti),
     uploadCourseFile: lazyApi(uploadCourseFile),

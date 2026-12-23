@@ -53,7 +53,7 @@ base.timetable[todayKey+'-08:00']={name:'Data Structures',room:'A1',end:'09:30'}
  o.W_exactBoundaryNoWarn=H(12,1,3)===null&&H(15,1,4)===null;   /* 75% بالضبط ليس تحت الحد */
  o.W_dangerStays=H(9,4,3).level==='danger'&&!/أسبوعاً/.test(H(9,4,3).text);
  o.W_safeNull=H(40,1,2)===null;
- w.switchTab('attendance',false); await sl(80); o.W_cardShowsWeekly=/لو غبت أسبوعاً كاملاً .1 محاضرة/.test(Q('#fxMain').textContent);
+ w.switchTab('attendance',false); await sl(80); o.W_cardShowsWeekly=/لو غبت أسبوعاً كاملاً .1 محاضرة/.test(Q('#fxMain').innerHTML);
 
  /* ===== ملخص الصباح القديم انحذف (صفحة «اليوم» بتعرض نفس المعلومات): ما لازم يطلع ===== */
  o.M_removed=!w.UX.maybeMorning&&!w.startupBrief&&!d.querySelector('#morningCard');

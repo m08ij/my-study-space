@@ -344,7 +344,7 @@ html.fx-on body #fx .fx-exm > span{font-size:12px;font-weight:700;padding:3px 9p
 html.fx-on body #fx .fx-pr.next{opacity:1!important;background:linear-gradient(135deg,var(--b1),var(--b2))!important;color:#fff!important;box-shadow:0 12px 26px -14px color-mix(in srgb,var(--bm) 90%,transparent)}
 html.fx-on body #fx .fx-pr.next span{color:rgba(255,255,255,.9)!important}
 html.fx-on body #fx .fx-pr b{font-family:'SSNum',var(--font-ui)}
-html.fx-on body #fx .fx-pr.past:not(.next){opacity:.45}
+html.fx-on body #fx .fx-pr.past:not(.next){opacity:.8}
 
 /* =====================================================================
    178 — «أهدى وأرتب»: عنصر واحد قوي (تذكرة المحاضرة) والباقي هادي وموحّد
@@ -790,18 +790,18 @@ html.fx-on body #fx .fx-tile .fx-tic .fx-i{color:currentColor!important}
 html.fx-on body #fx.light .fx-tile .fx-tic{background:hsl(var(--h,170) 55% 92%)!important;color:hsl(var(--h,170) 50% 34%)!important}
 /* (179) الشجرة كقائمة مستويات (الأساس على التلفون) */
 html.fx-on body #fx .fx-tg-tools .fx-tf.on{background:color-mix(in srgb,var(--b1) 22%,transparent);border-color:color-mix(in srgb,var(--b1) 55%,transparent);color:var(--tx)}
-html.fx-on body #fx .fx-tl{display:flex;flex-direction:column;gap:12px}
+html.fx-on body #fx .fx-tls{display:flex;flex-direction:column;gap:12px}
 html.fx-on body #fx .fx-tl-lvl{padding:14px!important;margin:0!important;position:relative}
 html.fx-on body #fx .fx-tl-lvl:not(:last-child)::after{content:"";position:absolute;inset-inline-start:27px;bottom:-13px;width:2px;height:13px;background:color-mix(in srgb,var(--b1) 45%,transparent)}
 html.fx-on body #fx .fx-tl-lvl h4{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;font-weight:900}
 html.fx-on body #fx .fx-tl-lvl h4 small{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--mu)}
 html.fx-on body #fx .fx-tl-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--b1),var(--b2))}
-html.fx-on body #fx .fx-tl .fx-tchip{min-height:40px}
-html.fx-on body #fx .fx-tl.has-sel .fx-tchip.dim{opacity:.3}
-html.fx-on body #fx .fx-tl .fx-tchip.pre{border-color:#3b82f6!important;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
-html.fx-on body #fx .fx-tl .fx-tchip.unl{border-color:#f59e0b!important;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
-html.fx-on body #fx .fx-tl .fx-tchip.sel{border-color:var(--tx)!important;transform:scale(1.04)}
-html.fx-on body #fx .fx-tl .fx-tchip.fdim{opacity:.2}
+html.fx-on body #fx .fx-tls .fx-tchip{min-height:40px}
+html.fx-on body #fx .fx-tls.has-sel .fx-tchip.dim{opacity:.3}
+html.fx-on body #fx .fx-tls .fx-tchip.pre{border-color:#3b82f6!important;box-shadow:0 0 0 2px rgba(59,130,246,.25)}
+html.fx-on body #fx .fx-tls .fx-tchip.unl{border-color:#f59e0b!important;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+html.fx-on body #fx .fx-tls .fx-tchip.sel{border-color:var(--tx)!important;transform:scale(1.04)}
+html.fx-on body #fx .fx-tls .fx-tchip.fdim{opacity:.2}
 /* (179) شريط اليوم تحت التحية */
 html.fx-on body #fx .fx-dstrip{margin-top:12px;max-width:560px}
 html.fx-on body #fx .fx-dstrip .ds-bar{position:relative;height:12px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent)}

@@ -371,7 +371,7 @@
   /* ---------- 1) زر الرجوع (أندرويد/لمس/تطبيق مثبّت) ----------
      الترتيب: نافذة/درج مفتوح ← يُغلق أولاً (نفس منطق مفتاح Esc الشامل)؛ ثم رجوع بين الصفحات (سجل المتصفح)؛ وعند مدخل «القاعدة» (الصفحة الأولى)
      رسالة «اضغط رجوع مرة ثانية للخروج»، والضغطة الثانية تخرج من التطبيق فعلاً (لا يوجد مدخل أقدم). سطح المكتب: سلوك المتصفح كما هو. */
-  var OVERLAYS = '.modal-backdrop,.hub-sheet-backdrop,.cmdk-backdrop,.ocri-overlay,.rd-overlay,#sidebar.open,#settingsMenu.show,#aiPanel.show,#fabMenu.show,#examCountdownScreen.open,#focusScreen.open,#themePanel.show';
+  var OVERLAYS = '.modal-backdrop,.hub-sheet-backdrop,.cmdk-backdrop,.ocri-overlay,.rd-overlay,#sidebar.open,#settingsMenu.show,#aiPanel.show,#fabMenu.show,#examCountdownScreen.open,#focusScreen.open,#themePanel.show,.fx-lecov,.cm-fullroot,.stt-backdrop';
   var enabled = mm('(pointer:coarse)') || mm('(display-mode:standalone)') || isNative();
   var ignore = false, ignoreT = null, armed = false, armT = null;
   function overlayOpen(){ try{ return !!D.querySelector(OVERLAYS); }catch(e){ return false; } }
@@ -386,6 +386,11 @@
   function skipNextPop(){ ignore = true; clearTimeout(ignoreT); ignoreT = setTimeout(function(){ ignore = false; }, 600); }
   function forward(){ skipNextPop(); try{ W.history.forward(); }catch(e){ ignore = false; } }
   var BackNav = W.BackNav = { enabled: enabled, onPop: function(e){
+    /* (189) في مستمعين لـpopstate (app.js وfocus.js): نفس الحدث بينحسب مرة وحدة، والاثنين بيحترموا النتيجة */
+    if(e && e._ssBack !== undefined) return e._ssBack;
+    var r = popOnce(e); if(e) try{ e._ssBack = r; }catch(x){} return r;
+  } };
+  function popOnce(e){
     if(!enabled) return false;
     if(ignore){ ignore = false; clearTimeout(ignoreT); return true; }
     if(overlayOpen()){ closeTop(); forward(); return true; }          /* رجوع = إغلاق النافذة ثم نعيد السجل لمكانه */
@@ -398,7 +403,7 @@
       return true;                                                      /* لا تبديل صفحة عند القاعدة */
     }
     return false;
-  } };
+  }
 
   /* ---------- 2) لوحة المفاتيح ---------- */
   var layoutH = W.innerHeight, kbOpen = false;

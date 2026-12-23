@@ -28,8 +28,8 @@ setTimeout(async()=>{ const w=dom.window,o={}; const d=w.document; const sl=ms=>
    o.N_shown=ov.classList.contains('show'); o.N_isNew=true; o.errs=errs; console.log(JSON.stringify(o,null,1)); process.exit(0);
  }
  /* ===== مستخدم جديد ===== */
- o.W_markup = !!Q('#welcomeTitle')&&!!Q('#welcomeSub')&&!!Q('#welcomeName')&&!!Q('#welcomeBtn')&&QA('.welcome-feats li').length===4&&ov.getAttribute('role')==='dialog'&&ov.getAttribute('aria-modal')==='true'&&ov.getAttribute('aria-labelledby')==='welcomeTitle';
- o.W_label = Q('label[for=welcomeName]').textContent.trim()==='ما اسمك؟';
+ o.W_markup = !!Q('#welcomeTitle')&&!!Q('#welcomeSub')&&!!Q('#welcomeName')&&!!Q('#welcomeBtn')&&!!Q('#welcomeHave')&&ov.getAttribute('role')==='dialog'&&ov.getAttribute('aria-modal')==='true'&&ov.getAttribute('aria-labelledby')==='welcomeTitle';
+ o.W_label = Q('label[for=welcomeName]').textContent.trim()==='شو اسمك؟';
  o.W_shown = ov.classList.contains('show');
  o.W_noOtherWelcomeUI = QA('.welcome-overlay').length===1;
  o.W_noFakeLogin = !/تسجيل الدخول|sign ?in|password|كلمة المرور/i.test(ov.textContent);
@@ -40,8 +40,8 @@ setTimeout(async()=>{ const w=dom.window,o={}; const d=w.document; const sl=ms=>
  o.W_emptyNoSave = w.localStorage.getItem('welcomeDone')===wd0&&!(w.space.profile&&w.space.profile.name);
  Q('#welcomeName').value='س'; Q('#welcomeName').dispatchEvent(new w.Event('input',{bubbles:true})); o.W_errClears = Q('#welcomeErr').textContent===''&&!Q('.welcome-form').classList.contains('has-err');
  /* حبس التركيز */
- Q('#welcomeBtn').focus(); const tab=new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}); Q('#welcomeBtn').dispatchEvent(tab); o.W_trapFwd = d.activeElement===Q('#welcomeName')&&tab.defaultPrevented;
- Q('#welcomeName').focus(); const stab=new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}); Q('#welcomeName').dispatchEvent(stab); o.W_trapBack = d.activeElement===Q('#welcomeBtn');
+ Q('#welcomeHave').focus(); const tab=new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}); Q('#welcomeHave').dispatchEvent(tab); o.W_trapFwd = d.activeElement===Q('#welcomeName')&&tab.defaultPrevented;
+ Q('#welcomeName').focus(); const stab=new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}); Q('#welcomeName').dispatchEvent(stab); o.W_trapBack = d.activeElement===Q('#welcomeHave');
  /* بيانات موجودة قبل الدخول لا تُمسح */
  const coursesBefore=w.space.courses.length; w.space.tasks=[{id:'t1',title:'مهمة قديمة',type:'task',course:'',due:'',done:false}]; w.saveSpace();
  /* Enter + نقر مزدوج = تنفيذ واحد */

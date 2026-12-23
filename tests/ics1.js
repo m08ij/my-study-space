@@ -32,7 +32,7 @@ const base={courses:[{id:'c1',name:'Data Structures',code:'0110102',hours:3},{id
  d.getElementById('syncX').click(); o.S_xCloses=!Q('.sync-modal');
  w.SB.showSyncPanel(); d.getElementById('syncClose').click(); o.S_closeBtn=!Q('.sync-modal');
  w.SB.showSyncPanel(); Q('.modal-backdrop').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true})); o.S_escCloses=!Q('.sync-modal');
- w.SB.showSyncPanel(); d.getElementById('syncChange').click(); await sl(60); o.S_changeOpensModal=!Q('.sync-modal')&&!!d.getElementById('mf_code'); d.getElementById('mCancel')&&d.getElementById('mCancel').click();
+ w.SB.showSyncPanel(); d.getElementById('syncChange').click(); await sl(60); o.S_changeOpensModal=!Q('.sync-modal')&&!!d.getElementById('accCode')&&!!d.getElementById('accNew'); d.getElementById('accX').click();
  const codeBefore=w.SB.getCode(); o.S_codeUnchanged=codeBefore===w.SB.getCode();
 
  /* ===== تحليل ملف ICS ===== */

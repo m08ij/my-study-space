@@ -324,13 +324,20 @@
   window.showOnboarding = showOnboarding;
 
   /* Auto-show at first run (بعد welcome) */
-  setTimeout(function(){
-    var welcomeDone = getS().get('welcomeDone', false);
-    var onbDone = getS().get(ONB_KEY, false);
-    if(welcomeDone && !onbDone){
-      setTimeout(showOnboarding, 1500);
-    }
-  }, 2000);
+  /* (189) كانت تطلع بعد 3.5 ث وتسحبك لـ«اليوم» حتى لو إنت بصفحة ثانية أو بتعبّي نافذة. هلّق: بس وإنت على «اليوم» وما في إشي مفتوح، وبتشتغل كمان بعد شاشة البداية مباشرة */
+  var onbTries = 0;
+  function tourFree(){
+    var a = document.activeElement;
+    return !!getS().get('welcomeDone', false) && !(window.FocusUI && window.FocusUI.view && window.FocusUI.view() !== 'today') && !document.hidden &&
+      !document.querySelector('.modal-backdrop,.hub-sheet-backdrop,.cmdk-backdrop,.ocri-overlay,.fx-study,.fx-lecov,.welcome-overlay.show,#aiPanel.show') && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  }
+  (function wait(){
+    setTimeout(function(){
+      if(getS().get(ONB_KEY, false)) return;
+      if(tourFree()) return showOnboarding();
+      if(++onbTries < 40) wait();
+    }, onbTries ? 3000 : 3500);
+  })();
 
   /* زر في الإعدادات */
   function injectOnbBtn(){

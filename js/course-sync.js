@@ -559,7 +559,9 @@
   window.semesterArchive = function(){ var sp = space(); return Array.isArray(sp.semesterArchive) ? sp.semesterArchive : []; };
   /* إغلاق الفصل: يحفظ علامات المواد بالأرشيف، يعلّمها منجزة، وينظّف الفصل (مواد/حضور/علامات/جدول/امتحاناتها). المهام تبقى. تراجع كامل 15 ثانية. */
   window.closeSemester = function(){
-    var sp = space(); if(!(sp.courses || []).length){ toast('ما عندك مواد مسجّلة لتقفل فصلها', 'info', 2200); return; }
+    var sp = space();
+    if(!(sp.courses || []).length && window.NextSem && window.NextSem.has()){ applyNextSem(JSON.parse(JSON.stringify(window.NextSem.get()))); save(); syncAllUI(); if(window.FocusUI && window.FocusUI.go) window.FocusUI.go('timetable'); toast('🎓 بلّش «' + (sp.semName || 'الفصل الجديد') + '» — بالتوفيق!', 'success', 3500); return; }
+    if(!(sp.courses || []).length){ toast('ما عندك مواد مسجّلة لتقفل فصلها', 'info', 2200); return; }
     var rep = (window.Progress && window.Progress.report) ? window.Progress.report() : { rows: [] };
     var rows = sp.courses.map(function(c){
       var r = rep.rows.filter(function(x){ return x.name === c.name; })[0], letter = r && r.letter ? r.letter.label : '';
@@ -567,38 +569,67 @@
       var a = (sp.attendance || {})[c.name] || {}, tot = (a.present || 0) + (a.absent || 0), g = (sp.grades || []).filter(function(x){ return x.name === c.name; })[0];
       return { name: c.name, code: c.code || '', hours: curHours(c.name), grade: key, pct: r ? Math.round(r.cur * 10) / 10 : null, att: tot ? Math.round((a.present || 0) / tot * 100) : null, items: g ? JSON.parse(JSON.stringify(g.items || [])) : [] };
     });
-    window.showModal('📦 إغلاق الفصل', [{ key: 'name', label: 'اسم الفصل' }], { name: 'الفصل ' + (sp.currentSemester || 1) }, function(data){
+    /* (189) قبل الإغلاق: مراجعة العلامة النهائية لكل مادة، ولو الفصل الجاي مجهّز بينزل مكانه */
+    var next = window.NextSem && window.NextSem.has() ? window.NextSem.get() : null;
+    var gOpts = [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: gradeLabelOf(k) + ' ' + (String(k).match(/\(.*\)/) || [''])[0] }; })).concat([{ v: 'wd', l: 'انسحبت منها' }]);
+    var fields = [{ key: 'name', label: 'اسم الفصل اللي خلص' }], init = { name: sp.semName || (next && window.NextSem.prevName(next.name)) || 'الفصل ' + (sp.currentSemester || 1) };
+    rows.forEach(function(r, i){ fields.push({ key: 'g' + i, label: r.name, type: 'select', options: gOpts }); init['g' + i] = r.grade; });
+    var nEx = (sp.exams || []).filter(function(e){ return e && e.date && e.date >= (window.today ? window.today() : '9'); }).length;
+    window.showModal(next ? '🎓 خلّصت الفصل؟ راجع علاماتك النهائية' : '📦 إغلاق الفصل', fields, init, function(data){
       var nm = String(data.name || '').trim(); if(!nm){ toast('أدخل اسماً للفصل', 'warn'); return false; }
+      rows.forEach(function(r, i){ var v = data['g' + i]; if(v === undefined) return; r.wd = v === 'wd'; r.grade = r.wd ? '' : v; });
       var g = gpaOf(rows), withG = rows.filter(function(r){ return r.grade; }).length;
-      var msg = 'إغلاق «' + nm + '» (' + rows.length + ' مادة، ' + rows.reduce(function(s, r){ return s + r.hours; }, 0) + ' ساعة): ' + rows.map(function(r){ return r.name + (r.grade ? ' (' + gradeLabelOf(r.grade) + ')' : ''); }).join('، ') + '.\n' +
+      var msg = 'إغلاق «' + nm + '» (' + rows.length + ' مادة، ' + rows.reduce(function(s, r){ return s + r.hours; }, 0) + ' ساعة): ' + rows.map(function(r){ return r.name + (r.grade ? ' (' + gradeLabelOf(r.grade) + ')' : r.wd ? ' (انسحاب)' : ''); }).join('، ') + '.\n' +
         'بتنحفظ بالأرشيف وبتتعلّم منجزة' + (withG ? ' (المواد اللي إلها علامات بتدخل المعدل التراكمي' + (g !== null ? '، معدل الفصل ' + g.toFixed(2) : '') + ')' : '') + '، وبتنحذف من موادي والحضور والجدول والعلامات وامتحاناتها. مهامك بتبقى. بتقدر تتراجع 15 ثانية.';
-      setTimeout(function(){ window.customConfirm(msg, function(){ doCloseSemester(nm, rows, g); }, { title: 'إغلاق الفصل', icon: '📦', okLabel: 'أغلق الفصل', danger: false }); }, 60);
+      var bad = rows.filter(function(r){ return isFail(r) || r.wd; }).length; if(bad) msg += '\n' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة.';
+      if(nEx) msg += '\n⚠️ لسا عندك ' + (nEx === 1 ? 'امتحان' : nEx === 2 ? 'امتحانين' : nEx + ' امتحانات') + ' جاي!';
+      if(next) msg = (nEx ? '⚠️ لسا عندك ' + (nEx === 1 ? 'امتحان جاي' : nEx === 2 ? 'امتحانين جايين' : nEx + ' امتحانات جاية') + ' بهالفصل!\n\n' : '') +
+        '• بيتأرشف «' + nm + '»: ' + rows.length + ' مواد' + (g !== null ? '، معدله ' + g.toFixed(2) : '') + (bad ? '\n• ' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة' : '') +
+        '\n• بيبلّش «' + next.name + '»: ' + next.courses.length + ' مواد و' + Object.keys(next.timetable || {}).length + ' محاضرة\n• الحضور والعلامات بيبلّشوا من جديد، ومهامك بتبقى\n\nبتقدر تتراجع 15 ثانية، وبعدها من الإعدادات ← استرجاع نسخة سابقة.';
+      setTimeout(function(){ window.customConfirm(msg, function(){ doCloseSemester(nm, rows, g, next); }, { title: next ? 'الانتقال للفصل الجاي' : 'إغلاق الفصل', icon: next ? '🎓' : '📦', okLabel: next ? 'انقلني' : 'أغلق الفصل', danger: false }); }, 60);
       return true;
     }, null, { saveLabel: 'متابعة' });
   };
-  function doCloseSemester(name, rows, gpa){
+  function isFail(r){ return !!(r.grade && window.GRADES && window.GRADES[r.grade] === 0); }
+  /* تنزيل الفصل المجهّز (space.nextSem) كفصل حالي: مواد + حضور/علامات فاضية + جدول + بداية الفصل */
+  function applyNextSem(next){
+    var sp = space(); if(!sp.timetable) sp.timetable = {};
+    next.courses.forEach(function(c){ window.addCourseEverywhere(c.name, c.code, c.hours, { silent: true, noPrompt: true }); });
+    Object.keys(next.timetable || {}).forEach(function(k){ if(!sp.timetable[k]) sp.timetable[k] = JSON.parse(JSON.stringify(next.timetable[k])); });
+    sp.semName = next.name || ''; sp.semesterStart = next.start || ''; delete sp.nextSem;
+  }
+  function doCloseSemester(name, rows, gpa, next){
     var sp = space(), cp = function(x){ return JSON.parse(JSON.stringify(x === undefined ? null : x)); };
-    var KEYS = ['courses', 'attendance', 'grades', 'timetable', 'exams', 'tasks', 'completedCourses', 'courseResults', 'semesterArchive', 'currentSemester'];
+    var KEYS = ['courses', 'attendance', 'grades', 'timetable', 'exams', 'tasks', 'completedCourses', 'courseResults', 'semesterArchive', 'currentSemester', 'nextSem', 'semesterStart', 'semName'];
+    if(next) next = cp(next);
+    if(window.saveRestorePoint) window.saveRestorePoint('semester');   /* بعد الـ15 ثانية: من الإعدادات ← استرجاع نسخة سابقة */
     var snap = { sp: {}, gpaRows: cp(window.gpaRows), notes: (window.notes || []).map(function(n){ return n ? n.course : null; }), nNotes: (window.notes || []).length };
     KEYS.forEach(function(k){ snap.sp[k] = cp(sp[k]); });
     if(!Array.isArray(sp.semesterArchive)) sp.semesterArchive = [];
     sp.semesterArchive.unshift({ id: window.uid ? window.uid() : Date.now().toString(36), name: name, closedAt: new Date().toISOString(), courses: rows, gpa: gpa, hours: rows.reduce(function(s, r){ return s + r.hours; }, 0), semNo: sp.currentSemester || 1 });
-    rows.forEach(function(r){ window.markCourseCompleted(r.name, r.grade, { silent: true }); window.removeCourseEverywhere(r.name, { noUndo: true, silent: true }); });
+    rows.forEach(function(r){
+      if(!r.wd) window.markCourseCompleted(r.name, r.grade, { silent: true });
+      if(isFail(r)) sp.completedCourses = (sp.completedCourses || []).filter(function(n){ return n !== r.name; });   /* الراسب بيدخل المعدل بس مش «منجزة» (كانت تفتح المواد اللي بعدها غلط) */
+      window.removeCourseEverywhere(r.name, { noUndo: true, silent: true });
+    });
     sp.currentSemester = Math.min(10, (sp.currentSemester || 1) + 1);
+    if(next) applyNextSem(next); else { sp.semName = ''; sp.semesterStart = ''; }
     save(); syncAllUI();
+    if(next && window.FocusUI && window.FocusUI.go) window.FocusUI.go('timetable');
+    if(next && window.celebrate) window.celebrate(3);
     var undo = function(){
       var s = space(); KEYS.forEach(function(k){ if(snap.sp[k] === null) delete s[k]; else s[k] = snap.sp[k]; });
       window.gpaRows = snap.gpaRows || [{ name: '', hrs: 3, grade: 'A (90-100)' }]; if(window.S) window.S.set('gpaRows', window.gpaRows);
       if((window.notes || []).length === snap.nNotes){ window.notes.forEach(function(n, i){ if(n) n.course = snap.notes[i] || ''; }); if(window.S) window.S.set('notes', window.notes); }
       save(); syncAllUI(); toast('↩️ رجع الفصل كما كان', 'success', 2200);
     };
-    if(window.toastUndo) window.toastUndo('📦 أُغلق «' + name + '» — ' + rows.length + ' مواد بالأرشيف', undo, 15000); else toast('📦 أُغلق «' + name + '»', 'success', 2500);
+    if(window.toastUndo) window.toastUndo(next ? '🎓 أُغلق «' + name + '» وبلّش «' + next.name + '» — بالتوفيق!' : '📦 أُغلق «' + name + '» — ' + rows.length + ' مواد بالأرشيف', undo, 15000); else toast('📦 أُغلق «' + name + '»', 'success', 2500);
   }
   window.openSemesterArchive = function(){
     var list = window.semesterArchive();
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show'; bd._trap = true;
-    var body = !list.length ? '<p style="color:var(--muted)">ما في فصول مؤرشفة لسا. لما تخلّص فصلك اضغط «📦 إغلاق الفصل» بصفحة موادي.</p>' : list.map(function(s, i){
+    var body = !list.length ? '<p style="color:var(--muted)">ما في فصول مؤرشفة لسا. لما تخلّص فصلك اضغط «إغلاق الفصل» بصفحة موادي.</p>' : list.map(function(s, i){
       return '<div class="arch-card"><div class="arch-head"><b>' + esc(s.name) + '</b><span>' + esc(new Date(s.closedAt).toLocaleDateString('ar-JO')) + '</span></div>' +
         '<div class="arch-meta">' + s.hours + ' ساعة' + (s.gpa !== null && s.gpa !== undefined ? ' · معدل الفصل <b>' + Number(s.gpa).toFixed(2) + '</b>' : '') + '</div>' +
         '<ul>' + s.courses.map(function(c){ return '<li>' + esc(c.name) + ' — ' + (c.grade ? '<b>' + esc(gradeLabelOf(c.grade)) + '</b>' : '—') + (c.pct !== null && c.pct !== undefined ? ' (' + c.pct + '%)' : '') + (c.att !== null && c.att !== undefined ? ' · حضور ' + c.att + '%' : '') + '</li>'; }).join('') + '</ul>' +
@@ -680,7 +711,7 @@
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show'; bd._trap = true;
     var fixable = issues.filter(function(i){ return i.k !== 'dup'; }).length;
     bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="فحص سلامة البيانات"><h3>🩺 فحص سلامة البيانات</h3>' +
-      '<p style="color:var(--muted);font-size:var(--fs-sm);margin-bottom:10px">لقيت ' + issues.length + ' ملاحظة. الإصلاح ما بحذف أي بيانات فيها شي: الفاضي بس بيتحذف، والباقي بيضل بإضافة مادته أو فك الربط.</p>' +
+      '<p style="color:var(--muted);font-size:var(--fs-sm);margin-bottom:10px">لقيت ' + (issues.length === 1 ? 'ملاحظة وحدة' : issues.length === 2 ? 'ملاحظتين' : issues.length + (issues.length < 11 ? ' ملاحظات' : ' ملاحظة')) + '. الإصلاح ما بحذف أي بيانات فيها شي: الفاضي بس بيتحذف، والباقي بيضل بإضافة مادته أو فك الربط.</p>' +
       '<ul class="integ-list">' + issues.map(function(i){ return '<li>' + esc(i.text) + '</li>'; }).join('') + '</ul>' +
       '<div class="modal-actions"><button class="btn btn-sm btn-ghost" id="igClose">إغلاق</button>' + (fixable ? '<button class="btn btn-sm" id="igFix">🛠 إصلاح تلقائي</button>' : '') + '</div></div>';
     document.body.appendChild(bd);

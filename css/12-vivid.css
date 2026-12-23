@@ -18,11 +18,11 @@ html.fx-on body #fx .fx-main{background:transparent!important}
 /* (178) لوحة «الهاشمية»: كحلي حبري + أخضر مزرق من خريطة الجامعة الرسمية + لمسة رملية */
 html.fx-on body #fx[data-pal="hashem"]{
   --grad:linear-gradient(135deg,#169482 0%,#2fb09a 55%,#4cc9b0 100%); --ac2:#4cc9b0; --tx:#ecf2f1; --mu:#94a6ae; --mu2:#66798a;
-  background:radial-gradient(1000px 500px at 88% -14%,rgba(22,148,130,.18),transparent 62%),radial-gradient(800px 420px at -5% 6%,rgba(232,189,106,.06),transparent 60%),var(--base)!important
+  background:radial-gradient(1000px 500px at 88% -14%,rgba(22,148,130,.18),transparent 62%),radial-gradient(800px 420px at -5% 6%,rgba(38,98,150,.13),transparent 60%),var(--base)!important
 }
 html.fx-on body #fx[data-pal="hashem"].light{
   --grad:linear-gradient(135deg,#0f7d6f,#169482 55%,#2fb09a); --tx:#0f1d24; --mu:#566a72; --mu2:#91a3aa; --ac2:#169482;
-  background:radial-gradient(1000px 480px at 88% -15%,rgba(18,122,108,.10),transparent 60%),radial-gradient(800px 400px at -5% 5%,rgba(232,189,106,.10),transparent 60%),var(--base)!important
+  background:radial-gradient(1000px 480px at 88% -15%,rgba(18,122,108,.10),transparent 60%),radial-gradient(800px 400px at -5% 5%,rgba(38,120,170,.08),transparent 60%),var(--base)!important
 }
 html[data-fxpal="hashem"] .fx-tk-stub b,html[data-fxpal="hashem"] .ds-tile.t3 b{color:var(--sand)!important}
 html[data-fxpal="hashem"] .fx-tk-stub{border-inline-start-color:color-mix(in srgb,var(--sand) 55%,transparent)!important}

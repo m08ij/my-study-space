@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark light">
 <title>مساحتي الدراسية</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#060b1e">
+<meta name="theme-color" content="#0c1420">
 <meta name="description" content="مساحتي الدراسية: تطبيق لطلاب الجامعة الهاشمية لتنظيم المحاضرات والمهام والامتحانات والحضور والعلامات والمعدل، يشتغل بدون إنترنت.">
-<link rel="icon" href="favicon.ico?v=170" sizes="48x48">
-<link rel="icon" type="image/svg+xml" href="icons/logo.svg?v=170">
+<link rel="icon" href="favicon.ico?v=189" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="icons/logo.svg?v=189">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="css/12-vivid.css">
 <link rel="stylesheet" href="css/13-mobile.css">
 <link rel="stylesheet" href="css/14-home.css">
+<link rel="stylesheet" href="css/15-next.css">
+<link rel="stylesheet" href="css/16-polish.css">
 <script>/* مستخدم جديد: تظهر شاشة الترحيب من أول رسم (بدون وميض اللوحة خلفها)، ويزيل app.js الصنف عند اكتمال الدخول */
 try{ if(localStorage.getItem("welcomeDone") !== "true") document.documentElement.classList.add("is-new"); }catch(e){}
 /* هيكل التحميل بألوان آخر ثيم (يحفظها focus.js applyLook بـss_fx_boot: [غامق، أساس، تدرج1..3]) */
@@ -77,26 +79,19 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
 </div>
 
 <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeSub">
-  <div class="welcome-bg" aria-hidden="true"></div>
-  <div class="welcome-shell">
-    <div class="welcome-card">
-      <div class="welcome-brand"><img class="welcome-icon" src="icons/logo.svg" alt="شعار مساحتي الدراسية" width="40" height="40"><span class="welcome-brand-name">مساحتي الدراسية</span></div>
-      <h1 id="welcomeTitle">نظّم دراستك الجامعية <span class="welcome-grad">في مكان واحد</span></h1>
-      <p id="welcomeSub">جدولك ومهامك وامتحاناتك وموادك — واضحة ومرتبة، بدون تعقيد.</p>
-      <ul class="welcome-feats" aria-label="أهم ما في التطبيق">
-        <li><span class="wf-ic" aria-hidden="true">📅</span><span class="wf-tx"><b>جدول أسبوعي ذكي</b><small>المحاضرة الحالية والقادمة والوقت المتبقي</small></span></li>
-        <li><span class="wf-ic" aria-hidden="true">📝</span><span class="wf-tx"><b>مهام بمواعيد وأولويات</b><small>ما تأخر وما اقترب بنظرة واحدة</small></span></li>
-        <li><span class="wf-ic" aria-hidden="true">⏳</span><span class="wf-tx"><b>عدّ تنازلي للامتحانات</b><small>مع تنبيهات داخل التطبيق</small></span></li>
-        <li><span class="wf-ic" aria-hidden="true">📚</span><span class="wf-tx"><b>مركز المواد</b><small>ملفات وعلامات وحضور لكل مادة</small></span></li>
-      </ul>
-      <div class="welcome-form">
-        <label for="welcomeName" class="welcome-label">ما اسمك؟</label>
-        <input id="welcomeName" placeholder="اكتب اسمك للبدء" autocomplete="given-name" enterkeyhint="go" maxlength="40" aria-describedby="welcomeErr">
-        <div class="welcome-err" id="welcomeErr" role="alert" aria-live="polite"></div>
-        <button id="welcomeBtn" type="button"><span>ابدأ الآن</span><span class="welcome-arrow" aria-hidden="true"></span></button>
-      </div>
-      <p class="welcome-note">🔒 بياناتك تُحفظ على جهازك، والمزامنة السحابية اختيارية.</p>
+  <div class="welcome-card">
+    <img class="welcome-icon" src="icons/logo.svg?v=189" alt="" width="72" height="72">
+    <h1 id="welcomeTitle">أهلين بمساحتك الدراسية</h1>
+    <p id="welcomeSub">جدولك ومهامك وامتحاناتك وعلاماتك بمكان واحد، وبتشتغل حتى بدون نت.</p>
+    <div class="welcome-form">
+      <label for="welcomeName">شو اسمك؟</label>
+      <input id="welcomeName" placeholder="اكتب اسمك" autocomplete="given-name" enterkeyhint="go" maxlength="40" aria-describedby="welcomeErr">
+      <div class="welcome-err" id="welcomeErr" role="alert" aria-live="polite"></div>
+      <button id="welcomeBtn" type="button">ابدأ</button>
     </div>
+    <div class="welcome-or"><span>أو</span></div>
+    <button id="welcomeHave" class="welcome-have" type="button" data-account>عندي حساب، بدي أفتحه بالرمز</button>
+    <p class="welcome-note">بدون تسجيل ولا إيميل. بياناتك بتنحفظ على جهازك، ورمز المزامنة بيفتحها على أجهزتك الثانية.</p>
   </div>
 </div>
 <div class="settings-wrap">
@@ -197,6 +192,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
 <script src="js/diag.js"></script>
 <script src="js/data.js"></script>
 <script src="js/supabase.js"></script>
+<script src="js/account.js"></script>
 <script src="js/features.js"></script>
 <script src="js/widgets.js"></script>
 <script src="js/integrations.js"></script>
@@ -208,6 +204,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
 <script src="js/course-sync.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/hub.js"></script>
+<script src="js/next-sem.js"></script>
 <script src="js/campus-map.js"></script>
 <script src="js/syllabus.js"></script>
 <script src="js/smart-assist.js"></script>
@@ -255,7 +252,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
    1) إن لم يطابق window.APP_BUILD رقم BUILD هنا → يمسح كاش التطبيق ويعيد التحميل مرة واحدة (حارس sessionStorage يمنع التكرار).
    2) أقسام اللوحة المتقدمة (تحليلات/LMS/إحصائيات) تُنقل إلى خانتها الثابتة إذا أضافتها سكربتات قديمة بمكان آخر. */
 (function(){
-  var BUILD = '188';
+  var BUILD = '189';
   var SLOTS = { insightsSection: 'slotInsights', lmsWidget: 'slotLms', enhancedStatsSection: 'slotEnhanced' };
   function heal(){
     var dash = document.getElementById('dashboard'); if(!dash) return;

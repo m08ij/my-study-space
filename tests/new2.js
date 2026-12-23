@@ -15,7 +15,7 @@ const base={courses:[{id:'c1',name:'Data Structures',code:'0110102',hours:3},{id
  const h4=H(12,2); o.A_twoLeft=h4&&h4.level==='warn'&&/2 مرات|مرتين|2/.test(h4.text);
  o.A_noNoiseWhenSafe=H(30,1)===null&&H(0,0)===null;
  w.switchTab('attendance',false); w.renderAttendance(); await sl(80);
- w.FocusUI.go('attendance'); await sl(80); o.A_cardHint=/تقدر تغيب 1 مرة/.test(Q('#fxMain').textContent);
+ w.FocusUI.go('attendance'); await sl(80); o.A_cardHint=/بتقدر تغيب مرة وحدة/.test(Q('#fxMain').textContent);
  w.space.attendance['Data Structures']={present:30,absent:1}; w.renderAttendance(); await sl(60); o.A_cardNoHintWhenSafe=!Q('#attendance .att-hint');
  w.space.attendance['Data Structures']={present:9,absent:1}; w.markAttendance('Data Structures','absent'); await sl(30); o.A_toastOnAbsent=/غياب واحد إضافي|تحت 75%|إضافية/.test(w.__lastToast||'');
  w.__lastToast=''; w.markAttendance('Data Structures','present'); await sl(30); o.A_noToastOnPresent=!w.__lastToast;

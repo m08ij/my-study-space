@@ -61,7 +61,7 @@
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div');
     bd.className = 'modal-backdrop show';
-    bd.innerHTML = '<div class="modal" role="alertdialog" aria-modal="true" style="max-width:400px;text-align:center">' +
+    bd.innerHTML = '<div class="modal" role="alertdialog" aria-modal="true" data-c="1" style="max-width:400px;text-align:center">' +
       '<div style="font-size:3rem;margin-bottom:12px">' + (opts.icon || '⚠️') + '</div>' +
       '<h3 style="margin-bottom:18px">' + esc(opts.title || 'تأكيد الحذف') + '</h3>' +
       '<p style="color:var(--muted);margin-bottom:22px;font-size:var(--fs-md);white-space:pre-line;line-height:1.8' + (opts.info ? ';text-align:start' : '') + '">' + esc(message) + '</p>' +

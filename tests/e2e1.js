@@ -200,7 +200,7 @@ async function sect(name,fn){ try{ await fn(); }catch(e){ T(name+'_CRASH',false,
   const bot=QA('#aiMessages .ai-msg.bot').pop(); T('ai_answer_md',!!bot&&/<b>مهمتين<\/b>/.test(bot.innerHTML)&&!!bot.querySelector('li'),bot&&bot.innerHTML.slice(0,80));
   const act=bot&&bot.querySelector('.ai-act'); const n0=(W().space.tasks||[]).length; if(act) act.click(); T('ai_action_confirm',!!act&&(W().space.tasks||[]).length===n0+1);
   W().fetch=()=>Promise.reject(new Error('offline')); D().getElementById('aiInput').value='سؤال'; D().getElementById('aiSend').click(); await sl(400);
-  T('ai_error_shown',/n8n/.test((QA('#aiMessages .ai-msg.err').pop()||{}).textContent||''));
+  T('ai_error_shown',/الذكاء الاصطناعي|الذكية/.test((QA('#aiMessages .ai-msg.err').pop()||{}).textContent||''));
  });
 
  /* ===== الثيمات والإعدادات ===== */

@@ -459,10 +459,11 @@
     var s = window.space || {};
     return !!((s.courses || []).length || (s.tasks || []).length || (s.exams || []).length || (s.budget || []).length || Object.keys(s.timetable || {}).length);
   }
-  function backupBeforeCloudApply(){
+  window.saveRestorePoint = function(kind){ backupBeforeCloudApply(kind || 'manual'); };
+  function backupBeforeCloudApply(kind){
     try{
       if(!hasUserData()) return;
-      metaSet('ss_pre_restore_backup', { at: new Date().toISOString(), kind: 'cloud-apply', snapshot: window.gatherSnapshot() });
+      metaSet('ss_pre_restore_backup', { at: new Date().toISOString(), kind: kind || 'cloud-apply', snapshot: window.gatherSnapshot() });
       if(window.refreshRestorePrevBtn) window.refreshRestorePrevBtn();
     }catch(e){}
   }
@@ -554,7 +555,8 @@
     /* حبس التركيز داخل الشاشة (الصفحة خلفها غير متاحة) */
     overlay.onkeydown = function(e){
       if(e.key !== 'Tab') return;
-      var f = [input, btn].filter(Boolean); if(!f.length) return;
+      if(document.getElementById('accBd')) return;
+      var f = [input, btn, document.getElementById('welcomeHave')].filter(Boolean); if(!f.length) return;
       var first = f[0], last = f[f.length - 1];
       if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
       else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
@@ -1409,7 +1411,7 @@
       var welcomeDone = window.S.get('welcomeDone', false);
       var hasName = window.space.profile && window.space.profile.name;
       if(window.dataCorrupted){ window.showWelcome(true); }
-      else if(!welcomeDone || !hasName){ window.showWelcome(false); }
+      else if((!welcomeDone || !hasName) && !hasUserData()){ window.showWelcome(false); }   /* (189) اللي عنده بيانات بلا اسم ما بنوقفه بشاشة البداية */
       else {
         document.documentElement.classList.remove('is-new');   /* الحالة جاءت من السحابة/ملف: لا ترحيب */
         setTimeout(function(){

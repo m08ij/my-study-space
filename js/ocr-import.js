@@ -498,6 +498,7 @@
     overlay.appendChild(box); document.body.appendChild(overlay); open.focus();
   }
   function afterRows(rows, meta){
+    if(window.NextSem && window.NextSem.active()){ window.NextSem.importRows(rows, meta); return; }   /* (189) إنت بصفحة الفصل الجاي */
     resultDialog(rows, meta, function(){
       if(typeof window.openSmartTimetable === 'function') window.openSmartTimetable(rows);
       summary(meta);
@@ -525,7 +526,7 @@
     wrap.appendChild(el('div', 'ocri-page-hint', 'صورة أو لقطة شاشة لجدولك (حتى عدة صور) — أو الصقها هنا (Ctrl+V) أو اسحبها. بتتحلّل بـGemini وبتراجعها قبل الحفظ.'));
     base.parentNode.appendChild(wrap);
   }
-  function onTimetable(){ return !!(window.FocusUI && window.FocusUI.view && window.FocusUI.view() === 'timetable') && !document.querySelector('.stt-backdrop'); }
+  function onTimetable(){ return !!(window.FocusUI && window.FocusUI.view && /^(timetable|next)$/.test(window.FocusUI.view())) && !document.querySelector('.stt-backdrop'); }
   function imagesOf(dt){ return [].slice.call((dt && dt.files) || []).filter(function(f){ return /^image\//.test(f.type || ''); }); }
   document.addEventListener('paste', function(e){
     if(!onTimetable()) return;

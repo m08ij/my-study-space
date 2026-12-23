@@ -61,7 +61,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  w.addMyCourse(); await sl(5); Q('#mf_name').value=''; Q('#mf_code').value='9999999999'; Q('#mSave').click(); o.N_unknownCodeRejected=!!Q('.modal')&&Q('#mf_name').getAttribute('aria-invalid')==='true'&&sp().courses.length===0; Q('#mCancel').click();
  w.addMyCourse(); await sl(5); const nm=names[10]; Q('#mf_name').value=nm; Q('#mf_code').value=''; Q('#mf_hours').value='3'; Q('#mSave').click(); const cr=sp().courses.find(x=>x.name===nm); o.N_nameFillsCode=!!cr&&cr.code===DB[nm].code&&cr.hours===DB[nm].h; w.removeCourseEverywhere(nm,{noUndo:true});
  stub(['renderPlan','renderCourses']); /* ===== 5) الخطة: كل فصل بأزرار + (حسب الواجهة) ثم حذف ===== */
- w.switchTab('plan'); await sl(100); o.P_hoursBar=/خلصت من خطتك/.test(Q('#fxMain').textContent);
+ w.switchTab('plan'); await sl(100); o.P_hoursBar=/من خطتك/.test(Q('#fxMain').textContent);
  const SEM=w.SEMESTERS; let planAdded=0, planRows=0, lockShown=0;
  /* الخطة كاملة بالدوال نفسها اللي بتستعملها الواجهة (addCourseEverywhere) */
  SEM.forEach(s=>s.courses.forEach(c=>{ planRows++; const f=c.code&&c.code!=='—'?w.findCourseByCode(c.code):null; const nm=f?f.name:c.n; if(!has(nm)) w.addCourseEverywhere(nm,f?f.info.code:'',f?f.info.h:(c.h||3),{silent:true,noPrompt:true}); }));

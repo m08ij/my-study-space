@@ -57,7 +57,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   Q('#fxMain [data-fx="eximp"]').click(); await sl(150); Q('.exi-modal [data-ok]').click(); await sl(200);
   o.G_noDup = g('تفاضل وتكامل (1)').length === 1;
   w.FocusUI.go('grades'); await sl(100);
-  o.V_gpa = /معدلك المتوقع/.test(Q('#fxMain').textContent) && Q('.fx-gpa-b.main b').textContent === '4.00' && QA('#fxMain .fx-let').length === 2;
+  o.V_gpa = /معدلك المتوقع/.test(Q('#fxMain').textContent) && /^4\.00/.test(Q('.fx-gpa-b.main b').textContent) && QA('#fxMain .fx-let').length === 2;
   w.FocusUI.go('exams'); await sl(100);
   o.V_score = /15\/15/.test(Q('#fxMain').textContent);
   o.E_none = !errs.filter(e => !/offline|Not implemented|Could not parse|navigation/i.test(e)).length;

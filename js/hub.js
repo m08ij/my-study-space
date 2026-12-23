@@ -438,12 +438,13 @@
     if(notes.length) h += '<div class="hub-list">' + notes.map(function(x){
       return '<div class="hub-li hub-note"><button type="button" class="hub-li-main hub-note-main" data-note-edit="' + x.i + '"><b>' + esc(x.n.title || '(بدون عنوان)') + '</b><small>' + esc(String(x.n.body || '').slice(0, 90)) + '</small></button>' +
         '<button type="button" class="hub-note-del" data-note-del="' + x.i + '" aria-label="حذف الملاحظة" title="حذف">🗑</button></div>';
-    }).join('') + '</div>'; else h += '<div class="hub-empty">لا ملاحظات مرتبطة بهذه المادة.</div>';
+    }).join('') + '</div>'; else h += '<div class="hub-empty">ما في ملاحظات لهالمادة لسا. اكتب أول ملاحظة وبتلاقيها هون.</div>';
     h += '<button type="button" class="btn btn-sm" data-act="addnote">+ ملاحظة</button></section>';
 
     sheet.body.innerHTML = h;
     bindCourseSheet(sheet, c);
     if(window.loadCourseFilesForCard) window.loadCourseFilesForCard(id);
+    var actT = sheet.body.querySelector('.hub-ctab.active'), barT = actT && actT.parentNode; if(barT && barT.scrollWidth > barT.clientWidth) barT.scrollLeft += actT.getBoundingClientRect().left - barT.getBoundingClientRect().left - (barT.clientWidth - actT.offsetWidth) / 2;   /* التبويب المفتوح دايماً ظاهر بالشريط */
     if(scrollTo){ var t = sheet.body.querySelector('#hs-' + scrollTo); if(t) t.scrollIntoView({ block: 'start' }); else sheet.body.scrollTop = 0; }
     else sheet.body.scrollTop = scroll;
   }

@@ -475,7 +475,9 @@
     return null;
   }
 
-  function openSmartModal(initialRows){
+  /* opts (189): { title, onSave(rows) } ← نفس النافذة لهدف ثاني (الفصل الجاي) بدون ما تلمس الجدول الحالي ولا مسودّته */
+  function openSmartModal(initialRows, opts){
+    opts = opts || {};
     sttInjectCSS();
     loadSTTCache();
     document.querySelectorAll('.stt-backdrop').forEach(function(b){ b.remove(); });
@@ -497,7 +499,7 @@
     var header = document.createElement('div');
     header.className = 'stt-header';
     header.innerHTML =
-      '<h3>✨ إضافة جدول — دفعة واحدة</h3>' +
+      '<h3>' + (opts.title ? esc(opts.title) : 'إضافة محاضرات') + '</h3>' +
       (window.OcrImport ? '<button class="stt-ocr-btn" type="button" data-ocr="pick" title="تحليل صورة الجدول وتعبئة الصفوف">📷 من صورة</button>' : '') +
       '<button class="stt-close" type="button" title="إغلاق">×</button>';
     modal.appendChild(header);
@@ -588,7 +590,7 @@
       statsBar.querySelector('[data-stat="conflicts"]').textContent = countConflicts();
     }
     function updateFooter(){
-      var ready = state.rows.filter(isRowComplete).length;
+      var ready = state.rows.filter(opts.onSave ? function(r){ return !!r.name; } : isRowComplete).length;   /* الفصل الجاي: بيقبل مادة لسا بلا موعد */
       var saveBtn = footer.querySelector('[data-action="save"]');
       var previewBtn = footer.querySelector('[data-action="preview"]');
       var hint = footer.querySelector('[data-hint]');
@@ -607,7 +609,7 @@
     }
     var draftTimer = null;
     function scheduleDraftSave(){
-      clearTimeout(draftTimer);
+      clearTimeout(draftTimer); if(opts.onSave) return;
       draftTimer = setTimeout(function(){ saveDraft(state.rows); }, 800);
     }
     function updateRowStatus(idx){
@@ -982,6 +984,7 @@
     document.addEventListener('keydown', escHandler);
 
     function saveAll(){
+      if(opts.onSave){ close(); opts.onSave(state.rows); return; }
       var sp = window.space;
       if(!sp.timetable) sp.timetable = {};
       if(!sp.courses) sp.courses = [];
@@ -1139,7 +1142,7 @@
     footer.querySelector('button').addEventListener('click', closeResult);
   }
 
-  window.openSmartTimetable = function(initialRows){ openSmartModal(initialRows); };
+  window.openSmartTimetable = function(initialRows, opts){ openSmartModal(initialRows, opts); };
   window.openSmartTimetableAtKey = function(key){
     if(!key){ openSmartModal(); return; }
     var parts = key.split('-');
