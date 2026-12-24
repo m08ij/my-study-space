@@ -141,7 +141,7 @@ const SVC = [
   o.L_requestShape = gb.contents[0].parts[0].text.indexOf('رقم المادة') > -1 && gb.contents[0].parts[1].inline_data.mime_type === 'image/png' && gb.contents[0].parts[1].inline_data.data.length > 100 && gb.generationConfig.responseMimeType === 'application/json' && gb.generationConfig.responseSchema.type === 'ARRAY' && gb.generationConfig.temperature === 0;
   o.L_notLocalEndpoint = !gcalls.some(c => c.url.indexOf('127.0.0.1') > -1);
   const byCode = c => QA('.stt-row').find(r => r.querySelector('.stt-code').value === c);
-  const g1 = byCode('0110108101'), g2 = byCode('0110102101'), g3 = byCode('221602105');
+  const g1 = byCode('0110108101'), g2 = byCode('1701081136'), g3 = byCode('221602105');
   o.L_row1High = !!g1 && g1.classList.contains('ocr-high') && [...g1.querySelectorAll('.stt-day.active')].map(b => b.dataset.day).join() === 'Sun,Tue,Thu' && g1.querySelector('[data-field="timeFrom"]').value === '09:30' && g1.querySelector('[data-field="timeTo"]').value === '10:30' && g1.querySelector('.stt-room-input').value === 'ح.ب 104';
   o.L_row2SwapAndRoomFixed = !!g2 && g2.querySelector('[data-field="timeFrom"]').value === '10:30' && g2.querySelector('[data-field="timeTo"]').value === '11:30' && g2.querySelector('.stt-room-input').value === 'ح.ب 105' && g2.classList.contains('ocr-medium') && /معكوس/.test(g2.querySelector('.stt-ocr-note').textContent);
   o.L_row3MissingEndReview = !!g3 && g3.classList.contains('ocr-review') && g3.querySelector('[data-field="timeTo"]').value === '' && g3.querySelector('.stt-room-input').value === 'عن بعد';

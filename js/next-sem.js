@@ -39,7 +39,7 @@
   }
   function addTo(n, name, code, hours){
     var m = dbOf(name, code), nm = m ? m.name : String(name || '').trim(); if(!nm) return null;
-    var cd = String(code || (m && m.info.code) || ''), ex = n.courses.filter(function(c){ return c.name === nm || (normCode(cd) && normCode(c.code) === normCode(cd)); })[0];
+    var cd = String(code || (m && (m.info.now || m.info.code)) || ''), ex = n.courses.filter(function(c){ return c.name === nm || (normCode(cd) && normCode(c.code) === normCode(cd)); })[0];
     if(ex) return ex;
     var c = { id: W.uid ? W.uid() : 'n' + Date.now().toString(36) + n.courses.length, name: nm, code: cd, hours: parseInt(hours, 10) || (m && +m.info.h) || 3 };
     n.courses.push(c); return c;

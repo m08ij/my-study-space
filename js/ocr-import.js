@@ -122,7 +122,7 @@
     return (list || []).map(function(r){
       var matched = lookup(r);
       var code = String(r.code || ''), name = r.name || '';
-      if(matched){ name = matched.name; code = (matched.info && matched.info.code) || code; }      /* مادة معروفة: رقمها الرسمي بالقاعدة */
+      if(matched){ name = matched.name; code = window.courseNumber ? window.courseNumber(code, matched.info) : (matched.info && matched.info.code) || code; }      /* مادة معروفة: رقم الخطة، أو المطبوع لو كان رقمها الرسمي الثاني (191) */
       var from = r.timeFrom || '', to = r.timeTo || '';
       var reasons = (r.reasons || []).slice();
       if(from && to && to <= from){ to = ''; }                                                    /* نهاية <= بداية: نتركها فاضية ليكتبها المستخدم */

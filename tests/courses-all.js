@@ -1,4 +1,4 @@
-/* اختبار شامل لكل مواد القاعدة (130) والخطة (10 فصول): إضافة/حذف/تراجع/رقم المادة/الجدول/سلامة البيانات */
+/* اختبار شامل لكل مواد القاعدة (142) والخطة (10 فصول): إضافة/حذف/تراجع/رقم المادة/الجدول/سلامة البيانات */
 const {boot}=require('./e2elib'); const sl=ms=>new Promise(r=>setTimeout(r,ms));
 const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grades:[],timetable:{},decks:[],budget:[],completedCourses:[],currentSemester:1};
 (async()=>{
@@ -26,14 +26,14 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
   sp().timetable[day+'-'+hh+':'+mm]={name:n,room:'R'+i,end:String(Math.floor(e/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0')};
   sp().tasks.push({id:'t'+i,title:'مهمة '+n,course:n,done:false}); sp().exams.push({id:'e'+i,name:'ميد',course:n,date:'2030-01-01'});
  });
- o.A_all130Added=sp().courses.length===names.length&&names.length===130;
+ o.A_all130Added=sp().courses.length===names.length&&names.length===142;
  o.A_noConflictsInTT=w.getTimetableConflicts().list.length===0; o.A_tightButNotConflict=w.getTimetableTight(10).length>0&&w.getTimetableTight(10).every(p=>p.gap===5);
  o.A_integrityClean=w.checkDataIntegrity().length===0;
  o.A_hoursSummary=(()=>{ const s=w.planHoursSummary(); return s.current===names.reduce((a,n)=>a+DB[n].h,0)&&s.over===true&&s.done===0; })();
  /* ===== 2) حذف كل مادة: لا أثر ===== */
  let removedOk=0; names.forEach(n=>{ w.removeCourseEverywhere(n,{noUndo:true}); const r=residue(n); if(r===0||(r===1&&sp().tasks.some(t=>t.course===n))===false) removedOk++; else chk('rm:'+n,false,'residue='+r); });
  o.R_allRemoved=sp().courses.length===0&&Object.keys(sp().attendance).length===0&&sp().grades.length===0&&Object.keys(sp().timetable).length===0&&sp().exams.length===0;
- o.R_tasksUnlinkedKept=sp().tasks.length===130&&sp().tasks.every(t=>t.course==='');
+ o.R_tasksUnlinkedKept=sp().tasks.length===142&&sp().tasks.every(t=>t.course==='');
  o.R_integrityCleanAfter=w.checkDataIntegrity().length===0; sp().tasks=[];
  /* ===== 3) التراجع الكامل عن حذف مادة (عينة) ===== */
  let undoOk=0; for(const n of [names[0],names[20],names[64],names[100],names[129]]){
@@ -46,7 +46,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
   w.removeCourseEverywhere(n,{noUndo:true}); delete sp().timetable['Sun-08:00']; sp().exams=[]; sp().tasks=[];
  }
  o.U_undoRestoresEverything=undoOk===5;
- /* ===== 4) إضافة بالرقم فقط من نافذة «+ مادة» لكل المواد (130) + بدون صفر بادئ ===== */
+ /* ===== 4) إضافة بالرقم فقط من نافذة «+ مادة» لكل المواد (142) + بدون صفر بادئ ===== */
  stub(); w.switchTab('courses'); await sl(60); let byCode=0, byCodeNoZero=0;
  for(const n of names){
   const c=DB[n]; for(const [vi,variant] of [c.code, String(c.code).replace(/^0+/,'')].entries()){
@@ -57,7 +57,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
    w.removeCourseEverywhere(n,{noUndo:true});
   }
  }
- o.N_byCodeAll=byCode===130; o.N_byCodeWithoutLeadingZero=byCodeNoZero===130;
+ o.N_byCodeAll=byCode===142; o.N_byCodeWithoutLeadingZero=byCodeNoZero===142;
  w.addMyCourse(); await sl(5); Q('#mf_name').value=''; Q('#mf_code').value='9999999999'; Q('#mSave').click(); o.N_unknownCodeRejected=!!Q('.modal')&&Q('#mf_name').getAttribute('aria-invalid')==='true'&&sp().courses.length===0; Q('#mCancel').click();
  w.addMyCourse(); await sl(5); const nm=names[10]; Q('#mf_name').value=nm; Q('#mf_code').value=''; Q('#mf_hours').value='3'; Q('#mSave').click(); const cr=sp().courses.find(x=>x.name===nm); o.N_nameFillsCode=!!cr&&cr.code===DB[nm].code&&cr.hours===DB[nm].h; w.removeCourseEverywhere(nm,{noUndo:true});
  stub(['renderPlan','renderCourses']); /* ===== 5) الخطة: كل فصل بأزرار + (حسب الواجهة) ثم حذف ===== */

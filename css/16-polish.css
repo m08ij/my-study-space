@@ -211,3 +211,57 @@ html.fx-on body #fx .fx-link{position:relative}
 }
 html.fx-on body #fx .fx-chart.empty{opacity:1}
 html.fx-on body #fx .fx-chart.empty .fx-colb i{opacity:.6}
+/* (191) تلفون بالعرض: القائمة الجانبية شريط أيقونات بدل ثلث الشاشة (النص بيضل لقارئ الشاشة) */
+@media (min-width:821px) and (max-height:500px){
+html.fx-on body #fx{grid-template-columns:64px minmax(0,1fr)}
+html.fx-on body #fx .fx-side{padding:8px 6px;scrollbar-width:none}
+html.fx-on body #fx .fx-main{padding:16px 18px 28px!important}
+html.fx-on body #fx .fx-side :is(.fx-shd,kbd,.fx-sws>div,.fx-sgrp:has(.fx-scrs)){display:none}
+html.fx-on body #fx .fx-side :is(.fx-snav,.fx-ssearch,.fx-sws){position:relative;justify-content:center;width:auto;min-height:44px;margin:0;padding:0}
+html.fx-on body #fx .fx-side :is(.fx-snav,.fx-ssearch) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html.fx-on body #fx .fx-side .fx-snav em{position:absolute;top:3px;inset-inline-end:5px;margin:0;min-width:16px;padding:0 4px;border-radius:9px;background:var(--b1);color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center}
+html.fx-on body #fx .fx-side .fx-snav .fx-i{width:21px;height:21px}
+html.fx-on body #fx .fx-sicons{flex-direction:column;flex-wrap:nowrap;padding:0}
+}
+/* (191) أسماء المواد بالخريطة، وسطور الإعدادات والبطاقات: سطر ثاني بدل القص */
+.cm-course{flex-wrap:wrap}
+.cm-course .cm-course-main{flex:1 1 150px}
+.cm-course-main b{white-space:normal;overflow-wrap:anywhere}
+@media (max-width:820px){
+html.fx-on body #fx :is(.fx-srt,.fx-tile) small{white-space:normal;line-height:1.45}
+html.fx-on body #fx .fx-snavs button{min-height:40px}
+.cm-tab{font-size:12px!important}
+html[data-fs="lg"].fx-on body #fx .fx-lnt{white-space:normal;line-height:1.45}
+}
+/* (191) تابلت وتلفون بالعرض: نفس أهداف اللمس تبعت التلفون */
+@media (pointer:coarse) and (min-width:821px){
+html.fx-on body #fx :is(.fx-gadd,.fx-ib.sm){width:40px;height:40px;min-height:40px}
+html.fx-on body #fx :is(.fx-seg button,.fx-tm-c,.fx-snavs button,.fx-snav,.fx-scrs,.fx-ssearch){min-height:40px}
+html.fx-on body #fx .fx-link{position:relative;min-height:36px}
+html.fx-on body #fx .fx-link::after{content:"";position:absolute;inset:-5px -4px}
+}
+html.fx-on body #fx .bp-limit{min-height:40px}
+/* عمود اليوم أضيق من رقم + 🔥 + «4 محاضرات»: المحاضرات نفسها ظاهرة تحته */
+@media (min-width:821px){html.fx-on body #fx .fx-wkd.today header i{display:none}}
+
+/* (191) اختيار أيام المحاضرة: خمس أيام بمربعات متساوية وواضحة، واسم اليوم ما بيطلع برّا مربعه بأي عرض */
+html.fx-skin .stt-modal .stt-days{padding:4px;gap:5px}
+html.fx-skin .stt-modal .stt-day{font-size:12.5px!important;border:1px solid var(--dlg-ln)!important;white-space:nowrap}
+html.fx-skin .stt-modal .stt-match{white-space:normal;line-height:1.5}
+@media (min-width:861px){
+  html.fx-skin .stt-modal :is(.stt-rows-head,.stt-row){grid-template-columns:36px 126px minmax(150px,1fr) 290px 206px 112px 66px}
+  html.fx-skin .stt-modal .stt-day{height:34px!important;min-height:34px}
+}
+@media (min-width:861px) and (max-width:1100px){
+  html.fx-skin .stt-modal :is(.stt-rows-head,.stt-row){grid-template-columns:30px 104px minmax(116px,1fr) 252px 176px 80px 62px;gap:6px}
+}
+@media (max-width:480px),(min-width:861px) and (max-width:1100px){html.fx-skin .stt-modal .stt-days:has(.stt-day:nth-child(6)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){html.fx-skin .stt-modal .stt-day{height:40px!important;min-height:40px}}
+@media (max-width:359px){html.fx-skin .stt-modal .stt-days{padding:2px;gap:3px}html.fx-skin .stt-modal .stt-day{font-size:12px!important}}
+/* (191) الوضع الفاتح: أسطر الحالة تحت اسم المادة كانت بألوان فاتحة على فاتح */
+html.fx-skin-light .stt-modal :is(.stt-match,.stt-ocr-note){color:#0b6b4f}
+html.fx-skin-light .stt-modal :is(.stt-match.no-match,.stt-row.ocr-medium .stt-ocr-note){color:#8a4b00}
+html.fx-skin-light .stt-modal .stt-row.ocr-review .stt-ocr-note{color:#b3261e}
+/* اليوم المختار ورقم الصف وزر الحفظ: أبيض على أخضر غامق (كان على فاتح، 2.2) */
+html.fx-skin body .stt-modal :is(.stt-day.active,.stt-num,.stt-btn-primary){background:color-mix(in srgb,var(--fxac,#3cc2a9) 62%,#000)!important;color:#fff!important}
+html.fx-skin-light body .stt-modal :is(.stt-day.active,.stt-num,.stt-btn-primary){background:var(--dlg-ac)!important}

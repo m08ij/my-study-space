@@ -621,11 +621,13 @@
         if(row.matched){
           var info = row.matched.info || {};
           var ex = [];
-          if(info.h) ex.push(info.h + ' ساعات');
+          if(info.h) ex.push(window.nw ? window.nw(info.h, 'hour') : info.h + ' ساعات');
+          if(info.now && String(row.code || '').replace(/^0+/, '') !== info.now) ex.push('بالتسجيل رقمها ' + info.now);
           matchEl.textContent = '✓ ' + (ex.length ? ex.join(' · ') : row.matched.name);
           matchEl.classList.remove('no-match');
         } else if(row.code && row.code.length >= 6){
-          matchEl.textContent = '⚠ كود غير معروف';
+          var ban = window.COURSE_BANNED && window.COURSE_BANNED[String(row.code).replace(/^0+/, '')];
+          matchEl.textContent = ban ? '⚠ ممنوعة بخطتك، رقمك ' + ban : '⚠ رقم مش معروف';
           matchEl.classList.add('no-match');
         } else {
           matchEl.textContent = '';
@@ -688,7 +690,8 @@
 
       var days = document.createElement('div');
       days.className = 'stt-days';
-      STT_DAYS_ALL.forEach(function(d){
+      STT_DAYS_ALL.forEach(function(d, di){
+        if(di > 4 && !(row.days && row.days.indexOf(d.k) > -1)) return;   /* (191) الدوام أحد–خميس؛ جمعة/سبت بس لو الصف جاي فيهم أصلاً */
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'stt-day';

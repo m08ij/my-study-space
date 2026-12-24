@@ -564,7 +564,7 @@ html.fx-skin .dp-sheet .dp-course{border-radius:18px!important}
 html.fx-skin .stt-modal .stt-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible!important}
 html.fx-skin .stt-modal .stt-stat{padding:8px 6px!important;min-width:0}
 html.fx-skin .stt-modal .stt-stat-l{font-size:11px!important;line-height:1.35}
-html.fx-skin .stt-modal .stt-days{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+html.fx-skin .stt-modal .stt-days{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
 html.fx-skin .stt-modal .stt-day{min-width:0!important;padding:8px 0!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important;border-radius:10px!important}
 html.fx-skin .stt-modal .stt-day.active{background:linear-gradient(135deg,var(--b1),var(--b2))!important;color:#fff!important;border-color:transparent!important}
 html.fx-skin .stt-modal .stt-footer{gap:8px;flex-wrap:wrap}

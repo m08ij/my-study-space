@@ -40,12 +40,18 @@ function dbByCode(code) {
   }
   return null;
 }
+/* (191) الاسم الرسمي ممكن يكون غير اسمنا («مقدمة في نظم قواعد البيانات») فبنقارن بكل أسماء المادة */
+const namesOf = k => [k].concat((DBX()[k].aliases || []).filter(a => !/^\d+$/.test(a)));
+const simTo = (s, k) => namesOf(k).reduce((m, n) => Math.max(m, dice(s, n)), 0);
+const bannedFor = code => (typeof COURSE_BANNED !== 'undefined' && COURSE_BANNED[String(code).replace(/^0+/, '')]) || '';
 function dbByName(ocrName) {
   if (!ocrName) return null;
   const tn = tailNum(ocrName); let best = null, bs = 0;
   for (const k of Object.keys(DBX())) {
-    if ((tailNum(k) || null) !== tn) continue;           /* «كيمياء (2)» لا تُطابَق مع «كيمياء» بلا رقم */
-    const s = dice(ocrName, k); if (s > bs) { bs = s; best = k; }
+    for (const n of namesOf(k)) {
+      if ((tailNum(n) || null) !== tn) continue;           /* «كيمياء (2)» لا تُطابَق مع «كيمياء» بلا رقم */
+      const s = dice(ocrName, n); if (s > bs) { bs = s; best = k; }
+    }
   }
   return bs >= 0.86 ? { name: best, sim: bs } : null;
 }
@@ -305,7 +311,7 @@ function buildRow(r, hd) {
   /* المادة: بالرقم، وإلا بالاسم، وإلا غير معروفة (نبقي اسم الـOCR) */
   let name = ocrName, matchedBy = 'none', sim = null, dbCode = null;
   const byCode = dbByCode(code);
-  if (byCode) { name = byCode; matchedBy = 'code'; sim = dice(ocrName, byCode); dbCode = DBX()[byCode].code; }
+  if (byCode) { name = byCode; matchedBy = 'code'; sim = simTo(ocrName, byCode); dbCode = DBX()[byCode].code; }
   else {
     const bn = dbByName(ocrName);
     if (bn) { name = bn.name; matchedBy = 'name'; sim = bn.sim; dbCode = DBX()[bn.name].code; flags.push('matched-by-name'); }
@@ -511,7 +517,7 @@ function fromStructured(list, opts) {
     const modality = ['inperson', 'blended', 'online'].indexOf(r.modality) > -1 ? r.modality : '';
     let matchedBy = 'none', sim = null, dbCode = null;
     const byCode = dbByCode(code);
-    if (byCode) { matchedBy = 'code'; sim = dice(name, byCode); dbCode = DBX()[byCode].code; name = byCode; }
+    if (byCode) { matchedBy = 'code'; sim = simTo(name, byCode); dbCode = DBX()[byCode].code; name = byCode; }
     else { const bn = dbByName(name); if (bn) { matchedBy = 'name'; sim = bn.sim; dbCode = DBX()[bn.name].code; name = bn.name; flags.push('matched-by-name'); } }
     const dbHours = matchedBy !== 'none' ? DBX()[name].h : null;
     if (hours == null && dbHours != null) { hours = dbHours; flags.push('hours-from-db'); }
@@ -524,8 +530,9 @@ function fromStructured(list, opts) {
     if (!days.length) down('review', 'الأيام غير مقروءة');
     if (hours == null) down('review', 'الساعات غير مقروءة');
     if (level !== 'review') {
-      if (matchedBy === 'none') down('medium', 'المادة غير موجودة بقاعدة المواد (الاسم من الصورة)');
-      else if (matchedBy === 'name') down('medium', 'طُوبقت بالاسم لأن الرقم غير موجود بالقاعدة');
+      if (bannedFor(code)) down('medium', 'رقم ' + code + ' ممنوع بخطة هندسة الحاسوب، والمطلوب عندك ' + bannedFor(code));
+      else if (matchedBy === 'none') down('medium', 'المادة غير موجودة بقاعدة المواد (الاسم من الصورة)');
+      else if (matchedBy === 'name') down('medium', 'رقمها بالصورة ' + code + ' مش عنا، فعرفناها من اسمها');
       else if (sim != null && sim < 0.85) down('medium', 'الاسم المقروء يختلف عن قاعدة المواد');
       if (days.length && !isStd(days)) down('medium', 'نمط أيام غير معتاد');
       if (tf && (minOf(tf) % 5 !== 0 || minOf(tf) < 360 || minOf(tf) > 1320)) down('medium', 'وقت البداية غير معتاد');

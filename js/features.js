@@ -756,7 +756,7 @@
       var name = String(data.name || '').trim(), code = String(data.code || '').trim(), hrs = data.hours;
       /* الرقم وحده يكفي: نجيب الاسم والساعات من قاعدة المواد، والعكس (الاسم بدون رقم) نكمّل رقمه */
       var byCode = code && window.findCourseByCode ? window.findCourseByCode(code) : null, byName = name && window.COURSES_DB ? window.COURSES_DB[name] : null;
-      if(byCode && (!name || byCode.name === name)) code = byCode.info.code;   /* نخزّن الرقم الرسمي حتى لو كُتب بدون الصفر البادئ */
+      if(byCode && (!name || byCode.name === name)) code = window.courseNumber ? window.courseNumber(code, byCode.info) : byCode.info.code;   /* نخزّن الرقم الرسمي حتى لو كُتب بدون الصفر البادئ */
       if(!name && byCode){ name = byCode.name; hrs = byCode.info.h; }
       else if(!name && code){ toast('هذا الرقم مش موجود بقاعدة المواد — اكتب اسم المادة', 'warn', 3000); return { field: 'name' }; }
       else if(name && !code && byName){ code = byName.code; if(!(parseInt(hrs, 10) > 0) || parseInt(hrs, 10) === 3) hrs = byName.h; }

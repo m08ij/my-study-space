@@ -531,7 +531,7 @@
     if(!W.StudyDesktop || !W.fetch) return;
     W.fetch('win/version.json', { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
       if(!v || !v.version) return; lsSet('ss_win_new', String(v.version)); var n = winOld();
-      if(n && lsGet('ss_win_told') !== n){ lsSet('ss_win_told', n); if(W.toast) W.toast('في نسخة أحدث من تطبيق ويندوز. بتلاقيها بالإعدادات ← التطبيق', 'info', 7000); }
+      if(n && !W.StudyDesktop.update && lsGet('ss_win_told') !== n){ lsSet('ss_win_told', n); if(W.toast) W.toast('في نسخة أحدث من تطبيق ويندوز. بتلاقيها بالإعدادات ← التطبيق', 'info', 7000); }
     }).catch(function(){});
   }
   /* (190) محاضرات اليوم الباقية بقائمة أيقونة ويندوز جنب الساعة (بديل ودجت أندرويد) — بنبعث بس لما تتغيّر */
@@ -553,8 +553,9 @@
     try{ if(D.tasks){ var j = JSON.stringify(deskTasks()); if(day + j !== deskTLast){ deskTLast = day + j; D.tasks(j); } } }catch(e){}
   }
   function winRow(){ var D = W.StudyDesktop, nw = winOld(); if(!D && !/Windows NT/.test(navigator.userAgent)) return '';
-    return '<button type="button" class="fx-srow" data-fx="winapp" style="--h:170"' + (D && !nw ? ' disabled' : '') + '><span class="fx-sric">' + ic('today') + '</span><span class="fx-srt"><b>' + (nw ? 'حدّث تطبيق ويندوز' : D ? 'تطبيق ويندوز' : 'نزّل تطبيق ويندوز') + '</b><small>' + (nw ? 'نزلت نسخة <bdi>' + esc(nw) + '</bdi>، ونسختك <bdi>' + esc(D.version) + '</bdi>' : D ? 'نسختك <bdi>' + esc(D.version) + '</bdi> · بيتحدّث لحاله مع الموقع' : 'ملف واحد 1MB · تذكيرات جنب الساعة واختصار Ctrl+Alt+S') + '</small></span>' + (D && !nw ? '' : '<i class="fx-srch">' + ic('chev') + '</i>') + '</button>'; }
-  function winGet(){ W.customConfirm('بينزل ملف StudySpace.exe. لأنه مش موقّع بشهادة مدفوعة، ممكن ويندوز يطلّع شاشة زرقا: اكبس «More info» وبعدها «Run anyway».\n\n' + (W.StudyDesktop ? 'افتح الملف بعد ما ينزل، ووافق على التحديث. بياناتك بتضل زي ما هي.' : 'أول ما يفتح، اربطه ببياناتك برمز المزامنة تبعك.'), function(){ var a = d.createElement('a'); a.href = 'win/StudySpace.exe'; a.download = 'StudySpace.exe'; d.body.appendChild(a); a.click(); a.remove(); }, { title: 'تطبيق ويندوز', icon: '💻', okLabel: 'نزّله', danger: false }); }
+    return '<button type="button" class="fx-srow" data-fx="winapp" style="--h:170"' + (D && !nw && !D.update ? ' disabled' : '') + '><span class="fx-sric">' + ic('today') + '</span><span class="fx-srt"><b>' + (nw ? 'حدّث تطبيق ويندوز' : D ? 'تطبيق ويندوز' : 'نزّل تطبيق ويندوز') + '</b><small>' + (nw ? 'نزلت نسخة <bdi>' + esc(nw) + '</bdi>، ونسختك <bdi>' + esc(D.version) + '</bdi>' : D ? 'نسختك <bdi>' + esc(D.version) + '</bdi> · ' + (D.update ? 'اكبس لفحص التحديثات' : 'بيتحدّث لحاله مع الموقع') : 'ملف واحد 1MB · تذكيرات جنب الساعة واختصار Ctrl+Alt+S') + '</small></span>' + (D && !nw && !D.update ? '' : '<i class="fx-srch">' + ic('chev') + '</i>') + '</button>'; }
+  function winGet(){ if(W.StudyDesktop && W.StudyDesktop.update){ W.StudyDesktop.update(); return; }   /* (191) من 1.2 التطبيق بيفحص وبينزّل وبيركّب لحاله */
+    W.customConfirm('بينزل ملف StudySpace.exe. لأنه مش موقّع بشهادة مدفوعة، ممكن ويندوز يطلّع شاشة زرقا: اكبس «More info» وبعدها «Run anyway».\n\n' + (W.StudyDesktop ? 'افتح الملف بعد ما ينزل، ووافق على التحديث. بياناتك بتضل زي ما هي.' : 'أول ما يفتح، اربطه ببياناتك برمز المزامنة تبعك.'), function(){ var a = d.createElement('a'); a.href = 'win/StudySpace.exe'; a.download = 'StudySpace.exe'; d.body.appendChild(a); a.click(); a.remove(); }, { title: 'تطبيق ويندوز', icon: '💻', okLabel: 'نزّله', danger: false }); }
   function sset(id, title, desc, body){ if(!body) return ''; var op = sOpen()[id]; if(op === undefined) op = id === 'account' || id === 'look';   /* (184) أقسام بتنطوي */
     return '<details class="fx-sset" id="fxS-' + id + '" data-s="' + id + '"' + (op ? ' open' : '') + '><summary><header><h2>' + title + '</h2>' + (desc ? '<p>' + desc + '</p>' : '') + '</header><i class="fx-schev" aria-hidden="true">' + ic('chev') + '</i></summary><div class="fx-sbody">' + body + '</div></details>'; }
   function sOpen(){ try{ return JSON.parse(lsGet('ss_fx_sopen') || '{}') || {}; }catch(e){ return {}; } }
@@ -667,7 +668,7 @@
       var TCx = { 'uni-c': 'u', 'uni-e': 'e', 'faculty': 'f', 'major-c': 'm', 'major-e': 'e' }, un = unlocksOf(treeSel), pr = x.pre || [];
       function chips(list, cls){ return list.length ? list.map(function(q){ return '<button type="button" class="ti-c ' + cls + (done[q] ? ' ok' : '') + '" data-fx="tsel" data-v="' + esc(q) + '">' + (done[q] ? '✓ ' : '') + esc(q) + '</button>'; }).join('') : '<span class="ti-none">ولا شي</span>'; }
       info = '<div class="fx-glass fx-tinfo st-' + st + '">' +
-        '<div class="ti-head"><i class="tn-dot t-' + (TCx[x.t] || 'u') + '"></i><div class="ti-t"><b>' + esc(treeSel) + '</b><small>' + (x.code ? '<bdi dir="ltr">' + esc(x.code) + '</bdi> · ' : '') + (x.h || 3) + ' ساعات' + (TN[x.t] ? ' · ' + TN[x.t] : '') + '</small></div>' +
+        '<div class="ti-head"><i class="tn-dot t-' + (TCx[x.t] || 'u') + '"></i><div class="ti-t"><b>' + esc(treeSel) + '</b><small>' + (x.code ? '<bdi dir="ltr">' + esc(x.code) + '</bdi> · ' : '') + W.nw(x.h || 3, 'hour') + (TN[x.t] ? ' · ' + TN[x.t] : '') + (x.now ? ' · بالتسجيل رقمها <bdi dir="ltr">' + esc(x.now) + '</bdi>' : '') + '</small></div>' +
           '<span class="ti-st st-' + st + '">' + STL[st] + '</span><button type="button" class="ti-x" data-fx="tsel" data-v="" aria-label="إغلاق">✕</button></div>' +
         (x.d ? '<p class="ti-d">' + esc(x.d) + '</p>' : '') +
         '<div class="ti-rel"><div class="ti-r"><span class="ti-k k-pre">متطلباتها</span><div class="ti-cs">' + chips(pr, 'pre') + '</div></div>' +
@@ -717,7 +718,7 @@
     if(treeZoom === null) treeZoom = W.innerWidth <= 820 ? 'list' : 'sm';   /* (179) التلفون: قائمة مستويات بدل رسمة عريضة مقصوصة */
     var TC0 = { 'uni-c': 'u', 'uni-e': 'e', 'faculty': 'f', 'major-c': 'm', 'major-e': 'e' };
     function chipOf(n){ var st = cState(n, done, curN), x = DB[n] || {}, rel = treeSel === n ? ' sel' : pre[n] ? ' pre' : unl[n] ? ' unl' : treeSel ? ' dim' : '';
-      return '<button type="button" class="fx-tc fx-tchip st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '"><i class="tn-dot t-' + (TC0[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }
+      return '<button type="button" class="fx-tc fx-tchip st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || '') + ' ' + (x.now || ''))) + '"><i class="tn-dot t-' + (TC0[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }
     var tools = '<div class="fx-tg-tools" role="group" aria-label="طريقة العرض">' + [['list', 'قائمة'], ['sm', 'رسمة مصغّرة'], ['md', 'رسمة عادية']].map(function(z){ return '<button type="button" class="fx-tf' + (treeZoom === z[0] ? ' on' : '') + '" data-fx="tzoom" data-v="' + z[0] + '" aria-pressed="' + (treeZoom === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>';
     if(treeZoom === 'list'){
       return tools + '<div class="fx-tls' + (treeSel ? ' has-sel' : '') + '">' + L.map(function(row, k){ var dn = row.filter(function(n){ return done[n]; }).length;
@@ -738,12 +739,12 @@
       paths += '<path class="tg-e' + cls + '" d="M' + ax + ' ' + ay + 'V' + my + 'H' + bx + 'V' + by + '"/>'; void hot;
     }); });
     var html = order.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {}, rel = treeSel === n ? ' sel' : pre[n] ? ' pre' : unl[n] ? ' unl' : treeSel ? ' dim' : '';
-      return '<button type="button" class="fx-tc fx-tn st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" style="right:' + xy[n].r + 'px;top:' + xy[n].t + 'px;width:' + NW + 'px" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '">' +
+      return '<button type="button" class="fx-tc fx-tn st-' + st + rel + (show(st, n) ? '' : ' fdim') + '" style="right:' + xy[n].r + 'px;top:' + xy[n].t + 'px;width:' + NW + 'px" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || '') + ' ' + (x.now || ''))) + '">' +
         '<i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : st === 'lock' ? '' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('');
     return tools +
       '<div class="fx-tg-wrap"><div class="fx-tg z-' + treeZoom + (treeSel ? ' has-sel' : '') + '" style="width:' + TW + 'px;height:' + H + 'px"><svg class="tg-svg" width="' + TW + '" height="' + H + '" aria-hidden="true">' + paths + '</svg>' + html + '</div></div>' +
       (lone.length ? '<div class="fx-glass fx-tg-lone"><h3>مواد بدون متطلبات <small>' + W.nw(lone.length, 'course') + '</small></h3><div class="fx-tg-chips">' + lone.map(function(n){ var st = cState(n, done, curN), x = DB[n] || {};
-        return '<button type="button" class="fx-tc fx-tchip st-' + st + (treeSel === n ? ' sel' : '') + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || ''))) + '"><i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('') + '</div></div>' : '');
+        return '<button type="button" class="fx-tc fx-tchip st-' + st + (treeSel === n ? ' sel' : '') + (show(st, n) ? '' : ' fdim') + '" data-fx="tsel" data-v="' + esc(n) + '" data-q="' + esc(normQ(n + ' ' + (x.code || '') + ' ' + (x.now || ''))) + '"><i class="tn-dot t-' + (TC[x.t] || 'u') + '">' + (st === 'done' ? '✓' : '') + '</i><span>' + esc(n) + '</span></button>'; }).join('') + '</div></div>' : '');
   }
   /* تطبيع للبحث العربي (همزات/ة-ه/ى-ي/تشكيل) */
   function normQ(x){ return String(x || '').toLowerCase().replace(/[ً-ْ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي'); }
@@ -783,23 +784,37 @@
     var g = gpa(), v = d.getElementById('fxGpaV'), h = d.getElementById('fxGpaH'); if(v) v.textContent = g ? g.v : '—'; if(h) h.innerHTML = (g ? g.h : 0) + ' <small>ساعة</small>'; var r = v && v.parentNode; if(r) r.style.setProperty('--p', g ? Math.round(g.v / 4 * 100) : 0); }
 
   /* ---------- مواقيت الصلاة (نفس كاش ودجت الشريط lw_prayer_cache_v1 ونفس الطلب) ---------- */
-  var PR = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']], prLoading = false;
+  var PR = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']], prLoading = false, prTry = 0;
   function prayerData(){ try{ var c = JSON.parse(lsGet('lw_prayer_cache_v1') || 'null'); if(c && c.data && c.data.timings && c.data.date && c.data.date.gregorian && c.data.date.gregorian.date === pad(new Date().getDate()) + '-' + pad(new Date().getMonth() + 1) + '-' + new Date().getFullYear()) return c.data; }catch(e){} return null; }
+  /* (191) بلا نت: حساب فلكي على الجهاز لموقع الجامعة، بنفس طريقة الأردن (فجر وعشا 18°، مغرب +5 د، عصر الشافعي). توقيت الأردن ثابت UTC+3 */
+  function prayerCalc(dt){
+    var R = Math.PI / 180, LA = 32.1031, LO = 36.1867, sin = function(x){ return Math.sin(x * R); }, cos = function(x){ return Math.cos(x * R); }, fix = function(a, n){ return ((a % n) + n) % n; };
+    var J = Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 864e5 + 2440587.5 - LO / 360;
+    function sun(t){ var D = J + t / 24 - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360), L = q + 1.915 * sin(g) + 0.020 * sin(2 * g), e = 23.439 - 0.00000036 * D;
+      return { d: Math.asin(sin(e) * sin(L)) / R, eq: q / 15 - fix(Math.atan2(cos(e) * sin(L), cos(L)) / R / 15, 24) }; }
+    function noon(t){ return fix(12 - sun(t).eq, 24); }
+    function ang(a, t, ccw){ var c = sun(t).d, x = Math.acos((-sin(a) - sin(c) * sin(LA)) / (cos(c) * cos(LA))) / R / 15; return noon(t) + (ccw ? -x : x); }
+    function asr(t){ var c = sun(t).d; return ang(-Math.atan(1 / (1 + Math.tan(Math.abs(LA - c) * R))) / R, t); }
+    var v = { Fajr: ang(18, 5, 1), Sunrise: ang(0.833, 6, 1), Dhuhr: noon(12), Asr: asr(13), Maghrib: ang(0.833, 18) + 5 / 60, Isha: ang(18, 18) }, o = {};
+    Object.keys(v).forEach(function(k){ var m = Math.round((v[k] + 3 - LO / 15) * 60); o[k] = pad(Math.floor(m / 60)) + ':' + pad(m % 60); });
+    return o;
+  }
+  function hijriNow(){ try{ return new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).replace(/\s*هـ.*$/, ''); }catch(e){ return ''; } }
   function loadPrayer(){ if(prLoading || !W.fetch) return; prLoading = true;
     fetch('https://api.aladhan.com/v1/timings?latitude=32.1031&longitude=36.1867&method=23&school=0', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
       if(j && j.code === 200 && j.data){ lsSet('lw_prayer_cache_v1', JSON.stringify({ ts: Date.now(), data: { timings: j.data.timings, date: j.data.date, meta: j.data.meta } })); }
-      prLoading = false; if(cur === 'prayer') render(false); }).catch(function(){ prLoading = false; if(cur === 'prayer'){ var m = d.getElementById('fxPrMsg'); if(m) m.textContent = 'ما قدرت أجيب المواقيت — تأكد من النت'; } }); }
+      prLoading = false; if(cur === 'prayer') render(false); }).catch(function(){ prLoading = false; }); }
   function toMin(t){ var m = String(t || '').match(/(\d+):(\d+)/); return m ? +m[1] * 60 + +m[2] : null; }
   function vPrayer(){
-    var p = prayerData(); if(!p){ loadPrayer(); return '<div class="fx-glass fx-empty" id="fxPrMsg"><b>بجيب مواقيت اليوم…</b></div>'; }
+    var p = prayerData(), own = !p; if(own){ if(navigator.onLine !== false && Date.now() - prTry > 60000){ prTry = Date.now(); loadPrayer(); } p = { timings: prayerCalc(new Date()) }; }
     var now = nowMin(), next = null; PR.forEach(function(x){ var m = toMin(p.timings[x[0]]); if(next === null && x[0] !== 'Sunrise' && m !== null && m > now) next = x[0]; });
     var tmr = false; if(!next && p.timings.Fajr){ next = 'Fajr'; tmr = true; }   /* (178) بعد العشا: الجاية فجر بكرة */
     var nm = next ? toMin(p.timings[next]) + (tmr ? 1440 : 0) : null, nn = next ? PR.filter(function(x){ return x[0] === next; })[0][1] + (tmr ? ' بكرة' : '') : '';
-    var hij = p.date && p.date.hijri ? p.date.hijri.day + ' ' + (p.date.hijri.month && p.date.hijri.month.ar || '') + ' ' + p.date.hijri.year : '';
+    var hij = p.date && p.date.hijri ? p.date.hijri.day + ' ' + (p.date.hijri.month && p.date.hijri.month.ar || '') + ' ' + p.date.hijri.year : hijriNow();
     return (next ? '<div class="fx-glass fx-hero fx-pr-hero"><small>الصلاة الجاية</small><b class="fx-big">' + nn + ' · ' + esc(String(p.timings[next]).slice(0, 5)) + '</b><span class="fx-meta"><span>باقي ' + dur(nm - now) + '</span>' + (hij ? '<span>' + esc(hij) + '</span>' : '') + '</span></div>' : '') +
       '<div class="fx-glass fx-prs">' + PR.map(function(x){ var m = toMin(p.timings[x[0]]), past = m !== null && m <= now;
         return '<div class="fx-pr' + (x[0] === next ? ' next' : '') + (past ? ' past' : '') + '"><span>' + x[1] + '</span><b>' + esc(String(p.timings[x[0]] || '').slice(0, 5)) + '</b></div>'; }).join('') + '</div>' +
-      '<p class="fx-note">حسب موقع الجامعة الهاشمية (الزرقاء) — طريقة الحساب الأردنية.</p>';
+      '<p class="fx-note">حسب موقع الجامعة الهاشمية (الزرقاء) — طريقة الحساب الأردنية.' + (own ? ' محسوبة على جهازك، وممكن تفرق دقيقة.' : '') + '</p>';
   }
   /* ---------- إحصائياتي (من studyLog والمهام والحضور الحقيقية فقط) ---------- */
   function peakBox(){ var D = W.Daily; if(!D || !D.peak) return ''; var p; try{ p = D.peak(new Date()); }catch(e){ return ''; }
@@ -1524,5 +1539,5 @@
   W.addEventListener('load', function(){ retireOld(); setTimeout(retireOld, 1500); });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); }); else setTimeout(init, 0);
   setTimeout(retireOld, 0);
-  W.FocusUI = { nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return PAL.map(function(P){ return [P[0], P[1], P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
+  W.FocusUI = { nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, prayerCalc: prayerCalc, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return PAL.map(function(P){ return [P[0], P[1], P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
 })();

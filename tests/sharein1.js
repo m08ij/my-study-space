@@ -17,7 +17,7 @@ const sp={profile:{name:'س'},courses:[{id:'c1',name:'شبكات',code:'',hours:
  w.addTask(); await sl(40); S.deliver({text:'وصل وإنت مشغول'}); o.B_waits=!Q('#shInBd'); shut(); await sl(1700); o.B_thenShows=!!Q('#shInBd'); shut();
  w.Capacitor={isNativePlatform:()=>true,Plugins:{WidgetBridge:{takeShared:async()=>({text:'من التلفون'})}}}; await w.NativeApp.pullShared(); o.N_native=/من التلفون/.test((Q('#shInBd')||{}).textContent||''); shut(); w.Capacitor.Plugins.WidgetBridge.takeShared=async()=>{throw 1}; {const r=await w.NativeApp.pullShared(); o.N_oldApk=!!r.error;}
  /* تطبيق ويندوز: نسخة أحدث بالموقع ← صف «حدّث» شغّال، ونفس النسخة ← صف معلومات بس */
- w.StudyDesktop={version:'1.0'}; w.localStorage.setItem('ss_win_new','1.1'); w.FocusUI.go('settings'); await sl(60); const wr=()=>Q('#fxMain [data-fx="winapp"]'); o.D_update=!!wr()&&!wr().disabled&&/1\.1/.test(wr().textContent);
+ w.StudyDesktop={version:'1.0'}; w.localStorage.setItem('ss_win_new','1.1'); w.FocusUI.go('settings'); await sl(60); const wr=()=>Q('#fxMain [data-fx="winapp"]'); o.D_update=!!wr()&&!wr().disabled&&/1\.1/.test(wr().textContent); let upN=0; w.StudyDesktop={version:"1.2",update:()=>upN++}; w.localStorage.setItem('ss_win_new','1.2'); w.FocusUI.go('today'); await sl(30); w.FocusUI.go('settings'); await sl(60); o.D_check=!!wr()&&!wr().disabled&&/فحص التحديثات/.test(wr().textContent); if(wr()) wr().click(); o.D_checkCalls=upN===1&&!/يفتح|StudySpace\.exe/.test((Q('.modal')||{}).textContent||'');
  w.StudyDesktop={version:'1.10'}; w.FocusUI.go('today'); w.FocusUI.go('settings'); await sl(60); o.D_current=!!wr()&&wr().disabled&&!/نزلت نسخة/.test(wr().textContent);
  console.log(JSON.stringify(o,null,1)); process.exit(0);
 })();
