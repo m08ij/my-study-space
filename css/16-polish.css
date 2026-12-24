@@ -265,3 +265,11 @@ html.fx-skin-light .stt-modal .stt-row.ocr-review .stt-ocr-note{color:#b3261e}
 /* اليوم المختار ورقم الصف وزر الحفظ: أبيض على أخضر غامق (كان على فاتح، 2.2) */
 html.fx-skin body .stt-modal :is(.stt-day.active,.stt-num,.stt-btn-primary){background:color-mix(in srgb,var(--fxac,#3cc2a9) 62%,#000)!important;color:#fff!important}
 html.fx-skin-light body .stt-modal :is(.stt-day.active,.stt-num,.stt-btn-primary){background:var(--dlg-ac)!important}
+/* (192) ملاحظة المادة الاستدراكية */
+html.fx-on #fx .fx-nog{color:var(--mu);font-size:12px;font-weight:600}
+html.fx-on #fx .fx-gpa-row .fx-nog{grid-column:1/-1}
+html.fx-on #fx .fx-gfix{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html.fx-on #fx .fx-gfix .fx-btn{min-width:44px}
+html.fx-on #fx .fx-grules p{margin:10px 0 0;line-height:1.8}
+html.fx-on #fx .fx-gscale{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:12px}
+html.fx-on #fx .fx-gscale span{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--tx) 6%,transparent);font-size:13px}

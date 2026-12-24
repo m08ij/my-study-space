@@ -24,7 +24,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  Q('#fxMain [data-ns="rm"][data-n="مادة غريبة"]').click(); await sl(30); o.E_removed=sp().nextSem.courses.length===3; undoFn(); o.E_undo=sp().nextSem.courses.length===4; N.setRows(N.toRows().filter(x=>x.name!=='مادة غريبة'));
  sp().nextSem.start='2027-02-07'; sp().nextSem.name='الثاني';
  /* النقل: A نجح (A) وبدّه يعيده، B راسب، C انسحاب */
- undoFn=null; w.closeSemester(); await sl(250); o.T_prefilled=Q('#mf_g0').value==='A (90-100)'; Q('#mf_name').value='الأول'; Q('#mf_g1').value='F (0-44)'; Q('#mf_g2').value='wd'; const snap=cur(), nx=JSON.stringify(sp().nextSem); Q('#mSave').click(); await sl(250);
+ undoFn=null; w.closeSemester(); await sl(250); o.T_prefilled=Q('#mf_g0').value==='A+'; Q('#mf_name').value='الأول'; Q('#mf_g1').value='F'; Q('#mf_g2').value='wd'; const snap=cur(), nx=JSON.stringify(sp().nextSem); Q('#mSave').click(); await sl(250);
  o.N_prev=N.prevName('الفصل الثاني 2026/2027')==='الفصل الأول 2026/2027'&&N.prevName('الفصل الأول 2027/2028')==='الفصل الثاني 2026/2027'&&N.prevName('x')==='';
  o.T_warns=/لسا عندك امتحان جاي/.test(msg)&&/«الثاني»: 3 مواد و4 محاضرات/.test(msg)&&/مادتين رسوب/.test(msg);
  o.T_archived=w.semesterArchive()[0].name==='الأول'&&w.semesterArchive()[0].courses.length===3;

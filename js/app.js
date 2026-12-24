@@ -523,9 +523,9 @@
     try{ window.notes = window.S.get('notes', []); if(!Array.isArray(window.notes)){ window.notes = []; window.dataCorrupted = true; } }
     catch(e){ window.notes = []; }
     try{
-      window.gpaRows = window.S.get('gpaRows', [{name:'', hrs:3, grade:'A (90-100)'}]);
-      if(!Array.isArray(window.gpaRows) || !window.gpaRows.length) window.gpaRows = [{name:'', hrs:3, grade:'A (90-100)'}];
-    }catch(e){ window.gpaRows = [{name:'', hrs:3, grade:'A (90-100)'}]; }
+      window.gpaRows = window.S.get('gpaRows', [{name:'', hrs:3, grade:'A'}]);
+      if(!Array.isArray(window.gpaRows) || !window.gpaRows.length) window.gpaRows = [{name:'', hrs:3, grade:'A'}];
+    }catch(e){ window.gpaRows = [{name:'', hrs:3, grade:'A'}]; }
     try{
       var tsData = window.S.get('timerSettings', {});
       /* نفس حدود applyServerData: قيمة غريبة (نص/سالب/ضخم) من نسخة أو تخزين تالف كانت تكسر المؤقت */
@@ -1379,7 +1379,7 @@
       var sel = document.getElementById('whatIfGrade');
       if(sel){
         var opts = '';
-        Object.keys(window.GRADES).forEach(function(g){ opts += '<option>' + g + '</option>'; });
+        Object.keys(window.GRADES).forEach(function(g){ opts += '<option value="' + g + '">' + window.gradeLabel(g) + '</option>'; });
         sel.innerHTML = opts;
       }
     });

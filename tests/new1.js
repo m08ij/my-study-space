@@ -17,7 +17,7 @@ const base={courses:[],tasks:[],exams:[],attendance:{},grades:[],timetable:{},pr
  const pr=P.courseProjection(w.space.grades[0]); o.P_cur=Math.abs(pr.cur-67.5)<1e-9&&pr.min===27&&pr.max===87&&pr.remaining===60;
  o.P_skipEmpty=P.courseProjection(w.space.grades[1])===null&&P.courseProjection(w.space.grades[2])===null;
  const rep=P.report(); o.P_report=rep.rows.length===1&&rep.hours===3&&rep.gpa>0&&rep.gpaMin<=rep.gpa&&rep.gpa<=rep.gpaMax;
- o.P_letter=P.letterFor(95).label==='A'&&P.letterFor(44.9).label==='F'&&P.letterFor(100).label==='A'&&P.letterFor(-5)!==null;
+ o.P_letter=P.letterFor(95).label==='A+'&&P.letterFor(39.9).label==='F'&&P.letterFor(44.9).label==='D'&&P.letterFor(100).label==='A+'&&P.letterFor(-5)!==null;
  w.switchTab('grades',false); await sl(80); o.P_cardRendered=/معدلك المتوقع/.test(Q('#fxMain').textContent);
  w.space.grades=[]; w.FocusUI.render(true); await sl(60); o.P_emptyState=!/معدلك المتوقع/.test(Q('#fxMain').textContent);
 

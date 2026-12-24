@@ -13,9 +13,9 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  o.C_buttonsOnRows=typeof w.askCourseCompleted==='function';
  o.C_lockBefore=w.missingPrereqs(calc2).includes(calc1);
  w.askCourseCompleted(calc1); await sl(250); o.C_modalHasGrades=Q('#mf_grade').options.length===Object.keys(w.GRADES).length+1;
- Q('#mf_grade').value='B+ (80-84)'; Q('#mSave').click(); await sl(100);
- o.C_marked=sp().completedCourses.includes(calc1)&&sp().courseResults[calc1].grade==='B+ (80-84)'&&sp().courseResults[calc1].hours===DB[calc1].h;
- o.C_gpaRowAdded=w.gpaRows.length===1&&w.gpaRows[0].name===calc1&&w.gpaRows[0].grade==='B+ (80-84)'&&w.gpaRows[0].auto===true&&w.gpaRows[0].hrs===DB[calc1].h;
+ Q('#mf_grade').value='B+'; Q('#mSave').click(); await sl(100);
+ o.C_marked=sp().completedCourses.includes(calc1)&&sp().courseResults[calc1].grade==='B+'&&sp().courseResults[calc1].hours===DB[calc1].h;
+ o.C_gpaRowAdded=w.gpaRows.length===1&&w.gpaRows[0].name===calc1&&w.gpaRows[0].grade==='B+'&&w.gpaRows[0].auto===true&&w.gpaRows[0].hrs===DB[calc1].h;
 
  o.C_hoursBarDone=w.planHoursSummary().done===DB[calc1].h;
  o.C_lockGone=w.missingPrereqs(calc2).length===0;
@@ -23,7 +23,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  w.unmarkCourseCompleted(calc1); await sl(80); o.C_undone=!sp().completedCourses.includes(calc1)&&!sp().courseResults[calc1]&&w.gpaRows.length===1&&w.gpaRows[0].name==='';
  w.unmarkCourseCompleted('فيزياء عامة (1)');
  /* العلامة تبقى ثابتة لو المادة مسجّلة حالياً: تنتقل من «مسجّل» إلى «منجز» */
- w.addCourseEverywhere(calc1,DB[calc1].code,DB[calc1].h,{silent:true,noPrompt:true}); const cur0=w.planHoursSummary().current; w.markCourseCompleted(calc1,'A (90-100)'); o.C_currentToDone=cur0===3&&w.planHoursSummary().current===0&&w.planHoursSummary().done===3; w.unmarkCourseCompleted(calc1); w.removeCourseEverywhere(calc1,{noUndo:true,silent:true});
+ w.addCourseEverywhere(calc1,DB[calc1].code,DB[calc1].h,{silent:true,noPrompt:true}); const cur0=w.planHoursSummary().current; w.markCourseCompleted(calc1,'A'); o.C_currentToDone=cur0===3&&w.planHoursSummary().current===0&&w.planHoursSummary().done===3; w.unmarkCourseCompleted(calc1); w.removeCourseEverywhere(calc1,{noUndo:true,silent:true});
  /* ===== 2) إغلاق الفصل ===== */
  const A='تفاضل وتكامل (1)',B='فيزياء عامة (1)',Cn='رسم هندسي يدوي';
  [A,B,Cn].forEach(n=>w.addCourseEverywhere(n,DB[n].code,DB[n].h,{silent:true,noPrompt:true}));
@@ -33,14 +33,14 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  const ids=sp().courses.map(c=>c.id); const before=JSON.stringify({c:sp().courses,a:sp().attendance,g:sp().grades,t:sp().timetable,e:sp().exams,tk:sp().tasks,cc:sp().completedCourses,sem:sp().currentSemester,gr:w.gpaRows});
  w.switchTab('courses'); await sl(60); o.S_buttons=!!Q('#fxMain [data-v="closeSemester"]')&&!!Q('#fxMain [data-v="openSemesterArchive"]');
  Q('#fxMain [data-v="closeSemester"]').click(); await sl(250); o.S_dialogDefaultName=Q('#mf_name').value==='الفصل 3'; Q('#mf_name').value='خريف 2026'; confirmMsg=null; undoFn=null; Q('#mSave').click(); await sl(200);
- o.S_confirmListsCourses=!!confirmMsg&&confirmMsg.includes(A)&&confirmMsg.includes('(A)')&&confirmMsg.includes('بتقدر تتراجع');
+ o.S_confirmListsCourses=!!confirmMsg&&confirmMsg.includes(A)&&confirmMsg.includes('(A+)')&&confirmMsg.includes('بتقدر تتراجع');
  const arch=w.semesterArchive()[0];
  o.S_archived=!!arch&&arch.name==='خريف 2026'&&arch.courses.length===3&&arch.hours===DB[A].h+DB[B].h+DB[Cn].h&&arch.semNo===3;
- o.S_gradesRecorded=arch.courses.find(c=>c.name===A).grade==='A (90-100)'&&arch.courses.find(c=>c.name===A).pct===90&&arch.courses.find(c=>c.name===B).grade.startsWith('C')&&arch.courses.find(c=>c.name===A).att===90&&arch.courses.find(c=>c.name===A).items.length===1&&arch.courses.find(c=>c.name===Cn).grade==='';
- o.S_gpaOfSemester=typeof arch.gpa==='number'&&Math.abs(arch.gpa-((4*DB[A].h+2*DB[B].h)/(DB[A].h+DB[B].h)))<0.011;
+ o.S_gradesRecorded=arch.courses.find(c=>c.name===A).grade==='A+'&&arch.courses.find(c=>c.name===A).pct===90&&arch.courses.find(c=>c.name===B).grade.startsWith('C')&&arch.courses.find(c=>c.name===A).att===90&&arch.courses.find(c=>c.name===A).items.length===1&&arch.courses.find(c=>c.name===Cn).grade==='';
+ o.S_gpaOfSemester=typeof arch.gpa==='number'&&Math.abs(arch.gpa-((4*DB[A].h+2.5*DB[B].h)/(DB[A].h+DB[B].h)))<0.011;
  o.S_cleaned=sp().courses.length===0&&Object.keys(sp().attendance).length===0&&sp().grades.length===0&&Object.keys(sp().timetable).length===0&&sp().exams.length===1&&sp().exams[0].id==='x2';
  o.S_tasksKept=sp().tasks.length===1&&sp().tasks[0].course==='';
- o.S_completedAndGpa=[A,B,Cn].every(n=>sp().completedCourses.includes(n))&&w.gpaRows.filter(r=>r.auto).length===2&&sp().courseResults[A].grade==='A (90-100)'&&!sp().courseResults[Cn];
+ o.S_completedAndGpa=[A,B,Cn].every(n=>sp().completedCourses.includes(n))&&w.gpaRows.filter(r=>r.auto).length===2&&sp().courseResults[A].grade==='A+'&&!sp().courseResults[Cn];
  o.S_semesterAdvanced=sp().currentSemester===4; o.S_undoOffered=typeof undoFn==='function'&&toasts.some(t=>/أُغلق «خريف 2026»/.test(t));
  undoFn(); await sl(50);
  o.S_undoRestoresAll=JSON.stringify({c:sp().courses,a:sp().attendance,g:sp().grades,t:sp().timetable,e:sp().exams,tk:sp().tasks,cc:sp().completedCourses,sem:sp().currentSemester,gr:w.gpaRows})===before&&sp().courses.map(c=>c.id).join()===ids.join()&&w.semesterArchive().length===0;

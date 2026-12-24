@@ -77,7 +77,9 @@
       return { name: c.name, got: Math.round(got * 10) / 10, of: of, pct: of ? Math.round(got / of * 100) : null };
     });
   }
-  function gpa(){ try{ var G = W.GRADES || {}, pts = 0, hrs = 0; (W.gpaRows || []).forEach(function(r){ var h = parseFloat(r.hrs) || 0; if(h > 0 && r.name){ pts += h * (G[r.grade] || 0); hrs += h; } }); return hrs ? { v: (pts / hrs).toFixed(2), h: hrs } : null; }catch(e){ return null; } }
+  /* (192) المواد اللي بتدخل بالمعدل بس (بدون الاستدراكي) */
+  function gpaGrades(){ return courseGrades().filter(function(x){ return !W.noGpa(x.name); }); }
+  function gpa(){ try{ var c = W.gpaCalc(W.gpaRows); return c.hrs ? { v: c.gpa.toFixed(2), h: c.hrs } : null; }catch(e){ return null; } }
   function streak(){ try{ return W.DayPlan ? W.DayPlan.streakInfo(new Date()).cur : 0; }catch(e){ return 0; } }
 
   /* ---------- مكوّنات ---------- */
@@ -336,33 +338,32 @@
   /* «شو لازم أجيب بالفاينل»: الباقي = 100 − المحسوب، والمطلوب لكل حدّ = الحد − اللي جمعته */
   function needLine(x){
     if(!x.of || x.of >= 100) return '';
-    var left = 100 - x.of, out = [[90, 'A'], [80, 'B'], [70, 'C']].map(function(g){ var n = Math.max(0, g[0] - x.got); return n > left ? null : '<span class="fx-need"><b>' + g[1] + '</b> لازم ' + (Math.round(n * 10) / 10) + '</span>'; }).filter(Boolean);
+    var left = 100 - x.of, out = [[75, 'A-'], [65, 'B-'], [50, 'C-']].map(function(g){ var n = Math.max(0, g[0] - x.got); return n > left ? null : '<span class="fx-need"><b dir="ltr">' + g[1] + '</b> لازم ' + (Math.round(n * 10) / 10) + '</span>'; }).filter(Boolean);
     return '<div class="fx-needs">' + (out.length ? out.join('') : '<span class="fx-need low">ركّز على اللي باقي — الحدود العالية صعبة</span>') + '</div>';
   }
   function impBtn(t){ return W.ExamImport ? '<button type="button" class="fx-btn ghost" data-fx="eximp">' + ic('camera') + (t || 'من صورة') + '</button>' : ''; }
   /* المعدل المتوقع للفصل: نسبة كل مادة من علاماتها لحد هلق ← حرف (سلّم الجامعة) ← نقاط × ساعات */
-  var SCALE = [[90, 'A', 4], [85, 'A-', 3.75], [80, 'B+', 3.5], [75, 'B', 3], [70, 'B-', 2.75], [65, 'C+', 2.5], [60, 'C', 2], [55, 'C-', 1.75], [50, 'D+', 1.5], [45, 'D', 1], [0, 'F', 0]];
-  function letter(p){ for(var i = 0; i < SCALE.length; i++) if(p >= SCALE[i][0]) return SCALE[i]; return SCALE[SCALE.length - 1]; }
+  function letter(p){ var g = W.gradeOf(p); return [g.m, g.l, g.p]; }
   function semGpa(){
     var hrsOf = {}; (sp().courses || []).forEach(function(c){ if(c && c.name) hrsOf[c.name] = parseFloat(c.hours) || 3; });
     var pts = 0, h = 0, list = [];
-    courseGrades().forEach(function(x){ if(x.pct === null || !x.of) return; var L = letter(x.pct), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; list.push({ name: x.name, pct: x.pct, l: L[1], of: x.of }); });
+    gpaGrades().forEach(function(x){ if(x.pct === null || !x.of) return; var L = letter(x.pct), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; list.push({ name: x.name, pct: x.pct, l: L[1], of: x.of }); });
     return h ? { v: (pts / h).toFixed(2), h: h, list: list } : null;
   }
   function gpaHero(g, sg){
     if(!g && !sg) return '';
     var cum = null;
     if(g && sg){ var cur = {}; (sp().courses || []).forEach(function(c){ if(c && !c.completed) cur[c.name] = 1; });
-      var overlap = (W.gpaRows || []).some(function(r){ return r && cur[r.name]; });
+      var overlap = (W.gpaRows || []).some(function(r){ return r && cur[r.name] && !W.noGpa(r.name); });
       if(!overlap) cum = ((+g.v * g.h + +sg.v * sg.h) / (g.h + sg.h)).toFixed(2); }
-    return '<div class="fx-gpa">' + (sg ? '<div class="fx-gpa-b main"><small>معدلك المتوقع هالفصل</small><b>' + sg.v + ' <i>من 4.00</i></b><i class="fx-gsc"><i style="width:' + Math.min(100, sg.v / 4 * 100).toFixed(1) + '%"></i></i><span>من علاماتك لحد هلق · ' + W.nw(sg.h, 'hour') + '</span></div>' : '') +
-      (cum ? '<div class="fx-gpa-b"><small>التراكمي المتوقع</small><b>' + cum + '</b><span>مع المواد اللي خلصتها</span></div>' : g ? '<div class="fx-gpa-b"><small>المعدل (حاسبة المعدل)</small><b>' + g.v + '</b><span>' + W.nw(g.h, 'hour') + '</span></div>' : '') + '</div>';
+    return '<div class="fx-gpa">' + (sg ? '<div class="fx-gpa-b main"><small>معدلك المتوقع هالفصل · ' + W.gpaWord(sg.v) + '</small><b>' + sg.v + ' <i>من 4.00</i></b><i class="fx-gsc"><i style="width:' + Math.min(100, sg.v / 4 * 100).toFixed(1) + '%"></i></i><span>تقريبي، من علاماتك لحد هلق · ' + W.nw(sg.h, 'hour') + (+sg.v >= 3.5 && sg.h >= 15 ? ' · 🏅 معدل لائحة شرف الكلية' : '') + '</span></div>' : '') +
+      (cum ? '<div class="fx-gpa-b"><small>التراكمي المتوقع · ' + W.gpaWord(cum) + '</small><b>' + cum + '</b><span>مع المواد اللي خلصتها</span></div>' : g ? '<div class="fx-gpa-b"><small>المعدل (حاسبة المعدل) · ' + W.gpaWord(g.v) + '</small><b>' + g.v + '</b><span>' + W.nw(g.h, 'hour') + '</span></div>' : '') + '</div>';
   }
   function vGrades(){
     var g = gpa(), rows = courseGrades(), sg = semGpa();
     return gpaHero(g, sg) +
-      '<div class="fx-cards">' + (rows.length ? rows.map(function(x){ var p = x.pct === null ? 0 : x.pct;
-        return '<div class="fx-gwrap"><button type="button" class="fx-glass fx-gcard" style="--h:' + hue(x.name) + '" data-fx="course" data-n="' + esc(x.name) + '" data-sec="grades"><span class="fx-ring" style="--p:' + p + '"><b>' + (x.pct === null ? '—' : x.pct + '%') + '</b></span><span class="fx-tb"><b>' + esc(x.name) + (x.pct !== null && x.of ? ' <em class="fx-let" dir="ltr">' + letter(x.pct)[1] + '</em>' : '') + '</b><small>' + (x.of ? 'جمعت ' + x.got + ' من ' + x.of + ' · باقي ' + (100 - x.of) : 'لسا ما في علامات') + '</small>' + needLine(x) + '</span></button><button type="button" class="fx-gadd" data-fx="gradefor" data-n="' + esc(x.name) + '" title="أضف علامة" aria-label="' + esc('أضف علامة: ' + x.name) + '">' + ic('plus') + '</button></div>'; }).join('') : empty('أضف موادك أول')) + '</div>' +
+      '<div class="fx-cards">' + (rows.length ? rows.map(function(x){ var p = x.pct === null ? 0 : x.pct, no = W.noGpa(x.name);
+        return '<div class="fx-gwrap"><button type="button" class="fx-glass fx-gcard" style="--h:' + hue(x.name) + '" data-fx="course" data-n="' + esc(x.name) + '" data-sec="grades"><span class="fx-ring" style="--p:' + p + '"><b>' + (x.pct === null ? '—' : x.pct + '%') + '</b></span><span class="fx-tb"><b>' + esc(x.name) + (x.pct !== null && x.of && !no ? ' <em class="fx-let" dir="ltr">' + letter(x.pct)[1] + '</em>' : '') + '</b><small>' + (x.of ? 'جمعت ' + x.got + ' من ' + x.of + ' · باقي ' + (100 - x.of) : 'لسا ما في علامات') + '</small>' + (no ? '<small class="fx-nog">استدراكية، مش داخلة بالمعدل</small>' : needLine(x)) + '</span></button><button type="button" class="fx-gadd" data-fx="gradefor" data-n="' + esc(x.name) + '" title="أضف علامة" aria-label="' + esc('أضف علامة: ' + x.name) + '">' + ic('plus') + '</button></div>'; }).join('') : empty('أضف موادك أول')) + '</div>' +
       '<div class="fx-actions">' + impBtn('علامات من صورة') + '</div>';
   }
   /* «المزيد»: بلاطات بلون لكل ميزة + رقم حي صغير من بياناتك (بدون أي كتابة) */
@@ -757,7 +758,7 @@
   function saveGpa(){ try{ if(W.S && W.S.set) W.S.set('gpaRows', W.gpaRows); else lsSet('gpaRows', JSON.stringify(W.gpaRows)); }catch(e){} }
   /* «شو لازم أجيب؟»: سيناريوهات المعدل (Progress.scenarios) — هدف + ساعات الفصل */
   function fx2(n){ return (Math.round(n * 100) / 100).toFixed(2); }
-  function semHours(){ var h = 0; (sp().courses || []).forEach(function(c){ if(c && !c.completed) h += parseFloat(c.hours) || 0; }); return h || 15; }
+  function semHours(){ var h = 0; (sp().courses || []).forEach(function(c){ if(c && !c.completed && !W.noGpa(c.name, c.code)) h += parseFloat(c.hours) || 0; }); return h || 15; }
   function scenOut(){
     var P = W.Progress; if(!P || !P.scenarios) return '';
     var tI = d.getElementById('fxScT'), hI = d.getElementById('fxScH'), g = gpa();
@@ -770,18 +771,28 @@
   function scenBox(){ if(!W.Progress || !W.Progress.scenarios) return ''; var g = gpa();
     return '<div class="fx-glass"><h3>شو لازم أجيب هالفصل؟</h3><div class="fx-airow fx-sc-in"><label>المعدل اللي بدك إياه<input lang="en" type="number" id="fxScT" min="1" max="4" step="0.05" value="' + (g ? Math.min(4, Math.ceil((+g.v + 0.01) * 4) / 4).toFixed(2) : '3.00') + '"></label><label>ساعات هالفصل<input lang="en" type="number" id="fxScH" min="1" max="30" value="' + semHours() + '"></label></div><div id="fxScOut">' + scenOut() + '</div></div>';
   }
+  function gpaT(g){ return 'معدلك المحسوب' + (g ? ' · ' + W.gpaWord(g.v) : ''); }
+  /* (192) شرح النظام الرسمي (تعليمات الهندسة 7/2023، المواد 16–18) */
+  function gpaRules(){
+    return '<details class="fx-glass fx-wifc fx-grules"><summary>كيف الجامعة بتحسب المعدل؟</summary><div class="fx-gscale">' + W.GRADE_SCALE.map(function(x){ return '<span><b dir="ltr">' + x.l + '</b>' + x.p.toFixed(2) + '</span>'; }).join('') + '</div>' +
+      '<p><b>المعدل:</b> (نقاط كل مادة × ساعاتها) ÷ مجموع الساعات. الرسوب بيدخل، والاستدراكي برّا الخطة وما بيدخل، والمادة المعادة بتنحسب علامتها الأعلى.</p>' +
+      '<p><b>التقدير:</b> ممتاز من 3.50، جيد جداً من 3.00، جيد من 2.50، مقبول من 2.00، وأقل من هيك ضعيف وبييجي عليه إنذار.</p>' +
+      '<p><b>لائحة شرف الكلية:</b> معدل فصل 3.50 أو أعلى مع 15 ساعة على الأقل.</p>' +
+      '<p><b>من النسبة للرمز:</b> الجامعة محددة أقل حد بس: 75% لـ<bdi>A-</bdi>، 65% لـ<bdi>B-</bdi>، 50% لـ<bdi>C-</bdi>، و40% لـ<bdi>D</bdi>. باقي الحدود بالموقع تقريبية لأن القسم هو اللي بيحددها.</p>' +
+      '<small class="fx-nog">المصدر: تعليمات منح البكالوريوس بكلية الهندسة رقم 7 لسنة 2023</small></details>';
+  }
   function vGpa(){
     if(!Array.isArray(W.gpaRows)) W.gpaRows = [];
     var G = W.GRADES || {}, g = gpa(), keys = Object.keys(G);
-    return '<div class="fx-glass fx-hero fx-plan-hero"><span class="fx-ring big" style="--p:' + (g ? Math.round(g.v / 4 * 100) : 0) + ';--h:250"><b id="fxGpaV">' + (g ? g.v : '—') + '</b></span><span class="fx-tb"><small>معدلك المحسوب</small><b class="fx-big" id="fxGpaH">' + (g ? g.h + ' <small>ساعة</small>' : '<small class="fx-gpa-empty">ضيف موادك وعلاماتها تحت، أو اضغط «عبّي من موادي»</small>') + '</b></span></div>' +
+    return '<div class="fx-glass fx-hero fx-plan-hero"><span class="fx-ring big" style="--p:' + (g ? Math.round(g.v / 4 * 100) : 0) + ';--h:250"><b id="fxGpaV">' + (g ? g.v : '—') + '</b></span><span class="fx-tb"><small id="fxGpaW">' + gpaT(g) + '</small><b class="fx-big" id="fxGpaH">' + (g ? g.h + ' <small>ساعة</small>' : '<small class="fx-gpa-empty">ضيف موادك وعلاماتها تحت، أو اضغط «عبّي من موادي»</small>') + '</b></span></div>' +
       '<div class="fx-glass"><h3>المواد <button type="button" class="fx-btn ghost sm" data-fx="gpafill">عبّي من موادي</button></h3>' + (W.gpaRows.length ? W.gpaRows.map(function(r, i){
-        return '<div class="fx-gpa-row"><input type="text" value="' + esc(r.name || '') + '" placeholder="اسم المادة" data-gi="' + i + '" data-gk="name" aria-label="اسم المادة"><input lang="en" type="number" min="0" max="6" value="' + (+r.hrs || 0) + '" data-gi="' + i + '" data-gk="hrs" aria-label="الساعات"><select data-gi="' + i + '" data-gk="grade" aria-label="العلامة">' + keys.map(function(k){ return '<option' + (k === r.grade ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select><button type="button" class="fx-ib sm" data-fx="gpadel" data-v="' + i + '" aria-label="حذف">✕</button></div>'; }).join('') : empty('ما في مواد بالحاسبة', 'أضف مادة أو عبّي من موادك')) +
-      '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="gpaadd">' + ic('plus') + 'مادة</button></div></div>' + scenBox();
+        return '<div class="fx-gpa-row"><input type="text" value="' + esc(r.name || '') + '" placeholder="اسم المادة" data-gi="' + i + '" data-gk="name" aria-label="اسم المادة"><input lang="en" type="number" min="0" max="6" value="' + (+r.hrs || 0) + '" data-gi="' + i + '" data-gk="hrs" aria-label="الساعات"><select data-gi="' + i + '" data-gk="grade" aria-label="العلامة">' + keys.map(function(k){ return '<option value="' + esc(k) + '"' + (k === W.gradeNorm(r.grade) ? ' selected' : '') + '>' + esc(W.gradeLabel(k)) + '</option>'; }).join('') + '</select><button type="button" class="fx-ib sm" data-fx="gpadel" data-v="' + i + '" aria-label="حذف">✕</button><small class="fx-nog"' + (W.noGpa(r.name) ? '' : ' hidden') + '>استدراكية، مش محسوبة بالمعدل</small>' + (r.name && r.grade === 'A (90-100)' && !W.noGpa(r.name) ? '<div class="fx-nog fx-gfix">علامتك <bdi>A+</bdi> ولا <bdi>A</bdi>؟ <button type="button" class="fx-btn ghost sm" dir="ltr" data-fx="gradefix" data-v="' + i + '" data-n="A+">A+</button><button type="button" class="fx-btn ghost sm" dir="ltr" data-fx="gradefix" data-v="' + i + '" data-n="A">A</button></div>' : '') + '</div>'; }).join('') : empty('ما في مواد بالحاسبة', 'أضف مادة أو عبّي من موادك')) +
+      '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="gpaadd">' + ic('plus') + 'مادة</button></div></div>' + scenBox() + gpaRules();
   }
   function gpaInput(e){ var t = e.target; if(t && (t.id === 'fxScT' || t.id === 'fxScH')){ var o = d.getElementById('fxScOut'); if(o) o.innerHTML = scenOut(); return; }
     var i = t.getAttribute && t.getAttribute('data-gi'); if(i === null || i === undefined || !W.gpaRows || !W.gpaRows[+i]) return;
-    var k = t.getAttribute('data-gk'); W.gpaRows[+i][k] = k === 'hrs' ? (parseFloat(t.value) || 0) : t.value; saveGpa(); var so = d.getElementById('fxScOut'); if(so) so.innerHTML = scenOut();
-    var g = gpa(), v = d.getElementById('fxGpaV'), h = d.getElementById('fxGpaH'); if(v) v.textContent = g ? g.v : '—'; if(h) h.innerHTML = (g ? g.h : 0) + ' <small>ساعة</small>'; var r = v && v.parentNode; if(r) r.style.setProperty('--p', g ? Math.round(g.v / 4 * 100) : 0); }
+    var k = t.getAttribute('data-gk'); W.gpaRows[+i][k] = k === 'hrs' ? (parseFloat(t.value) || 0) : t.value; saveGpa(); if(k === 'name'){ var ng = t.parentNode.querySelector('.fx-nog'); if(ng) ng.hidden = !W.noGpa(t.value); } var so = d.getElementById('fxScOut'); if(so) so.innerHTML = scenOut();
+    var g = gpa(), v = d.getElementById('fxGpaV'), h = d.getElementById('fxGpaH'); if(v) v.textContent = g ? g.v : '—'; if(h) h.innerHTML = (g ? g.h : 0) + ' <small>ساعة</small>'; var gw = d.getElementById('fxGpaW'); if(gw) gw.textContent = gpaT(g); var r = v && v.parentNode; if(r) r.style.setProperty('--p', g ? Math.round(g.v / 4 * 100) : 0); }
 
   /* ---------- مواقيت الصلاة (نفس كاش ودجت الشريط lw_prayer_cache_v1 ونفس الطلب) ---------- */
   var PR = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']], prLoading = false, prTry = 0;
@@ -947,11 +958,11 @@
   /* «شو لو؟»: لو جبت X% من العلامات الباقية بكل مادة، شو بيصير معدل الفصل */
   function wifRes(p){ var hrsOf = {}; (sp().courses || []).forEach(function(c){ if(c && c.name) hrsOf[c.name] = parseFloat(c.hours) || 3; });
     var pts = 0, h = 0, ls = [];
-    var pc = wifC(), skip = 0; courseGrades().forEach(function(x){ if(!x.of && pc[x.name] == null){ skip++; return; } var pp = pc[x.name] != null ? +pc[x.name] : p, L = letter(x.got + (100 - x.of) * pp / 100), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; ls.push(esc(x.name) + ' <b dir="ltr">' + L[1] + '</b>'); });
+    var pc = wifC(), skip = 0; gpaGrades().forEach(function(x){ if(!x.of && pc[x.name] == null){ skip++; return; } var pp = pc[x.name] != null ? +pc[x.name] : p, L = letter(x.got + (100 - x.of) * pp / 100), hh = hrsOf[x.name] || 3; pts += L[2] * hh; h += hh; ls.push(esc(x.name) + ' <b dir="ltr">' + L[1] + '</b>'); });
     return h ? 'معدل الفصل بيصير <b class="fx-wifv">' + (pts / h).toFixed(2) + '</b><small>' + ls.join(' · ') + (skip ? '<br>' + (skip === 1 ? 'مادة وحدة ما إلها علامات لسا ما انحسبت' : (skip === 2 ? 'مادتين ما إلهم' : skip + ' مواد ما إلها') + ' علامات لسا ما انحسبوا') + ' — حدّدلها نسبة من «غيّر لكل مادة»' : '') + '</small>' : 'ما في علامات كافية للحساب لسا'; }
-  function whatIf(){ if(!courseGrades().some(function(x){ return x.of < 100; })) return ''; var p = +(lsGet('ss_fx_wif') || 80);
+  function whatIf(){ if(!gpaGrades().some(function(x){ return x.of < 100; })) return ''; var p = +(lsGet('ss_fx_wif') || 80);
     return '<div class="fx-glass fx-wif"><label for="fxWif"><b>شو لو؟</b> لو جبت <em id="fxWifP">' + p + '%</em> من العلامات الباقية</label><input type="range" id="fxWif" min="40" max="100" step="5" value="' + p + '" lang="en"><p id="fxWifR">' + wifRes(p) + '</p>' +
-      '<details class="fx-wifc"><summary>غيّر لكل مادة لحالها</summary>' + courseGrades().filter(function(x){ return x.of < 100; }).map(function(x){ var v0 = wifC()[x.name]; return '<label class="fx-wifr"><span>' + esc(x.name) + '</span><input type="range" min="40" max="100" step="5" value="' + (v0 != null ? v0 : p) + '" data-wc="' + esc(x.name) + '" lang="en"><em>' + (v0 != null ? v0 + '%' : 'زي الكل') + '</em></label>'; }).join('') + '<button type="button" class="fx-link" data-fx="wifreset">رجّعهم زي الكل</button></details></div>'; }
+      '<details class="fx-wifc"><summary>غيّر لكل مادة لحالها</summary>' + gpaGrades().filter(function(x){ return x.of < 100; }).map(function(x){ var v0 = wifC()[x.name]; return '<label class="fx-wifr"><span>' + esc(x.name) + '</span><input type="range" min="40" max="100" step="5" value="' + (v0 != null ? v0 : p) + '" data-wc="' + esc(x.name) + '" lang="en"><em>' + (v0 != null ? v0 + '%' : 'زي الكل') + '</em></label>'; }).join('') + '<button type="button" class="fx-link" data-fx="wifreset">رجّعهم زي الكل</button></details></div>'; }
   function wifC(){ try{ return JSON.parse(lsGet('ss_fx_wifc') || '{}') || {}; }catch(e){ return {}; } }
   d.addEventListener('input', function(e){ var t = e.target; if(t && t.getAttribute && t.getAttribute('data-wc')){ var o = wifC(); o[t.getAttribute('data-wc')] = +t.value; lsSet('ss_fx_wifc', JSON.stringify(o)); var em = t.parentNode.querySelector('em'); if(em) em.textContent = t.value + '%'; var r0 = d.getElementById('fxWifR'), g0 = d.getElementById('fxWif'); if(r0 && g0) r0.innerHTML = wifRes(+g0.value); return; }
     if(!t || t.id !== 'fxWif') return; var p = +t.value; lsSet('ss_fx_wif', String(p));
@@ -1060,8 +1071,8 @@
   function lastAbs(n){ var a = (sp().attendance || {})[n] || {}, L = Array.isArray(a.log) ? a.log : [], x = null; for(var i = L.length - 1; i >= 0; i--) if(L[i] && L[i].s === 'a'){ x = L[i]; break; }
     if(!x) return ''; var p = String(x.d).split('-'); return ' · آخر غياب ' + (+p[2]) + '/' + (+p[1]); }
   /* مقارنة الفصول (من أرشيف الفصول) */
-  function semChart(){ var A = (sp().semesterArchive || []).filter(function(x){ return x && typeof x.gpa === 'number'; }).slice(0, 7).reverse(), sg = semGpa();
-    var pts = A.map(function(x){ return { l: x.name || ('فصل ' + (x.semNo || '')), v: x.gpa }; }); if(sg) pts.push({ l: 'هالفصل (متوقع)', v: +sg.v, cur: 1 });
+  function semChart(){ var A = (sp().semesterArchive || []).filter(function(x){ return x && typeof W.archGpa(x) === 'number'; }).slice(0, 7).reverse(), sg = semGpa();
+    var pts = A.map(function(x){ return { l: x.name || ('فصل ' + (x.semNo || '')), v: W.archGpa(x) }; }); if(sg) pts.push({ l: 'هالفصل (متوقع)', v: +sg.v, cur: 1 });
     if(pts.length < 2) return '';
     return '<div class="fx-glass fx-semc"><h3>معدلك فصل عن فصل</h3><div class="fx-semc-b">' + pts.map(function(x){ return '<span class="' + (x.cur ? 'cur' : '') + '"><b>' + x.v.toFixed(2) + '</b><i style="height:' + Math.max(6, Math.round(x.v / 4 * 100)) + '%"></i><small>' + esc(x.l) + '</small></span>'; }).join('') + '</div></div>'; }
   /* ملخص الفصل كصورة (canvas) ← مشاركة أو تنزيل */
@@ -1458,8 +1469,11 @@
     else if(a === 'mode'){ lsSet('ss_fx_mode', v); applyLook(); render(false); }
     else if(a === 'mode-cycle'){ lsSet('ss_fx_mode', root.classList.contains('light') ? 'dark' : 'light'); applyLook(); render(false); }
     else if(a === 'gpaadd'){ if(!Array.isArray(W.gpaRows)) W.gpaRows = []; W.gpaRows.push({ name: '', hrs: 3, grade: Object.keys(W.GRADES || {})[0] || '' }); saveGpa(); render(false); var ins = d.querySelectorAll('.fx-gpa-row input[data-gk=name]'); if(ins.length) ins[ins.length - 1].focus(); }
+    else if(a === 'gradefix'){ var gr = (W.gpaRows || [])[+v], gn = b.getAttribute('data-n'); if(gr){ gr.grade = gn; saveGpa();   /* (192) A القديمة كانت 4.00: المستخدم بيحدد A+ أو A، وبتتصلّح بنتيجة المادة والأرشيف كمان */
+      var fx = function(o){ if(o && o.grade === 'A (90-100)') o.grade = gn; }; fx((sp().courseResults || {})[gr.name]); (sp().semesterArchive || []).forEach(function(s){ (s && s.courses || []).forEach(function(c){ if(c && c.name === gr.name) fx(c); }); });
+      if(W.saveSpace) W.saveSpace(); render(false); } }
     else if(a === 'gpadel'){ if(W.gpaRows){ W.gpaRows.splice(+v, 1); saveGpa(); render(false); } }
-    else if(a === 'gpafill'){ if(!Array.isArray(W.gpaRows)) W.gpaRows = []; var have = W.gpaRows.map(function(r){ return r.name; }), DB = W.COURSES_DB || {}, n0 = W.gpaRows.length; (sp().courses || []).forEach(function(c){ if(c && c.name && have.indexOf(c.name) < 0) W.gpaRows.push({ name: c.name, hrs: +c.hours || (DB[c.name] && DB[c.name].h) || 3, grade: Object.keys(W.GRADES || {})[0] || '' }); }); saveGpa(); render(false); if(W.toast) W.toast(W.gpaRows.length > n0 ? 'انضافت ' + (W.gpaRows.length - n0) + ' مواد' : 'كل موادك موجودة', 'info', 1800); }
+    else if(a === 'gpafill'){ if(!Array.isArray(W.gpaRows)) W.gpaRows = []; var have = W.gpaRows.map(function(r){ return r.name; }), DB = W.COURSES_DB || {}, n0 = W.gpaRows.length; (sp().courses || []).forEach(function(c){ if(c && c.name && have.indexOf(c.name) < 0 && !W.noGpa(c.name, c.code)) W.gpaRows.push({ name: c.name, hrs: +c.hours || (DB[c.name] && DB[c.name].h) || 3, grade: Object.keys(W.GRADES || {})[0] || '' }); }); saveGpa(); render(false); if(W.toast) W.toast(W.gpaRows.length > n0 ? 'انضافت ' + W.nw(W.gpaRows.length - n0, 'course') : 'كل موادك موجودة', 'info', 1800); }
     else if(a === 'ai') askAI('');
     else if(a === 'sjump'){ var se = d.getElementById('fxS-' + v); if(se && se.tagName === 'DETAILS') se.open = true; var mm = d.getElementById('fxMain'); se = d.getElementById('fxS-' + v); if(se && mm) mm.scrollTo({ top: se.offsetTop - 20, behavior: 'smooth' }); }
     else if(a === 'pal'){ lsSet('ss_fx_pal', v); applyLook(); render(false); }

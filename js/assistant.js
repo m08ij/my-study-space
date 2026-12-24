@@ -38,7 +38,7 @@
     if(inc || exp) out.budgetThisMonth = { income: inc, expense: exp };
     try{ if(W.DayPlan && W.DayPlan.streakInfo) out.streak = W.DayPlan.streakInfo(now).cur; }catch(e){}
     try{ var log = W.S && W.S.get ? W.S.get('studyLog', {}) : {}, wk = 0; for(var i = 0; i < 7; i++){ wk += +log[ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i))] || 0; } out.studyMin7d = Math.round(wk); }catch(e){}
-    try{ var rows = W.gpaRows || [], G = W.GRADES || {}, pts = 0, hrs = 0; rows.forEach(function(r){ var h = +r.hrs || 0; if(h && r.name){ pts += h * (G[r.grade] || 0); hrs += h; } }); if(hrs) out.gpaCalc = (pts / hrs).toFixed(2); }catch(e){}
+    try{ var gc = W.gpaCalc(W.gpaRows); if(gc.hrs) out.gpaCalc = gc.gpa.toFixed(2) + ' (' + W.gpaWord(gc.gpa) + ')'; }catch(e){}
     try{ if(W.getCompletedCourses) out.completedCourses = Object.keys(W.getCompletedCourses() || {}).length; }catch(e){}
     var j = JSON.stringify(out);
     return j.length > 14000 ? j.slice(0, 14000) : j;

@@ -522,7 +522,8 @@
       if(!sp.courseResults) sp.courseResults = {};
       var h = curHours(name); sp.courseResults[name] = { grade: gradeKey, hours: h, ts: Date.now() };
       var rows = Array.isArray(window.gpaRows) ? window.gpaRows : (window.gpaRows = []), row = rows.filter(function(r){ return r && r.name === name; })[0];
-      if(row){ row.hrs = h; row.grade = gradeKey; row.auto = true; }
+      if(window.noGpa(name)){ /* (192) استدراكي: العلامة محفوظة بـcourseResults وما إلها صف بالحاسبة */ }
+      else if(row){ row.hrs = h; row.grade = gradeKey; row.auto = true; }
       else if(rows.length === 1 && !rows[0].name){ rows[0] = { name: name, hrs: h, grade: gradeKey, auto: true }; }
       else rows.push({ name: name, hrs: h, grade: gradeKey, auto: true });
       if(window.S) window.S.set('gpaRows', rows);
@@ -538,7 +539,7 @@
     if(sp.courseResults) delete sp.courseResults[name];
     if(Array.isArray(window.gpaRows)){
       window.gpaRows = window.gpaRows.filter(function(r){ return !(r && r.name === name && r.auto); });
-      if(!window.gpaRows.length) window.gpaRows = [{ name: '', hrs: 3, grade: 'A (90-100)' }];
+      if(!window.gpaRows.length) window.gpaRows = [{ name: '', hrs: 3, grade: 'A' }];
       if(window.S) window.S.set('gpaRows', window.gpaRows);
       try{ if(window.renderGpa) window.renderGpa(); }catch(e){}
     }
@@ -546,16 +547,15 @@
   };
   function askCompleted(name){
     window.showModal('✅ علّم «' + name + '» منجزة', [
-      { key: 'grade', label: 'العلامة (اختياري — بتدخل حاسبة المعدل التراكمي)', type: 'select', options: [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: k }; })) }
+      { key: 'grade', label: window.noGpa(name) ? 'العلامة (اختياري — استدراكية، مش داخلة بالمعدل)' : 'العلامة (اختياري — بتدخل حاسبة المعدل التراكمي)', type: 'select', options: [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: window.gradeLabel(k) }; })) }
     ], { grade: '' }, function(d){ window.markCourseCompleted(name, d.grade); return true; }, null, { saveLabel: 'تعليم' });
   }
 
   window.askCourseCompleted = askCompleted;
 
-  function gpaOf(rows){
-    var pts = 0, hrs = 0; rows.forEach(function(r){ if(r.grade && window.GRADES && window.GRADES[r.grade] !== undefined){ pts += window.GRADES[r.grade] * r.hours; hrs += r.hours; } });
-    return hrs ? Math.round(pts / hrs * 100) / 100 : null;
-  }
+  function gpaOf(rows){ return window.gpaCalc(rows).gpa; }
+  /* (192) معدل فصل مؤرشف: لو فيه استدراكي أو علامات بالسلّم القديم بنعيد حسابه بالرسمي، بدون ما نغيّر المحفوظ */
+  window.archGpa = function(s){ return s && (s.courses || []).some(function(r){ return r && (window.noGpa(r.name, r.code) || window.gradeOld(r.grade)); }) ? gpaOf(s.courses) : s ? s.gpa : null; };
   window.semesterArchive = function(){ var sp = space(); return Array.isArray(sp.semesterArchive) ? sp.semesterArchive : []; };
   /* إغلاق الفصل: يحفظ علامات المواد بالأرشيف، يعلّمها منجزة، وينظّف الفصل (مواد/حضور/علامات/جدول/امتحاناتها). المهام تبقى. تراجع كامل 15 ثانية. */
   window.closeSemester = function(){
@@ -571,14 +571,14 @@
     });
     /* (189) قبل الإغلاق: مراجعة العلامة النهائية لكل مادة، ولو الفصل الجاي مجهّز بينزل مكانه */
     var next = window.NextSem && window.NextSem.has() ? window.NextSem.get() : null;
-    var gOpts = [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: gradeLabelOf(k) + ' ' + (String(k).match(/\(.*\)/) || [''])[0] }; })).concat([{ v: 'wd', l: 'انسحبت منها' }]);
+    var gOpts = [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: window.gradeLabel(k) }; })).concat([{ v: 'wd', l: 'انسحبت منها' }]);
     var fields = [{ key: 'name', label: 'اسم الفصل اللي خلص' }], init = { name: sp.semName || (next && window.NextSem.prevName(next.name)) || 'الفصل ' + (sp.currentSemester || 1) };
-    rows.forEach(function(r, i){ fields.push({ key: 'g' + i, label: r.name, type: 'select', options: gOpts }); init['g' + i] = r.grade; });
+    rows.forEach(function(r, i){ fields.push({ key: 'g' + i, label: r.name + (window.noGpa(r.name, r.code) ? ' (مش داخلة بالمعدل)' : ''), type: 'select', options: gOpts }); init['g' + i] = r.grade; });
     var nEx = (sp.exams || []).filter(function(e){ return e && e.date && !window.examOver(e); }).length;
     window.showModal(next ? '🎓 خلّصت الفصل؟ راجع علاماتك النهائية' : '📦 إغلاق الفصل', fields, init, function(data){
       var nm = String(data.name || '').trim(); if(!nm){ toast('أدخل اسماً للفصل', 'warn'); return false; }
       rows.forEach(function(r, i){ var v = data['g' + i]; if(v === undefined) return; r.wd = v === 'wd'; r.grade = r.wd ? '' : v; });
-      var g = gpaOf(rows), withG = rows.filter(function(r){ return r.grade; }).length;
+      var g = gpaOf(rows), withG = rows.filter(function(r){ return r.grade && !window.noGpa(r.name, r.code); }).length;
       var msg = 'إغلاق «' + nm + '» (' + window.nw(rows.length, 'course') + '، ' + rows.reduce(function(s, r){ return s + r.hours; }, 0) + ' ساعة): ' + rows.map(function(r){ return r.name + (r.grade ? ' (' + gradeLabelOf(r.grade) + ')' : r.wd ? ' (انسحاب)' : ''); }).join('، ') + '.\n' +
         'بتنحفظ بالأرشيف وبتتعلّم منجزة' + (withG ? ' (المواد اللي إلها علامات بتدخل المعدل التراكمي' + (g !== null ? '، معدل الفصل ' + g.toFixed(2) : '') + ')' : '') + '، وبتنحذف من موادي والحضور والجدول والعلامات وامتحاناتها. مهامك بتبقى. بتقدر تتراجع 15 ثانية.';
       var bad = rows.filter(function(r){ return isFail(r) || r.wd; }).length; if(bad) msg += '\n' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة.';
@@ -619,7 +619,7 @@
     if(next && window.celebrate) window.celebrate(3);
     var undo = function(){
       var s = space(); KEYS.forEach(function(k){ if(snap.sp[k] === null) delete s[k]; else s[k] = snap.sp[k]; });
-      window.gpaRows = snap.gpaRows || [{ name: '', hrs: 3, grade: 'A (90-100)' }]; if(window.S) window.S.set('gpaRows', window.gpaRows);
+      window.gpaRows = snap.gpaRows || [{ name: '', hrs: 3, grade: 'A' }]; if(window.S) window.S.set('gpaRows', window.gpaRows);
       if((window.notes || []).length === snap.nNotes){ window.notes.forEach(function(n, i){ if(n) n.course = snap.notes[i] || ''; }); if(window.S) window.S.set('notes', window.notes); }
       save(); syncAllUI(); toast('↩️ رجع الفصل كما كان', 'success', 2200);
     };
@@ -630,9 +630,10 @@
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show'; bd._trap = true;
     var body = !list.length ? '<p style="color:var(--muted)">ما في فصول مؤرشفة لسا. لما تخلّص فصلك اضغط «إغلاق الفصل» بصفحة موادي.</p>' : list.map(function(s, i){
+      var ag = window.archGpa(s);
       return '<div class="arch-card"><div class="arch-head"><b>' + esc(s.name) + '</b><span>' + esc(new Date(s.closedAt).toLocaleDateString('ar-JO')) + '</span></div>' +
-        '<div class="arch-meta">' + s.hours + ' ساعة' + (s.gpa !== null && s.gpa !== undefined ? ' · معدل الفصل <b>' + Number(s.gpa).toFixed(2) + '</b>' : '') + '</div>' +
-        '<ul>' + s.courses.map(function(c){ return '<li>' + esc(c.name) + ' — ' + (c.grade ? '<b>' + esc(gradeLabelOf(c.grade)) + '</b>' : '—') + (c.pct !== null && c.pct !== undefined ? ' (' + c.pct + '%)' : '') + (c.att !== null && c.att !== undefined ? ' · حضور ' + c.att + '%' : '') + '</li>'; }).join('') + '</ul>' +
+        '<div class="arch-meta">' + s.hours + ' ساعة' + (ag !== null && ag !== undefined ? ' · معدل الفصل <b>' + Number(ag).toFixed(2) + '</b>' : '') + '</div>' +
+        '<ul>' + s.courses.map(function(c){ return '<li>' + esc(c.name) + ' — ' + (c.grade ? '<b>' + esc(gradeLabelOf(c.grade)) + '</b>' : '—') + (c.pct !== null && c.pct !== undefined ? ' (' + c.pct + '%)' : '') + (c.att !== null && c.att !== undefined ? ' · حضور ' + c.att + '%' : '') + (window.noGpa(c.name, c.code) ? ' · مش داخلة بالمعدل' : '') + '</li>'; }).join('') + '</ul>' +
         '<button class="btn btn-sm btn-ghost" data-arch-del="' + i + '">🗑 حذف من الأرشيف</button></div>';
     }).join('');
     bd.innerHTML = '<div class="modal arch-modal" role="dialog" aria-modal="true" aria-label="أرشيف الفصول"><h3>🗂 أرشيف الفصول</h3><div class="arch-list">' + body + '</div><div class="modal-actions"><button class="btn btn-sm btn-ghost" id="archClose">إغلاق</button></div></div>';

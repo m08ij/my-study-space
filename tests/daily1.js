@@ -70,15 +70,15 @@ const base={courses:[{id:'c1',name:'شبكات',code:'1',hours:3}],
 
 
  /* ---- سيناريوهات المعدل ---- */
- w.gpaRows=[{name:'a',hrs:3,grade:'A (90-100)'},{name:'b',hrs:3,grade:'B (75-79)'}];
+ w.gpaRows=[{name:'a',hrs:3,grade:'A+'},{name:'b',hrs:3,grade:'B'}];
  const sc=w.Progress.scenarios(15,3.75); o.S_totals=sc.totals.hrs===6&&sc.totals.gpa===3.5;
- const rowA=sc.rows.find(r=>r.label==='A'); o.S_allA=Math.abs(rowA.gpa-81/21)<1e-9;
- o.S_needOk=sc.status==='ok'&&Math.abs(sc.need-3.85)<1e-9&&sc.letter==='A'&&sc.minPct===90;
+ const rowA=sc.rows.find(r=>r.label==='A+'); o.S_allA=Math.abs(rowA.gpa-81/21)<1e-9;
+ o.S_needOk=sc.status==='ok'&&Math.abs(sc.need-3.85)<1e-9&&sc.letter==='A+'&&sc.minPct===90;
  const sf=w.Progress.scenarios(15,3.9); o.S_far=sf.status==='far'&&sf.semesters===2&&sf.maxGpa>3.8;
  const sd=w.Progress.scenarios(15,1.0); o.S_done=sd.status==='done';
- o.S_noData=(w.gpaRows=[{name:'',hrs:0,grade:'A (90-100)'}],w.Progress.scenarios(15,3)===null);
- o.S_badHours=(w.gpaRows=[{name:'a',hrs:3,grade:'A (90-100)'}],w.Progress.scenarios(0,3)===null);
- w.gpaRows=[{name:'a',hrs:3,grade:'A (90-100)'},{name:'b',hrs:3,grade:'B (75-79)'}];
+ o.S_noData=(w.gpaRows=[{name:'',hrs:0,grade:'A+'}],w.Progress.scenarios(15,3)===null);
+ o.S_badHours=(w.gpaRows=[{name:'a',hrs:3,grade:'A+'}],w.Progress.scenarios(0,3)===null);
+ w.gpaRows=[{name:'a',hrs:3,grade:'A+'},{name:'b',hrs:3,grade:'B'}];
  w.switchTab('gpa',false); await sl(80);
  o.S_card=!!Q('#fxScOut')&&Q('#fxScOut').querySelectorAll('.fx-gl').length>=5;
  Q('#fxScT').value='3.9'; Q('#fxScT').dispatchEvent(new w.Event('input',{bubbles:true})); await sl(30); o.S_updates=/فصول|ما بتتحقق/.test(Q('#fxScOut').textContent);

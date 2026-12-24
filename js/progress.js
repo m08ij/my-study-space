@@ -11,15 +11,8 @@
   function S(){ return window.S; }
 
   /* ---------- 1) توقع التقدم الأكاديمي ---------- */
-  /* مقياس التقدير من window.GRADES (مفاتيح مثل 'A (90-100)') */
-  function scale(){
-    var G = window.GRADES || {}, out = [];
-    Object.keys(G).forEach(function(k){
-      var m = /\((\d+)\s*-\s*(\d+)\)/.exec(k);
-      if(m) out.push({ key: k, min: +m[1], max: +m[2], pts: G[k], label: k.split(' ')[0] });
-    });
-    return out.sort(function(a, b){ return b.min - a.min; });
-  }
+  /* السلّم الرسمي من window.GRADE_SCALE (data.js) */
+  function scale(){ var up = 101; return (window.GRADE_SCALE || []).map(function(g){ var o = { key: g.l, min: g.m, max: up - 1, pts: g.p, label: g.l }; up = g.m; return o; }); }
   function letterFor(pct){
     var s = scale(); if(!s.length) return null;
     var p = Math.floor(Math.max(0, Math.min(100, pct)) + 1e-9);
@@ -49,6 +42,7 @@
       var p = courseProjection(g); if(!p) return;
       var L = letterFor(p.cur), Lmin = letterFor(p.min), Lmax = letterFor(p.max), h = hoursOf(g.name);
       p.letter = L; p.letterMin = Lmin; p.letterMax = Lmax; p.hours = h; rows.push(p);
+      if(window.noGpa(g.name)) return;   /* (192) استدراكي: علامتها بتضل بس ما بتدخل المعدل */
       if(L){ sumPts += L.pts * h; sumHrs += h; }
       if(Lmin) sumMin += Lmin.pts * h; if(Lmax) sumMax += Lmax.pts * h;
     });
@@ -60,7 +54,7 @@
     var box = document.getElementById('gcForecast');
     if(!box){ box = document.createElement('div'); box.id = 'gcForecast'; box.className = 'card pg-card'; host.appendChild(box); }
     var r = report();
-    if(!r.rows.length){
+    if(!r.rows.length || r.gpa === null){
       box.innerHTML = '<div class="card-head"><h3>🔮 توقع تقدمك الأكاديمي</h3></div><div class="u-empty">أضف علامات لموادك (علامة بوزنها) وبظهر هون توقع المعدل والتقدير لكل مادة.</div>';
       return;
     }
@@ -147,22 +141,20 @@
   /* ---------- 3) سيناريوهات المعدل التراكمي (من جدول «حاسبة المعدل» gpaRows؛ قراءة فقط) ---------- */
   var scen = { hrs: 15, target: null };
   function gpaTotals(){
-    var G = window.GRADES || {}, pts = 0, hrs = 0;
-    (window.gpaRows || []).forEach(function(r){ var h = num(r.hrs); if(h > 0){ pts += h * (G[r.grade] || 0); hrs += h; } });
-    return { pts: pts, hrs: hrs, gpa: hrs ? pts / hrs : 0 };
+    var c = window.gpaCalc(window.gpaRows); return { pts: c.pts, hrs: c.hrs, gpa: c.hrs ? c.pts / c.hrs : 0 };
   }
   /* نتيجة معدل تراكمي لو أخذت h ساعة بمعدل نقاط avg */
   function afterSem(t, h, avg){ return (t.pts + h * avg) / (t.hrs + h); }
   /* يحسب السيناريوهات والهدف: يرجع كائناً نقياً للعرض والاختبار */
   function scenarios(h, target){
     var t = gpaTotals(); if(!t.hrs || !(h > 0)) return null;
-    var G = window.GRADES || {}, rows = [];
+    var rows = [];
     scale().forEach(function(s){ if(s.pts >= 2.0) rows.push({ label: s.label, pts: s.pts, gpa: afterSem(t, h, s.pts) }); });
     var need = (target * (t.hrs + h) - t.pts) / h, res = { totals: t, rows: rows, need: need, target: target, h: h, maxGpa: afterSem(t, h, 4), minGpa: afterSem(t, h, 0) };
     if(need <= 0) res.status = 'done';
     else if(need <= 4){
       res.status = 'ok'; var L = null; scale().slice().reverse().forEach(function(s){ if(!L && s.pts >= need - 1e-9) L = s; });
-      res.letter = L ? L.label : 'A'; res.minPct = L ? L.min : 90;
+      res.letter = L ? L.label : 'A+'; res.minPct = L ? L.min : 90;
     } else {
       res.status = 'far'; res.semesters = target < 4 ? Math.ceil((target * t.hrs - t.pts) / (h * (4 - target)) - 1e-9) : null;
     }
@@ -175,7 +167,7 @@
     var cur = r.totals.gpa;
     var goal = r.status === 'done' ? '🎉 هدفك ' + fmt2(r.target) + ' محقق حتى لو جبت 0 هذا الفصل (على الأرقام الحالية).'
       : r.status === 'ok' ? 'لتوصل ' + fmt2(r.target) + ' تحتاج متوسط <b>' + fmt2(r.need) + '</b> هذا الفصل، يعني تقريباً <b>' + esc(r.letter) + '</b> (≥ ' + r.minPct + '%) بكل المواد.'
-      : '🎯 ' + fmt2(r.target) + ' ما بتتحقق بفصل واحد (أقصى معدل ممكن ' + fmt2(r.maxGpa) + ' بكل المواد A).' + (r.semesters ? ' بنفس عدد الساعات تحتاج ' + r.semesters + ' فصول بتقدير A.' : '');
+      : '🎯 ' + fmt2(r.target) + ' ما بتتحقق بفصل واحد (أقصى معدل ممكن ' + fmt2(r.maxGpa) + ' بكل المواد A+).' + (r.semesters ? ' بنفس عدد الساعات تحتاج ' + r.semesters + ' فصول بتقدير A+.' : '');
     return '<div class="sc-goal">' + goal + '</div>' +
       '<div class="sc-table" role="table" aria-label="سيناريوهات المعدل">' + r.rows.map(function(x){
         var d = x.gpa - cur, cls = d > 0.004 ? 'up' : d < -0.004 ? 'down' : '';

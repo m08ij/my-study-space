@@ -949,21 +949,21 @@
      ============================================================ */
   
   window.addCourse = function(){
-    window.gpaRows.push({name:'', hrs:3, grade:'A (90-100)'});
+    window.gpaRows.push({name:'', hrs:3, grade:'A'});
     getS().set('gpaRows', window.gpaRows);
     window.renderGpa();
   };
 
   window.removeRow = function(i){
     window.gpaRows.splice(i, 1);
-    if(!window.gpaRows.length) window.gpaRows.push({name:'', hrs:3, grade:'A (90-100)'});
+    if(!window.gpaRows.length) window.gpaRows.push({name:'', hrs:3, grade:'A'});
     getS().set('gpaRows', window.gpaRows);
     window.renderGpa();
   };
 
   window.clearGpa = function(){
     window.customConfirm('مسح كل المواد من حاسبة المعدل (' + (window.gpaRows || []).filter(function(r){ return r.name || r.hrs; }).length + ' مادة)؟', function(){
-      window.gpaRows = [{name:'', hrs:0, grade:'A (90-100)'}];
+      window.gpaRows = [{name:'', hrs:0, grade:'A'}];
       getS().set('gpaRows', window.gpaRows);
       window.renderGpa();
     });
@@ -971,10 +971,10 @@
 
   window.loadSampleGpa = function(){
     window.gpaRows = [
-      {name:'تفاضل وتكامل (1)', hrs:3, grade:'A- (85-89)'},
-      {name:'فيزياء عامة (1)', hrs:3, grade:'B+ (80-84)'},
-      {name:'برمجة الحاسوب', hrs:3, grade:'A (90-100)'},
-      {name:'رسم هندسي يدوي', hrs:2, grade:'A (90-100)'}
+      {name:'تفاضل وتكامل (1)', hrs:3, grade:'A-'},
+      {name:'فيزياء عامة (1)', hrs:3, grade:'B+'},
+      {name:'برمجة الحاسوب', hrs:3, grade:'A'},
+      {name:'رسم هندسي يدوي', hrs:2, grade:'A'}
     ];
     getS().set('gpaRows', window.gpaRows);
     window.renderGpa();
@@ -982,25 +982,11 @@
   };
 
   window.calcGpa = function(){
-    var GRADES = window.GRADES || {};
-    var pts=0, hrs=0, valid=0;
-    (window.gpaRows || []).forEach(function(r){
-      var h = parseFloat(r.hrs) || 0;
-      var g = GRADES[r.grade] || 0;
-      pts += h*g; hrs += h;
-      if(h > 0) valid++;
-    });
-    var gpa = hrs ? pts / hrs : 0;
+    var c = window.gpaCalc(window.gpaRows), gpa = c.gpa || 0;
     var v = document.getElementById('gpaVal'); if(v) v.textContent = gpa.toFixed(2);
-    var gh = document.getElementById('gpaHrs'); if(gh) gh.textContent = hrs;
-    var gc = document.getElementById('gpaCourses'); if(gc) gc.textContent = valid;
-    var gr = '—';
-    if(gpa >= 3.75) gr = 'ممتاز';
-    else if(gpa >= 3.5) gr = 'جيد جدًا مرتفع';
-    else if(gpa >= 3.0) gr = 'جيد جداً';
-    else if(gpa >= 2.5) gr = 'جيد';
-    else if(gpa >= 2.0) gr = 'مقبول';
-    else if(gpa > 0) gr = 'ضعيف';
+    var gh = document.getElementById('gpaHrs'); if(gh) gh.textContent = c.hrs;
+    var gc = document.getElementById('gpaCourses'); if(gc) gc.textContent = c.n;
+    var gr = c.gpa === null ? '—' : window.gpaWord(gpa);
     var gg = document.getElementById('gpaGrade'); if(gg) gg.textContent = gr;
   };
 
@@ -1012,12 +998,7 @@
     var grade = gradeEl.value;
     if(!hrs){ toast('أدخل الساعات', 'warn'); return; }
     var GRADES = window.GRADES || {};
-    var pts=0, totalHrs=0;
-    (window.gpaRows || []).forEach(function(r){
-      var h = parseFloat(r.hrs) || 0;
-      var g = GRADES[r.grade] || 0;
-      pts += h*g; totalHrs += h;
-    });
+    var c0 = window.gpaCalc(window.gpaRows), pts = c0.pts, totalHrs = c0.hrs;
     var newPts = pts + hrs * (GRADES[grade] || 0);
     var newHrs = totalHrs + hrs;
     var newGpa = newHrs ? newPts / newHrs : 0;

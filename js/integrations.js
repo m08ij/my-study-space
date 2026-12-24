@@ -1770,23 +1770,19 @@
     var courses = space().courses || [];
     var totalPts = 0, totalHrs = 0, graded = 0;
     grades.forEach(function(g){
-      if(!(g.items || []).some(function(i){ return parseFloat(i.weight) > 0; })) return;   /* مادة بلا علامات ما تدخل التوقع (كانت تُحسب 0% وتخفّض المعدل زوراً) */
+      if(window.noGpa(g.name) || !(g.items || []).some(function(i){ return parseFloat(i.weight) > 0; })) return;   /* مادة بلا علامات ما تدخل التوقع (كانت تُحسب 0% وتخفّض المعدل زوراً) */
       graded++;
       var pct = computeGradePercentage(g);
       var hrs = 3;
       var found = courses.find(function(c){ return c.name === g.name; });
       if(found && found.hours) hrs = found.hours;
-      var pts = pct >= 90 ? 4.0 : pct >= 85 ? 3.75 : pct >= 80 ? 3.5 : pct >= 75 ? 3.0 :
-                pct >= 70 ? 2.75 : pct >= 65 ? 2.5 : pct >= 60 ? 2.0 : pct >= 55 ? 1.75 :
-                pct >= 50 ? 1.5 : pct >= 45 ? 1.0 : 0;
+      var pts = window.gradeOf(pct).p;
       totalPts += pts * hrs;
       totalHrs += hrs;
     });
     if(!graded){ container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:var(--fs-sm)">أضف علامات لمادة وحدة على الأقل ليظهر التوقع</div>'; return; }
     var currentGpa = totalHrs > 0 ? totalPts / totalHrs : 0;
-    var label = currentGpa >= 3.75 ? 'ممتاز' : currentGpa >= 3.5 ? 'جيد جدًا مرتفع' :
-                currentGpa >= 3.0 ? 'جيد جداً' : currentGpa >= 2.5 ? 'جيد' :
-                currentGpa >= 2.0 ? 'مقبول' : 'يحتاج تحسين';
+    var label = window.gpaWord(currentGpa);
     container.innerHTML = '<div style="text-align:center;padding:16px">' +
       '<div style="font-size:var(--fs-xs);color:var(--muted)">معدل متوقع</div>' +
       '<div style="font-size:2.6rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:8px 0">' + currentGpa.toFixed(2) + '</div>' +

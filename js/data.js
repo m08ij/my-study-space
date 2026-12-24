@@ -309,6 +309,14 @@ function courseNumber(typed, info){
   return (info.aliases || []).some(function(a){ return /^\d+$/.test(a) && a.replace(/^0+/, '') === n; }) ? t : (info.code || t);
 }
 
+/* (192) مادة ما بتدخل بالمعدل: الاستدراكي (عربي/انجليزي/حاسوب) وامتحانات المستوى — بالاسم أو بالرقم. مصدر واحد لكل حسابات المعدل */
+function noGpa(name, code){
+  var n = String(name || '').trim(), i = COURSES_DB[n]; if(i) return i.t === 'remedial';
+  if(/استدراك|امتحان مستوى/.test(n)) return true;
+  if(!code && n){ var c = ((window.space || {}).courses || []).filter(function(x){ return x && x.name === n; })[0]; code = c && c.code; }
+  var hit = code ? findCourseByCode(code) : null; return !!(hit && hit.info && hit.info.t === 'remedial');
+}
+
 function searchCourses(query){
   query = String(query || '').trim().toLowerCase();
   if(!query) return [];
@@ -439,11 +447,37 @@ var SEMESTERS = [
 ];
 
 /* ============ GRADES ============ */
-var GRADES = {
-  "A (90-100)":4.0,"A- (85-89)":3.75,"B+ (80-84)":3.5,"B (75-79)":3.0,
-  "B- (70-74)":2.75,"C+ (65-69)":2.5,"C (60-64)":2.0,"C- (55-59)":1.75,
-  "D+ (50-54)":1.5,"D (45-49)":1.0,"F (0-44)":0.0
-};
+/* (192) السلّم الرسمي: تعليمات منح البكالوريوس بكلية الهندسة رقم 7 لسنة 2023، المادة 16 (ونفسه التعليمات العامة رقم 3 لسنة 2023).
+   l الرمز، p النقاط، m أقل علامة. الجامعة محددة بس أقل حد لـA- (75) وB- (65) وC- (50) وD (40)؛ الباقي (est) توزيع تقريبي بينهم لأن كل قسم بيحدد حدوده. */
+var GRADE_SCALE = [
+  {l:'A+',p:4,m:90,est:1},{l:'A',p:3.75,m:83,est:1},{l:'A-',p:3.5,m:75},
+  {l:'B+',p:3.25,m:72,est:1},{l:'B',p:3,m:68,est:1},{l:'B-',p:2.75,m:65},
+  {l:'C+',p:2.5,m:60,est:1},{l:'C',p:2.25,m:55,est:1},{l:'C-',p:2,m:50},
+  {l:'D+',p:1.75,m:45,est:1},{l:'D',p:1.5,m:40},{l:'F',p:0,m:0}
+];
+var GRADES = {};
+GRADE_SCALE.forEach(function(g){ GRADES[g.l] = g.p; });
+/* المفاتيح المحفوظة قبل 192 (مثل «A (90-100)») بتنقرا بنقاط نفس الحرف، ومخفية عن القوائم؛ ما منغيّر بيانات المستخدم */
+['A (90-100)','A- (85-89)','B+ (80-84)','B (75-79)','B- (70-74)','C+ (65-69)','C (60-64)','C- (55-59)','D+ (50-54)','D (45-49)','F (0-44)'].forEach(function(k){
+  Object.defineProperty(GRADES, k, { value: GRADES[k.split(' ')[0]] });
+});
+function gradeNorm(k){ var l = String(k || '').split(' ')[0]; return GRADES.hasOwnProperty(l) ? l : ''; }
+function gradeOld(k){ return /^\S+ \(\d/.test(String(k || '')) && !!gradeNorm(k); }
+function gradeLabel(k){ var l = gradeNorm(k); return l ? l + ' (' + GRADES[l].toFixed(2) + ')' : ''; }
+function gradeOf(pct){ for(var i = 0; i < GRADE_SCALE.length; i++) if(pct >= GRADE_SCALE[i].m) return GRADE_SCALE[i]; return GRADE_SCALE[GRADE_SCALE.length - 1]; }
+/* التقدير الرسمي للمعدل الفصلي والتراكمي (المادة 16/ج) */
+function gpaWord(v){ v = Math.round(v * 100) / 100; return v >= 3.5 ? 'ممتاز' : v >= 3 ? 'جيد جداً' : v >= 2.5 ? 'جيد' : v >= 2 ? 'مقبول' : 'ضعيف'; }
+/* حساب المعدل الوحيد بالموقع: مجموع (النقاط × الساعات) ÷ الساعات. الرسوب بيدخل، الاستدراكي لا، والمادة المعادة بتنحسب علامتها الأعلى (المادة 18) */
+function gpaCalc(rows){
+  var by = {}, pts = 0, hrs = 0, n = 0;
+  (rows || []).forEach(function(r){
+    if(!r) return; var nm = String(r.name || '').trim(), h = parseFloat(r.hrs !== undefined ? r.hrs : r.hours) || 0, p = r.grade && GRADES.hasOwnProperty(r.grade) ? GRADES[r.grade] : null;
+    if(!nm || p === null || !(h > 0) || noGpa(nm, r.code)) return;
+    var o = by['$' + nm]; if(!o || p > o.p) by['$' + nm] = { p: p, h: h };
+  });
+  Object.keys(by).forEach(function(k){ pts += by[k].p * by[k].h; hrs += by[k].h; n++; });
+  return { pts: pts, hrs: hrs, n: n, gpa: hrs ? Math.round(pts / hrs * 100 + 1e-9) / 100 : null };
+}
 
 var TIME_SLOTS = ['07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00'];
 
@@ -535,6 +569,7 @@ window.searchCourses = searchCourses;
 window.validateCoursesDB = validateCoursesDB;
 window.SEMESTERS = SEMESTERS;
 window.GRADES = GRADES;
+window.GRADE_SCALE = GRADE_SCALE;
 window.TIME_SLOTS = TIME_SLOTS;
 window.BUDGET_CATS = BUDGET_CATS;
 window.DAILY_QUOTES = DAILY_QUOTES;
