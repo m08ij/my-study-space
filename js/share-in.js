@@ -38,6 +38,7 @@
   }
 
   function onText(txt){
+    var PG = W.PortalGrades, pr = PG ? PG.parseText(txt) : []; if(pr.length){ PG.open(pr); return true; }   /* (194) جدول علامات البوابة: بينفتح للمراجعة */
     var p = split(txt); if(!p.title) return false;
     var opts = [
       { t: 'مهمة', s: 'بنفهم الموعد والمادة من النص، وبتراجعها قبل الحفظ', f: function(){ var q = W.parseQuickCapture ? W.parseQuickCapture(p.title) : null; if(W.switchTab) W.switchTab('tasks'); setTimeout(function(){ W.addTask({ title: (q && q.type === 'task' && q.title) || p.title, due: (q && q.type === 'task' && q.due) || '', course: courseIn(p.body) }); }, 200); } },

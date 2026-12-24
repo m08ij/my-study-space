@@ -14,11 +14,13 @@
     'المدة بالدقائق. القاعة: اسم المبنى في building ورقم القاعة في room. ' +
     'type نص نوع الامتحان كما مكتوب (مثل: امتحان مستوى، الامتحان الاول، امتحان mid، نهائي). ' +
     'في النتائج: score العلامة التي حصل عليها الطالب و max العلامة العظمى، code رقم المادة كما هو، section رقم الشعبة. ' +
-    'ضع صفوف الجدول في exams وصفوف النتائج في results، واترك المصفوفة فارغة إذا لا يوجد.';
+    'ضع صفوف الجدول في exams وصفوف النتائج في results، واترك المصفوفة فارغة إذا لا يوجد. ' +
+    'أما جدول «العلامات الفصلية» (أعمدته: ع1، ع2، اخرى، المجموع، الترتيب، معدل العلامة) فضع صفوفه في portal واترك results فارغة: انسخ كل خلية نصاً كما تظهر بالضبط، العلامة قبل / والعظمى بعدها مثل 27/30، وإذا ظهر رقم واحد فقط مع / فاكتبه /30. first=ع1، second=ع2، other=اخرى، total=المجموع، rank=الترتيب مثل 85/1200، avg=معدل العلامة مثل 24.75. عبّئ الخانات السبع لكل صف، والخلية الفارغة نص فارغ.';   /* (194) portal */
   var S = function(n){ return { type: 'STRING', nullable: !!n }; }, N = { type: 'NUMBER', nullable: true };
   var SCHEMA = { type: 'OBJECT', properties: {
     exams: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), type: S(1), date: S(1), time: S(1), duration: N, room: S(1), building: S(1) }, required: ['course'] } },
-    results: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), section: S(1), type: S(1), score: N, max: N }, required: ['course'] } }
+    results: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), section: S(1), type: S(1), score: N, max: N }, required: ['course'] } },
+    portal: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), first: S(), second: S(), other: S(), total: S(), rank: S(), avg: S() }, required: ['course', 'first', 'second', 'other', 'total', 'rank', 'avg'] } }
   }, required: ['exams', 'results'] };
 
   /* ---------- أدوات نقية ---------- */
@@ -75,6 +77,12 @@
       });
     });
     return { exams: ex, results: rs };
+  }
+  /* (194) صورة جدول البوابة ← نافذة PortalGrades (بتراجعها قبل الحفظ)، وأي امتحانات معها بتضل بنافذتها */
+  function got(replies){
+    var x = parse(replies), P = W.PortalGrades, rows = []; (replies || []).forEach(function(r){ if(P && r && Array.isArray(r.portal)) rows = rows.concat(P.fromPhoto(r.portal)); });
+    if(!rows.length){ review(plan(x, W.space)); return; }
+    P.open(rows); x.results = []; if(x.exams.length) review(plan(x, W.space));
   }
 
   /* خطة التطبيق: شو رح ينضاف/يتحدّث (بدون كتابة) */
@@ -163,13 +171,13 @@
 
   function start(camera){
     if(!W.OcrImport || !W.OcrImport.ask){ if(W.toast) W.toast('الاستيراد من صورة مش محمّل', 'warn'); return; }
-    W.OcrImport.ask(PROMPT, SCHEMA, function(replies){ review(plan(parse(replies), W.space)); }, camera);
+    W.OcrImport.ask(PROMPT, SCHEMA, got, camera);
   }
 
   /* (190) صور جاهزة (مشاركة/لصق/إفلات) بدون نافذة اختيار */
   function fromFiles(files){
     var O = W.OcrImport; if(!O || !O.askFiles) return;
-    O.gate(function(){ O.askFiles(files, PROMPT, SCHEMA, function(replies){ review(plan(parse(replies), W.space)); }); });
+    O.gate(function(){ O.askFiles(files, PROMPT, SCHEMA, got); });
   }
 
   W.ExamImport = { start: start, fromFiles: fromFiles, parse: parse, plan: plan, apply: apply, review: review, matchCourse: matchCourse, examType: examType, typeLabel: typeLabel, norm: norm, normDate: normDate, PROMPT: PROMPT, SCHEMA: SCHEMA };

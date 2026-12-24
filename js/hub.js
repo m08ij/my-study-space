@@ -423,8 +423,11 @@
     /* العلامات */
     var gItems = (g && g.items) || [], gt = 0, ge = 0; gItems.forEach(function(it){ gt += parseFloat(it.weight) || 0; ge += parseFloat(it.score) || 0; });
     h += '<section class="hub-sec" id="hs-grades" data-ctabs="marks"><h4>📊 العلامات ' + (gt > 0 ? '<span class="muted">' + ge + ' / ' + gt + ' (' + Math.round(ge / gt * 100) + '%)</span>' : '') + '</h4>';
+    if(window.PortalGrades) h += window.PortalGrades.html(c.name);
+    if(window.GradeTrend) h += window.GradeTrend.html(c.name);
     if(gItems.length) h += '<div class="hub-list">' + gItems.map(function(it, i){
-      return '<div class="hub-li"><span class="hub-li-main">' + esc(it.name) + '</span><b>' + esc(it.score) + ' / ' + esc(it.weight) + '</b><button type="button" class="hub-mini" data-grade-del="' + i + '" aria-label="حذف العلامة">✕</button></div>';
+      var gp = window.GradeTrend ? window.GradeTrend.points([it])[0] : null, vs = gp ? window.GradeTrend.versus(gp) : '';
+      return '<div class="hub-li"><button type="button" class="hub-li-main hub-note-main" data-grade-edit="' + i + '" aria-label="' + esc('عدّل علامة ' + it.name) + '"><b>' + esc(it.name) + '</b><small>' + (gp ? Math.round(gp.pct) + '%' : 'بدون وزن') + (vs ? ' · ' + esc(vs) : '') + '</small></button><b>' + esc(it.score) + ' / ' + esc(it.weight) + '</b><button type="button" class="hub-mini" data-grade-del="' + i + '" aria-label="حذف العلامة">✕</button></div>';
     }).join('') + '</div>'; else h += '<div class="hub-empty">ما في علامات مسجّلة بعد.</div>';
     h += '<div class="hub-actions inline"><button type="button" class="btn btn-sm" data-act="addgrade">+ علامة</button><button type="button" class="btn btn-sm btn-ghost" data-act="gradecalc">حاسبة العلامات ‹</button></div></section>';
 
@@ -437,7 +440,7 @@
     h += '<section class="hub-sec" id="hs-notes" data-ctabs="notes"><h4>📔 ملاحظات المادة</h4>';
     if(notes.length) h += '<div class="hub-list">' + notes.map(function(x){
       return '<div class="hub-li hub-note"><button type="button" class="hub-li-main hub-note-main" data-note-edit="' + x.i + '"><b>' + esc(x.n.title || '(بدون عنوان)') + '</b><small>' + esc(String(x.n.body || '').slice(0, 90)) + '</small></button>' +
-        '<button type="button" class="hub-note-del" data-note-del="' + x.i + '" aria-label="حذف الملاحظة" title="حذف">🗑</button></div>';
+        '<button type="button" class="hub-mini hub-note-del" data-note-del="' + x.i + '" aria-label="حذف الملاحظة" title="حذف">🗑</button></div>';
     }).join('') + '</div>'; else h += '<div class="hub-empty">ما في ملاحظات لهالمادة لسا. اكتب أول ملاحظة وبتلاقيها هون.</div>';
     h += '<button type="button" class="btn btn-sm" data-act="addnote">+ ملاحظة</button></section>';
 
@@ -475,9 +478,14 @@
     on('[data-note-del]', function(el){ deleteNoteAt(parseInt(el.getAttribute('data-note-del'), 10)); });
     on('[data-grade-del]', function(el){
       var g = (sp().grades || []).filter(function(x){ return x.name === name; })[0]; if(!g) return;
-      g.items.splice(parseInt(el.getAttribute('data-grade-del'), 10), 1); window.saveSpace();
-      if(window.renderGradeCalc) window.renderGradeCalc(); afterChange();
+      var i = parseInt(el.getAttribute('data-grade-del'), 10), it = g.items[i]; if(!it) return;
+      g.items.splice(i, 1); gradeSaved();
+      if(window.toastUndo) window.toastUndo('انحذفت علامة «' + it.name + '»', function(){
+        var g2 = (sp().grades || []).filter(function(x){ return x.name === name; })[0]; if(!g2 || g2.items.indexOf(it) > -1) return;
+        g2.items.splice(Math.min(i, g2.items.length), 0, it); gradeSaved();
+      });
     });
+    on('[data-grade-edit]', function(el){ addGradeFor(name, '', parseInt(el.getAttribute('data-grade-edit'), 10)); });
     on('[data-act="addtask"]', function(){ addTaskFor(name); });
     on('[data-act="addexam"]', function(){ window.addExamForCourse(name); });
     on('[data-act="addgrade"]', function(){ addGradeFor(name); });
@@ -501,21 +509,27 @@
     });
   }
   window.addGradeFor = function(n, pre){ addGradeFor(n, pre); };   /* (184) للعلامات وبطاقة «كيف كان الامتحان» */
-  function addGradeFor(name, pre){
-    window.showModal('علامة — ' + name, [
+  function gradeSaved(){ window.saveSpace(); if(window.renderGradeCalc) window.renderGradeCalc(); afterChange(); if(window.FocusUI && window.FocusUI.soon) window.FocusUI.soon(); }
+  /* idx: تعديل علامة موجودة (194) بدل ما تنحذف وتنضاف من جديد */
+  function addGradeFor(name, pre, idx){
+    var g0 = (sp().grades || []).filter(function(x){ return x.name === name; })[0], old = idx >= 0 && g0 && g0.items ? g0.items[idx] : null;
+    window.showModal((old ? 'تعديل علامة — ' : 'علامة — ') + name, [
       { key: 'name', label: 'اسم التقييم (مثل: امتحان 1)' },
       { key: 'score', label: 'العلامة', type: 'number' },
-      { key: 'weight', label: 'من (الوزن)', type: 'number' }
-    ], { name: pre || '', score: '', weight: pre ? 20 : 10 }, function(data){
+      { key: 'weight', label: 'من (الوزن)', type: 'number' },
+      { key: 'avg', label: 'معدل العلامة لكل الطلاب (اختياري)', type: 'number' }
+    ], old ? { name: old.name, score: old.score, weight: old.weight, avg: old.avg == null ? '' : old.avg } : { name: pre || '', score: '', weight: pre ? 20 : 10, avg: '' }, function(data){
       if(!data.name){ toast('أدخل اسمًا', 'warn'); return false; }
-      var score = parseFloat(data.score) || 0, weight = parseFloat(data.weight) || 0;
+      var score = parseFloat(data.score) || 0, weight = parseFloat(data.weight) || 0, avg = parseFloat(data.avg);
       if(score > weight){ toast('⚠️ العلامة أكبر من الوزن', 'warn', 2500); return { field: 'score' }; }
+      if(isFinite(avg) && (avg < 0 || avg > weight)){ toast('معدل العلامة لازم يكون من نفس الوزن (' + weight + ')', 'warn', 3000); return { field: 'avg' }; }
+      if(old){ old.name = data.name; old.score = score; old.weight = weight; if(isFinite(avg)) old.avg = avg; else delete old.avg; gradeSaved(); return true; }
       if(!Array.isArray(sp().grades)) window.space.grades = [];
       var g = window.space.grades.filter(function(x){ return x.name === name; })[0];
       if(!g){ g = { name: name, items: [] }; window.space.grades.push(g); }
       if(!Array.isArray(g.items)) g.items = [];
-      g.items.push({ name: data.name, score: score, weight: weight });
-      window.saveSpace(); if(window.renderGradeCalc) window.renderGradeCalc(); afterChange(); if(window.FocusUI && window.FocusUI.soon) window.FocusUI.soon();
+      var it = { name: data.name, score: score, weight: weight }; if(isFinite(avg)) it.avg = avg;
+      g.items.push(it); gradeSaved();
       return true;
     });
   }

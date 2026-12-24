@@ -975,7 +975,7 @@ html.fx-on body #fx .fx-schev{font-style:normal;font-size:18px;opacity:.6;transi
 html.fx-on body #fx details.fx-sset:not([open]){padding-bottom:4px}
 
 /* (184) العلامات: «+ علامة» على كل بطاقة */
-html.fx-on body #fx .fx-gwrap{position:relative;display:flex;flex-direction:column}
+html.fx-on body #fx .fx-gwrap{position:relative;min-width:0;display:flex;flex-direction:column}
 html.fx-on body #fx .fx-gwrap>.fx-gcard{flex:1;margin:0!important}
 html.fx-on body #fx .fx-gadd{position:absolute;top:10px;inset-inline-end:10px;border:1px solid color-mix(in srgb,var(--fxac,#3cc2a9) 45%,transparent);background:color-mix(in srgb,var(--fxac,#3cc2a9) 14%,transparent);color:inherit;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
 html.fx-on body #fx .fx-gadd:hover{background:color-mix(in srgb,var(--fxac,#3cc2a9) 26%,transparent)}
@@ -1076,8 +1076,8 @@ html.fx-on body #fx .fx-semc-b small{font-size:11px;opacity:.75;text-align:cente
   html.fx-on body #fx .fx-ttnext{display:block;width:100%;margin:4px 0 8px;padding:12px 14px;min-height:44px;font:inherit;font-size:13.5px;color:var(--tx);text-align:start;cursor:pointer}
   html.fx-on body #fx .fx-gpa .fx-gpa-b{padding:12px 16px!important}
   html.fx-on body #fx .fx-gwrap .fx-gcard{padding:12px!important;gap:10px}
-  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-needs{display:flex;flex-wrap:nowrap;gap:6px;margin-top:6px}
-  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-need{flex:1 1 0;min-width:0;padding:5px 4px!important;text-align:center;white-space:nowrap;font-size:12px}
+  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  html.fx-on body #fx .fx-gwrap .fx-gcard .fx-need{flex:1 1 auto;min-width:0;padding:5px 6px!important;text-align:center;font-size:12px}
 }
 /* (190) بطاقة يوم الامتحان */
 html.fx-on body #fx .fx-exday{margin:0 0 14px;padding:14px 16px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#9a3412,#b93a0b)}

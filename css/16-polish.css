@@ -273,3 +273,43 @@ html.fx-on #fx .fx-gfix .fx-btn{min-width:44px}
 html.fx-on #fx .fx-grules p{margin:10px 0 0;line-height:1.8}
 html.fx-on #fx .fx-gscale{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:12px}
 html.fx-on #fx .fx-gscale span{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--tx) 6%,transparent);font-size:13px}
+/* (194) تطوّر العلامة بورقة المادة (grade-trend.js) */
+.gt{margin:0 0 14px}
+.gt p{margin:0 0 12px;font-size:14px;font-weight:600;line-height:1.7}
+.gt-b{display:flex;gap:4px;height:150px;padding:22px 0}
+.gt-b span{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--dlg-ln)}
+.gt-b b{position:absolute;margin-bottom:2px;font-size:12px;line-height:18px}
+.gt-b i{flex:none;width:55%;max-width:24px;border-radius:4px 4px 0 0;background:var(--accent);opacity:.6}
+.gt-b i.now{opacity:1}
+.gt u{display:inline-block;width:22px;height:2px;background:var(--dlg-tx)}
+.gt-b u{position:absolute;width:75%;max-width:34px}
+.gt-b small{position:absolute;top:100%;width:100%;line-height:22px;font-size:12px;color:var(--dlg-mu);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-l{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--dlg-mu)}
+.gt .btn{margin-top:12px}
+/* صف قابل للضغط (علامة/ملاحظة): بدون شكل زر المتصفح */
+html.fx-skin .hub-sheet button.hub-li-main{background:none;border:0;padding:0;color:inherit;text-align:start;cursor:pointer}
+/* (194) جدول علامات البوابة (portal-grades.js) */
+.ptl-in{display:flex;gap:8px;margin-bottom:10px}
+.ptl-in textarea{flex:1;min-width:0;height:44px;resize:none}
+.ptl-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin:4px 0}
+.ptl-c:nth-child(4){grid-column:span 2}
+.ptl-c small{display:block}
+.ptl-c>span{display:flex;align-items:center;gap:4px}
+html.fx-skin .modal .ptl-c input{flex:1;min-width:0;width:100%;height:44px;min-height:0;padding:0 2px;text-align:center}
+.ptl-c [aria-invalid=true]{outline:2px solid var(--red)}
+.ptl-bar{position:relative;padding:24px 0;margin-bottom:4px}
+.ptl-bar div{position:relative;height:12px;border-radius:4px;background:color-mix(in srgb,var(--dlg-tx) 12%,transparent)}
+.ptl-bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.ptl-bar u{position:absolute;top:-4px;height:20px;width:2px}
+.ptl-bar>:is(b,small){position:absolute;transform:translateX(50%);white-space:nowrap;font-size:12px;line-height:20px}
+.ptl-bar>b{top:0}
+.ptl-bar>small{bottom:0;color:var(--dlg-mu)}
+.ptl-t{margin:14px 0}
+.ptl-t h3 small{font-size:13px;font-weight:500;color:var(--mu)}
+.ptl-t table{width:100%;border-collapse:collapse}
+.ptl-t :is(th,td){padding:12px 8px;text-align:start;font-size:14px}
+.ptl-t thead th{font-size:13px;color:var(--mu)}
+.ptl-t tbody tr{border-top:1px solid var(--ln)}
+.ptl-t em{font-style:normal;font-size:13px;white-space:nowrap}
+@media(max-width:700px){.ptl-t thead{display:none}.ptl-t tbody tr{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0}.ptl-t tbody th{grid-column:1/-1;padding:6px 0;font-size:15px}.ptl-t td{padding:4px 0}.ptl-t td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}}
+.ptl-c input:first-child:not(:last-child){flex:1.4!important}

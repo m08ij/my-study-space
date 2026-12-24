@@ -567,7 +567,7 @@
       var r = rep.rows.filter(function(x){ return x.name === c.name; })[0], letter = r && r.letter ? r.letter.label : '';
       var key = letter ? (gradeKeys().filter(function(k){ return gradeLabelOf(k) === letter; })[0] || '') : '';
       var a = (sp.attendance || {})[c.name] || {}, tot = (a.present || 0) + (a.absent || 0), g = (sp.grades || []).filter(function(x){ return x.name === c.name; })[0];
-      return { name: c.name, code: c.code || '', hours: curHours(c.name), grade: key, pct: r ? Math.round(r.cur * 10) / 10 : null, att: tot ? Math.round((a.present || 0) / tot * 100) : null, items: g ? JSON.parse(JSON.stringify(g.items || [])) : [] };
+      return { name: c.name, code: c.code || '', hours: curHours(c.name), grade: key, pct: r ? Math.round(r.cur * 10) / 10 : null, att: tot ? Math.round((a.present || 0) / tot * 100) : null, items: g ? JSON.parse(JSON.stringify(g.items || [])) : [], cls: g && g.cls ? JSON.parse(JSON.stringify(g.cls)) : undefined };
     });
     /* (189) قبل الإغلاق: مراجعة العلامة النهائية لكل مادة، ولو الفصل الجاي مجهّز بينزل مكانه */
     var next = window.NextSem && window.NextSem.has() ? window.NextSem.get() : null;

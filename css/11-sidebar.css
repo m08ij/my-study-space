@@ -145,7 +145,7 @@ html.fx-on body #fx.light .fx-tic{color:hsl(var(--h) 55% 42%)!important}
 
 
 html.fx-skin{--dlg:#232323;--dlg2:#2a2a2a;--dlg-ln:#333;--dlg-in:#2a2a2a;--dlg-inb:#3a3a3a;--dlg-tx:#e9e9e7;--dlg-mu:#9b9a97;--dlg-ac:#5b9cf5}
-html.fx-skin.fx-skin-light{--dlg:#fff;--dlg2:#f7f7f5;--dlg-ln:#ebebe9;--dlg-in:#f7f7f5;--dlg-inb:#e2e2df;--dlg-tx:#1f1f1e;--dlg-mu:#787774;--dlg-ac:#2f6feb}
+html.fx-skin.fx-skin-light{--dlg:#fff;--dlg2:#f7f7f5;--dlg-ln:#ebebe9;--dlg-in:#f7f7f5;--dlg-inb:#e2e2df;--dlg-tx:#1f1f1e;--dlg-mu:#696865;--dlg-ac:#2f6feb}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box){border-radius:14px!important;box-shadow:0 24px 60px -18px rgba(0,0,0,.55)!important}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn,.stt-btn,.ocri-btn){border-radius:8px!important;font-weight:600!important;min-height:40px}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-radius:8px!important;min-height:42px}
