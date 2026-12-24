@@ -1,10 +1,10 @@
-/* فحص كل زر بالموقع بضغطة ماوس حقيقية: node tools/click-audit.js [url] [width]
+/* فحص كل زر بالموقع بضغطة ماوس حقيقية: node tools/click-audit.js [url] [width] [شاشات بفواصل: today,tasks — لتقسيمه على أكثر من تشغيل بنفس الوقت]
    لكل شاشة: كل زر/رابط/ملخّص ظاهر ← نرجع للشاشة نظيفة ← ضغطة حقيقية بمركزه ← شو صار؟
    «ما صار إشي» (لا تغيّر بالصفحة ولا نافذة ولا تنقّل) أو «خطأ» (console/استثناء) أو «مغطّى» (عنصر ثاني فوقه) أو
    «انفتح بس مش ظاهر» (قائمة/نافذة انفتحت بس عنصر ثاني مغطّيها). confirm/prompt بيرجعوا «لا» فما في حذف فعلي. Supabase محجوب. */
 const cdp = require('./cdp.js');
 const URL0 = process.argv[2] || 'http://127.0.0.1:8773', W = +(process.argv[3] || 1440), H = W < 800 ? 844 : 900;
-const VIEWS = ['today','timetable','tasks','grades','courses','exams','attendance','budget','timer','plan','tree','gpa','stats','prayer','more','settings','campus','hulinks'];
+const VIEWS = (process.argv[4] ? process.argv[4].split(',') : ['today','timetable','tasks','grades','courses','exams','attendance','budget','timer','plan','tree','gpa','stats','prayer','more','settings','campus','hulinks']);
 const SAFE = "(function(){ window.confirm=function(){return false}; window.prompt=function(){return null}; window.alert=function(){}; window.open=function(){ window.__opened=(window.__opened||0)+1; return null; }; window.print=function(){ window.__printed=1; };" +
   " document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]'); if(a&&/^https?:/.test(a.href)&&a.host!==location.host){ e.preventDefault(); window.__ext=(window.__ext||0)+1; } },true);" +
   " window.__errs=[]; window.addEventListener('error',function(e){ __errs.push(String(e.message)); }); window.addEventListener('unhandledrejection',function(e){ __errs.push('rej:'+String(e.reason&&e.reason.message||e.reason)); }); })()";

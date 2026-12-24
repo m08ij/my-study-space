@@ -79,7 +79,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   o.W_pullTasks = pt.applied === (w.space.tasks[0] && !before ? 1 : 0) && (w.space.tasks[0] ? w.space.tasks[0].done === true || before === true : true);
   const pt2 = await w.NativeApp.pullTasks(); o.W_pullTasksNoReopen = pt2.applied === 0 || (w.space.tasks[0] && w.space.tasks[0].done === false);
   w.NativeApp.openWidgetPicker(); await sl(80);
-  o.W_pickerOpens = QA('.wg-opt').length === 4 && !!Q('#wgPicker') && QA('.wg-opt').map(x => x.getAttribute('data-wg')).join() === 'next,tasks,exams,actions';   /* 2.0: محاضرتي · مهامي · امتحاناتي · اختصارات */
+  o.W_pickerOpens = QA('.wg-opt[data-wg]').length === 5 && QA('.wg-opt[data-tile]').length === 2 && !!Q('#wgPicker') && QA('.wg-opt[data-wg]').map(x => x.getAttribute('data-wg')).join() === 'next,tasks,exams,absence,actions';   /* 2.0: محاضرتي · مهامي · امتحاناتي · اختصارات */
   const upd0 = wcalls.update.length; wcalls.pin.length = 0;
   Q('[data-wg="next"]').click(); await sl(150);
   o.W_pin = wcalls.pin.length === 1 && wcalls.pin[0].type === 'next' && !Q('#wgPicker') && wcalls.update.length === upd0 + 1;

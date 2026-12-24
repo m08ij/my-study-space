@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   if(window.Coach) return;
-  var DISMISS_KEY = 'ss_coach_dismiss', NEWS_KEY = 'ss_seen_news', NEWS_VER = '189';
+  var DISMISS_KEY = 'ss_coach_dismiss', NEWS_KEY = 'ss_seen_news', NEWS_VER = '190';
 
   function sp(){ return window.space || {}; }
   function esc(s){ return window.esc ? window.esc(s) : String(s == null ? '' : s); }
@@ -15,7 +15,7 @@
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function ymdDate(s){ var q = String(s).split('-'); return new Date(+q[0], +q[1] - 1, +q[2]); }
   function dayDiff(dateStr, now){ var a = ymdDate(ymd(now)), b = ymdDate(dateStr); return Math.round((b - a) / 86400000); }
-  function dayWord(n){ return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد بكرة' : 'بعد ' + n + ' أيام'; }
+  function dayWord(n){ return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد بكرة' : 'بعد ' + n + (n <= 10 ? ' أيام' : ' يوم'); }
   function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function studyMin(now, days){
@@ -28,7 +28,7 @@
     return { p: p, a: b, tot: p + b, pct: p + b ? Math.round(p / (p + b) * 100) : null };
   }
   function upcomingExams(now){
-    return (sp().exams || []).filter(function(e){ return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && dayDiff(e.date, now) >= 0; })
+    return (sp().exams || []).filter(function(e){ return e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && dayDiff(e.date, now) >= 0 && !window.examOver(e, now); })
       .sort(function(a, b){ return String(a.date).localeCompare(String(b.date)); });
   }
 
@@ -41,7 +41,7 @@
     if(overdue.length){
       var f = overdue[0];
       out.push({ id: 'overdue', pri: 90 + Math.min(overdue.length, 5), icon: '⚠️', tone: 'bad',
-        title: overdue.length === 1 ? 'عندك مهمة متأخرة' : 'عندك ' + overdue.length + ' مهام متأخرة',
+        title: overdue.length === 1 ? 'عندك مهمة متأخرة' : 'عندك ' + window.nw(overdue.length, 'late'),
         why: 'ابدأ بـ«' + f.title + '»' + (f.course ? ' (' + f.course + ')' : ''), act: { k: 'tasks', tf: 'overdue', label: 'افتح المتأخرة' } });
     }
     upcomingExams(now).slice(0, 3).forEach(function(e){
@@ -103,7 +103,7 @@
     var score = 0, reasons = [], a = attOf(name), t = ymd(now);
     if(a.tot >= 3 && a.pct !== null){ if(a.pct < 75){ score += 3; reasons.push('الحضور ' + a.pct + '%'); } else if(a.pct < 85){ score += 1; reasons.push('الحضور ' + a.pct + '%'); } }
     var od = (sp().tasks || []).filter(function(x){ return x && !x.done && x.course === name && x.due && x.due < t; }).length;
-    if(od >= 3){ score += 3; reasons.push(od + ' مهام متأخرة'); } else if(od >= 1){ score += 2; reasons.push(od === 1 ? 'مهمة متأخرة' : od + ' مهام متأخرة'); }
+    if(od >= 3){ score += 3; reasons.push(window.nw(od, 'late')); } else if(od >= 1){ score += 2; reasons.push(window.nw(od, 'late')); }
     var ex = upcomingExams(now).filter(function(e){ return e.course === name; })[0];
     if(ex){ var d = dayDiff(ex.date, now); if(d <= 3){ score += 1; reasons.push('امتحان ' + dayWord(d)); } }
     return { level: score >= 3 ? 'risk' : score >= 1 ? 'warn' : 'good', score: score, reasons: reasons };
@@ -115,13 +115,13 @@
   }
 
   /* ---------- ما الجديد (مرة واحدة لكل إصدار مميزات، للمستخدم اللي عنده بيانات) ---------- */
-  var NEWS = ['🗓️ «الفصل الجاي»: من مفتاح أعلى الجدول، جهّز مواد وجدول الفصل الجاي وإنت لسا بفصلك. لما تخلّص بتنقل بكبسة، والحالي بيتأرشف بعلاماته', '🔑 رجّع حسابك بالرمز: من الإعدادات ← «افتح حسابي بالرمز». بنفرجيك شو بالحساب قبل ما نفتحه، والحسابات القديمة بتضل محفوظة على جهازك', '💻 تطبيق ويندوز: من الإعدادات ← التطبيق. تذكيرات جنب الساعة واختصار Ctrl+Alt+S لمهمة جديدة', '✨ صفحة «اليوم» أرتب: محاضرتك أول إشي، وتحتها شو تذاكر هلّق وبكرة'];
+  var NEWS = ['🎯 يوم الامتحان: بطاقة فيها الوقت والقاعة والطريق وشو تاخذ معك', '🧮 كم غياب ضايلك لكل مادة، تحت الجدول', '📅 ملخص شهرك بالإحصائيات: كم ذاكرت كل يوم ولأي مادة', '✉️ رسالة جاهزة للدكتور: عذر غياب، تأجيل، مراجعة علامة… من صفحة المادة', '🎓 كم ضايل للفصل، بالإحصائيات', '⏱️ عدّاد صغير فوق البرامج وقت الجلسة (ويندوز)', '⏱️ جلسة التركيز ما بتضيع: سكّر الشاشة أو التطبيق وارجع، بتلاقيها مكمّلة وبتنحسبلك، وبيوصلك تنبيه لما تخلص (بتطبيق أندرويد)', '📥 شارك مع مساحتي: الصق صورة (Ctrl+V) أو اسحب ملف بأي صفحة، وبنسألك وين تحطه: جدول، امتحانات، أو ملف لمادة', '📱 تطبيق أندرويد 2.3: ابعث نص أو صورة من أي تطبيق لمساحتي، وضغطة طويلة على الأيقونة لاختصارات سريعة', '💻 تطبيق ويندوز 1.1: محاضرات ومهام اليوم من الأيقونة اللي جنب الساعة، وCtrl+Alt+A بيضيف آخر إشي نسخته. التحديث من الإعدادات ← التطبيق'];
   function whatsNew(){
     var s = sp(); if(!((s.courses || []).length + (s.tasks || []).length)) return false;
     if(lsGet(NEWS_KEY) === NEWS_VER) return false;
     try{ if(localStorage.getItem('ss_demo') === '1') return false; }catch(e){}   /* زائر الوضع التجريبي ما بيشوف «جديد» */
+    if(!window.customConfirm || document.querySelector('.modal-backdrop,.fx-study')) return false;   /* (190) في سؤال مفتوح: «الجديد» بيستنى الفتحة الجاية */
     lsSet(NEWS_KEY, NEWS_VER);
-    if(!window.customConfirm) return false;
     window.customConfirm('• ' + NEWS.join('\n• '), function(){}, { title: 'جديد بمساحتي الدراسية', icon: '✨', okLabel: 'تمام', danger: false, info: true });
     return true;
   }

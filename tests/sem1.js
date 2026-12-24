@@ -1,0 +1,10 @@
+/* بطاقة «فصلك» (190) */
+const {boot}=require('./e2elib'); const sl=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const o={}; const sp={profile:{name:'س'},courses:[{id:'a',name:'شبكات',hours:3}],tasks:[{id:'t',title:'x'},{id:'u',title:'y',done:true}],exams:[],budget:[],attendance:{},grades:{},timetable:{'Sun-08:00':{name:'شبكات',end:'09:00'},'Tue-08:00':{name:'شبكات',end:'09:00'}}};
+ const {w}=boot({welcomeDone:'true',ss_onboarding_done_v1:'true',space:JSON.stringify(sp)}); await sl(1200); const d=w.document,F=w.FocusUI,M=(m,x,h)=>F.semData(new Date(2026,m-1,x,h||7,0)),$=s=>d.getElementById(s);
+ o.A_unset=M(10,5)===null; F.go('stats'); await sl(120); o.B_invite=/حدّدهم/.test(d.querySelector('#fx .fx-semx').textContent);
+ d.querySelector('[data-fx="semset"]').click(); await sl(100); $('mf_s').value='2026-10-04'; $('mf_e').value='2026-10-01'; $('mSave').click(); await sl(50); o.C_rejectsBackwards=!w.space.semesterEnd&&!!$('mf_e'); $('mf_e').value='2026-10-29'; $('mSave').click(); await sl(200); o.D_saved=w.space.semesterStart==='2026-10-04'&&w.space.semesterEnd==='2026-10-29'&&!!d.querySelector('#fx .fx-semx h3');
+ const a=M(10,4); o.E_first=a.left===26&&a.pct===0&&a.wk===1&&a.weeks===4&&a.lec===8&&a.tk===1; const b=M(10,27,10); o.F_todayLecDone=b.left===3&&b.lec===0&&b.wk===4; o.G_last=M(10,29).left===1&&!M(10,29).over; o.H_over=M(10,30).over===true&&M(10,30).left===0; const c=M(9,30); o.I_before=c.before===4&&c.lec===8;
+ o.J_words=F.semLeft(26)==='3 أسابيع و5 أيام'&&F.semLeft(7)==='أسبوع'&&F.semLeft(15)==='أسبوعين ويوم'&&F.semLeft(2)==='يومين'; w.space.semesterStart='2026-10-06'; w.space.semesterEnd=''; w.space.courses[0].syllabus={weeks:[{from:1,to:4,topics:[]}],attendance:{}}; F.go('stats'); await sl(100); d.querySelector('[data-fx="semset"]').click(); await sl(100); o.L_prefill=$('mf_e').value==='2026-10-29'; $('mCancel').click(); w.space.semesterEnd='2026-10-29'; o.M_midWeek=M(10,29).wk===4&&M(10,29).weeks===4;
+ w.space.semesterEnd='خراب'; F.go('stats'); await sl(100); o.K_bad=M(10,5)===null&&!!d.querySelector('#fx .fx-semx');
+ console.log(JSON.stringify(o,null,1)); process.exit(0); })();

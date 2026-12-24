@@ -72,7 +72,7 @@
     });
     put(n);
     if(clash.length) toast('نفس الموعد لمادتين: ' + clash[0] + ' — انحفظت الأولى بس', 'warn', 6000);
-    else toast('جاهز: ' + n.courses.length + ' مواد · ' + Object.keys(n.timetable).length + ' محاضرة للفصل الجاي', 'success', 3200);
+    else toast('جاهز: ' + W.nw(n.courses.length, 'course') + ' · ' + W.nw(Object.keys(n.timetable).length, 'lec') + ' للفصل الجاي', 'success', 3200);
     return n;
   }
   function edit(extra){
@@ -84,7 +84,7 @@
   function fromImage(){ if(W.OcrImport) W.OcrImport.pick(importRows); }
   function active(){ return !!(W.FocusUI && W.FocusUI.view && W.FocusUI.view() === 'next'); }
 
-  function addNames(list){ var n = work(), k = 0; (list || []).forEach(function(x){ var l0 = n.courses.length; addTo(n, x.n || x, '', x.h); if(n.courses.length > l0) k++; }); if(k) put(n); toast(k ? 'انضافت ' + k + ' مواد للفصل الجاي — ضايل مواعيدها' : 'كلهم موجودين أصلاً', k ? 'success' : 'info', 2800); return k; }
+  function addNames(list){ var n = work(), k = 0; (list || []).forEach(function(x){ var l0 = n.courses.length; addTo(n, x.n || x, '', x.h); if(n.courses.length > l0) k++; }); if(k) put(n); toast(k ? 'انضافت ' + W.nw(k, 'course') + ' للفصل الجاي — ضايل مواعيدها' : 'كلهم موجودين أصلاً', k ? 'success' : 'info', 2800); return k; }
   function askCourse(){
     W.showModal('مادة للفصل الجاي', [{ key: 'q', label: 'اسم المادة أو رقمها' }, { key: 'h', label: 'الساعات', type: 'number' }], { q: '', h: '' }, function(v){
       var q = String(v.q || '').trim(); if(!q){ toast('اكتب اسم المادة', 'warn'); return { field: 'q' }; }
@@ -107,7 +107,7 @@
   }
   function clear(){
     var before = get(); if(!before) return; before = clone(before);
-    W.customConfirm('مسح كل اللي جهّزته للفصل الجاي (' + before.courses.length + ' مواد)؟ فصلك الحالي ما بيتأثر.', function(){ delete sp().nextSem; if(W.saveSpace) W.saveSpace(); draw(); if(W.toastUndo) W.toastUndo('انمسح الفصل الجاي', function(){ put(before); }, 8000); });
+    W.customConfirm('مسح كل اللي جهّزته للفصل الجاي (' + W.nw(before.courses.length, 'course') + ')؟ فصلك الحالي ما بيتأثر.', function(){ delete sp().nextSem; if(W.saveSpace) W.saveSpace(); draw(); if(W.toastUndo) W.toastUndo('انمسح الفصل الجاي', function(){ put(before); }, 8000); });
   }
 
   /* ---------- فحوصات: متطلبات، ساعات، تعارض، شكل الأسبوع ---------- */
@@ -141,7 +141,7 @@
     if(!has()) return '<div class="fx-glass ns-hero"><span class="ns-ic">' + ic('timetable') + '</span><h2>جهّز الفصل الجاي من هلّق</h2><p>حط مواده وجدوله على راحتك. فصلك الحالي بيضل زي ما هو، ولما تخلّصه بتنقل بكبسة وحدة.</p>' +
       '<div class="ns-acts">' + (W.OcrImport ? btn('image', 'من صورة الجدول', 'camera') : '') + btn('edit', 'أدخله بإيدي', 'plus', 'ghost') + btn('plan', 'اقترح مواد من خطتي', 'route', 'ghost') + '</div><small class="fx-note fx-only-wide">بتقدر تلصق صورة الجدول هون مباشرة (Ctrl+V)</small></div>';
     var n = work(), C = checks(n), startTxt = '';
-    if(n.start){ var dd = K.dayDiff(n.start); startTxt = dd > 1 ? 'بيبلّش بعد ' + dd + ' يوم' : dd === 1 ? 'بيبلّش بكرة' : dd === 0 ? 'بيبلّش اليوم' : 'بلّش من ' + (-dd) + ' يوم'; }
+    if(n.start){ var dd = K.dayDiff(n.start); startTxt = dd > 1 ? 'بيبلّش بعد ' + window.nw(dd, 'day') : dd === 1 ? 'بيبلّش بكرة' : dd === 0 ? 'بيبلّش اليوم' : 'بلّش من ' + window.nw(-dd, 'day'); }
     var head = '<div class="fx-glass ns-head"><div class="ns-ttl"><small>الفصل الجاي' + (startTxt ? ' · ' + startTxt : '') + '</small><h2>' + esc(n.name) + '</h2></div><span class="ns-hacts">' + btn('edit', 'تعديل الجدول', 'plus', 'sm') + (W.OcrImport ? btn('image', 'من صورة', 'camera', 'ghost sm') : '') + btn('settings', 'الاسم والتاريخ', 'gear', 'ghost sm') + '</span>' +
       '<div class="ns-kpis">' + [[n.courses.length, 'مواد'], [C.hours, 'ساعة معتمدة'], [C.days || '—', 'أيام دوام'], [C.first ? '<bdi dir="ltr">' + hm(C.first.start) + '</bdi>' : '—', 'أبكر محاضرة'], [C.gap >= 30 ? dur(C.gap) : '—', 'أطول فراغ']].map(function(x){ return '<span><b>' + x[0] + '</b><small>' + x[1] + '</small></span>'; }).join('') + '</div>' +
       (C.list.length ? '<ul class="ns-warn">' + C.list.map(function(x){ return '<li class="' + x.lv + '">' + esc(x.t) + '</li>'; }).join('') + '</ul>' : '<p class="ns-ok">✓ ما في تعارض، والساعات ضمن الحد</p>') + '</div>';

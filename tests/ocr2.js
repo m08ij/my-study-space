@@ -66,7 +66,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   /* ===== شاشة النتيجة + تحذير التعارض ===== */
   gcalls = []; plan = [];
   Q('#fxMain [data-fx="ocr"]').click(); await sl(30); await upload([file()]); await sl(300);
-  o.R_dialog = !!Q('.ocri-result') && QA('.ocri-rs').length === 2 && /قرأت 2 مادة/.test(Q('.ocri-result').textContent) && /تعارض بالوقت/.test(Q('.ocri-result').textContent);
+  o.R_dialog = !!Q('.ocri-result') && QA('.ocri-rs').length === 2 && /قرأت مادتين/.test(Q('.ocri-result').textContent) && /تعارض بالوقت/.test(Q('.ocri-result').textContent);
   o.R_reviewRows = QA('.ocri-rs.review').length === 2;
   o.R_oneCall = gcalls.length === 1 && gcalls[0].model === 'gemini-flash-latest' && !gcalls[0].generic;
   let opened = null; w.openSmartTimetable = rows => { opened = rows; };
@@ -112,7 +112,7 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   cleanup();
   w.switchTab('tasks'); await sl(100); gcalls = [];
   const ev2 = new w.Event('paste', { bubbles: true, cancelable: true }); Object.defineProperty(ev2, 'clipboardData', { value: { files: [file('x.png')] } });
-  d.dispatchEvent(ev2); await sl(200); o.V_ignoredElsewhere = gcalls.length === 0 && !ev2.defaultPrevented;
+  d.dispatchEvent(ev2); await sl(200); o.V_elsewhereAsksFirst = gcalls.length === 0 && !!Q('#shInBd'); if(Q('#shInBd')) Q('#shInBd').remove();   /* (190) برّا الجدول: بنسأل شو الصورة، وما بتنرسل لحالها */
 
   /* ===== سلامة: لا كتابة بالجدول قبل «حفظ الكل» ===== */
   o.D_noTimetableWrites = Object.keys(w.space.timetable || {}).length === 0;

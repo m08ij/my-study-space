@@ -25,7 +25,7 @@
   function hm(m){ return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60); }
   function atMin(day, m){ return new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60, 0, 0); }
   function weekStart(s){ return addDays(s, -toD(s).getDay()); }
-  function dayWord(n){ return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد بكرة' : 'بعد ' + n + ' أيام'; }
+  function dayWord(n){ return n <= 0 ? 'اليوم' : n === 1 ? 'بكرة' : n === 2 ? 'بعد بكرة' : 'بعد ' + n + (n <= 10 ? ' أيام' : ' يوم'); }
   function nCourses(n){ return n === 1 ? 'مادة وحدة' : n === 2 ? 'مادتين' : n + (n <= 10 ? ' مواد' : ' مادة'); }
   function isObj(v){ return !!v && typeof v === 'object' && !Array.isArray(v); }
 
@@ -283,7 +283,7 @@
       var fc = cn || (pend && pend.d === t ? pend.c : null), r = fc ? touch(t) : null;
       if(r){ if(!isObj(r.fm)) r.fm = {}; r.fm[fc] = (+r.fm[fc] || 0) + mins; }
       lsDel('ss_dp_focus');
-      if(it && !it.d && it.kind !== 'task'){ toggle(it.k); toast('✓ «' + it.t + '» — سجّلتها من جلسة التركيز', 'success', 3500); }
+      if(it && !it.d && it.kind !== 'task' && !(ev && ev.detail && ev.detail.partial)){ toggle(it.k); toast('✓ «' + it.t + '» — سجّلتها من جلسة التركيز', 'success', 3500); }
       else if(r) save();
     }catch(e){ console.warn('dayplan focus', e); }
   });
@@ -345,7 +345,7 @@
         : empty('🌴', 'ما في دراسة مطلوبة اليوم', 'ما عندك محاضرات ولا امتحان قريب — بدك تضيف بند لمادة؟', '<button type="button" class="btn btn-sm btn-ghost" data-dp="open">＋ أضف بند</button>');
     } else {
       body = summary(v, sx, now) + '<div class="dp-courses">' + v.courses.slice(0, 4).map(function(c){ return courseHtml(c, 3, false); }).join('') + '</div>' +
-        (v.courses.length > 4 ? '<button type="button" class="md-more" data-dp="open">+' + (v.courses.length - 4) + ' مواد كمان</button>' : '');
+        (v.courses.length > 4 ? '<button type="button" class="md-more" data-dp="open">+' + (v.courses.length - 4) + ' كمان</button>' : '');
     }
     return '<section class="md-card md-plan' + (late ? ' late' : '') + (v.ok ? ' ok' : '') + '" aria-label="خطتي اليوم">' + head + body + (reviewDue(now) ? reviewRow() : '') + '</section>';
   }

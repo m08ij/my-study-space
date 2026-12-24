@@ -335,11 +335,11 @@
     var a = sp.attendance && sp.attendance[name];
     if(a && (a.present || a.absent)) parts.push('الحضور (' + (a.present || 0) + ' حاضر / ' + (a.absent || 0) + ' غائب)');
     var g = (sp.grades || []).filter(function(x){ return x.name === name; })[0];
-    if(g && g.items && g.items.length) parts.push(g.items.length + ' علامة');
+    if(g && g.items && g.items.length) parts.push(window.nw(g.items.length, 'grade'));
     var ex = (sp.exams || []).filter(function(e){ return e.course === name; }).length;
-    if(ex) parts.push(ex + ' امتحان');
+    if(ex) parts.push(window.nw(ex, 'exam'));
     var tl = Object.keys(sp.timetable || {}).filter(function(k){ return sp.timetable[k] && sp.timetable[k].name === name; }).length;
-    if(tl) parts.push(tl + ' محاضرة من الجدول');
+    if(tl) parts.push(window.nw(tl, 'lec') + ' من الجدول');
     var course = (sp.courses || []).filter(function(x){ return x.name === name; })[0];
     var tk = (sp.tasks || []).filter(function(t){ return t.course === name; }).length;
     var kept = tk ? ' و' + tk + ' مهمة بتبقى بدون ربط بمادة' : '';
@@ -574,18 +574,18 @@
     var gOpts = [{ v: '', l: 'بدون علامة' }].concat(gradeKeys().map(function(k){ return { v: k, l: gradeLabelOf(k) + ' ' + (String(k).match(/\(.*\)/) || [''])[0] }; })).concat([{ v: 'wd', l: 'انسحبت منها' }]);
     var fields = [{ key: 'name', label: 'اسم الفصل اللي خلص' }], init = { name: sp.semName || (next && window.NextSem.prevName(next.name)) || 'الفصل ' + (sp.currentSemester || 1) };
     rows.forEach(function(r, i){ fields.push({ key: 'g' + i, label: r.name, type: 'select', options: gOpts }); init['g' + i] = r.grade; });
-    var nEx = (sp.exams || []).filter(function(e){ return e && e.date && e.date >= (window.today ? window.today() : '9'); }).length;
+    var nEx = (sp.exams || []).filter(function(e){ return e && e.date && !window.examOver(e); }).length;
     window.showModal(next ? '🎓 خلّصت الفصل؟ راجع علاماتك النهائية' : '📦 إغلاق الفصل', fields, init, function(data){
       var nm = String(data.name || '').trim(); if(!nm){ toast('أدخل اسماً للفصل', 'warn'); return false; }
       rows.forEach(function(r, i){ var v = data['g' + i]; if(v === undefined) return; r.wd = v === 'wd'; r.grade = r.wd ? '' : v; });
       var g = gpaOf(rows), withG = rows.filter(function(r){ return r.grade; }).length;
-      var msg = 'إغلاق «' + nm + '» (' + rows.length + ' مادة، ' + rows.reduce(function(s, r){ return s + r.hours; }, 0) + ' ساعة): ' + rows.map(function(r){ return r.name + (r.grade ? ' (' + gradeLabelOf(r.grade) + ')' : r.wd ? ' (انسحاب)' : ''); }).join('، ') + '.\n' +
+      var msg = 'إغلاق «' + nm + '» (' + window.nw(rows.length, 'course') + '، ' + rows.reduce(function(s, r){ return s + r.hours; }, 0) + ' ساعة): ' + rows.map(function(r){ return r.name + (r.grade ? ' (' + gradeLabelOf(r.grade) + ')' : r.wd ? ' (انسحاب)' : ''); }).join('، ') + '.\n' +
         'بتنحفظ بالأرشيف وبتتعلّم منجزة' + (withG ? ' (المواد اللي إلها علامات بتدخل المعدل التراكمي' + (g !== null ? '، معدل الفصل ' + g.toFixed(2) : '') + ')' : '') + '، وبتنحذف من موادي والحضور والجدول والعلامات وامتحاناتها. مهامك بتبقى. بتقدر تتراجع 15 ثانية.';
       var bad = rows.filter(function(r){ return isFail(r) || r.wd; }).length; if(bad) msg += '\n' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة.';
       if(nEx) msg += '\n⚠️ لسا عندك ' + (nEx === 1 ? 'امتحان' : nEx === 2 ? 'امتحانين' : nEx + ' امتحانات') + ' جاي!';
       if(next) msg = (nEx ? '⚠️ لسا عندك ' + (nEx === 1 ? 'امتحان جاي' : nEx === 2 ? 'امتحانين جايين' : nEx + ' امتحانات جاية') + ' بهالفصل!\n\n' : '') +
-        '• بيتأرشف «' + nm + '»: ' + rows.length + ' مواد' + (g !== null ? '، معدله ' + g.toFixed(2) : '') + (bad ? '\n• ' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة' : '') +
-        '\n• بيبلّش «' + next.name + '»: ' + next.courses.length + ' مواد و' + Object.keys(next.timetable || {}).length + ' محاضرة\n• الحضور والعلامات بيبلّشوا من جديد، ومهامك بتبقى\n\nبتقدر تتراجع 15 ثانية، وبعدها من الإعدادات ← استرجاع نسخة سابقة.';
+        '• بيتأرشف «' + nm + '»: ' + window.nw(rows.length, 'course') + (g !== null ? '، معدله ' + g.toFixed(2) : '') + (bad ? '\n• ' + (bad === 1 ? 'مادة وحدة' : bad === 2 ? 'مادتين' : bad + ' مواد') + ' رسوب/انسحاب: ما بتتعلّم منجزة' : '') +
+        '\n• بيبلّش «' + next.name + '»: ' + window.nw(next.courses.length, 'course') + ' و' + window.nw(Object.keys(next.timetable || {}).length, 'lec') + '\n• الحضور والعلامات بيبلّشوا من جديد، ومهامك بتبقى\n\nبتقدر تتراجع 15 ثانية، وبعدها من الإعدادات ← استرجاع نسخة سابقة.';
       setTimeout(function(){ window.customConfirm(msg, function(){ doCloseSemester(nm, rows, g, next); }, { title: next ? 'الانتقال للفصل الجاي' : 'إغلاق الفصل', icon: next ? '🎓' : '📦', okLabel: next ? 'انقلني' : 'أغلق الفصل', danger: false }); }, 60);
       return true;
     }, null, { saveLabel: 'متابعة' });
@@ -596,11 +596,11 @@
     var sp = space(); if(!sp.timetable) sp.timetable = {};
     next.courses.forEach(function(c){ window.addCourseEverywhere(c.name, c.code, c.hours, { silent: true, noPrompt: true }); });
     Object.keys(next.timetable || {}).forEach(function(k){ if(!sp.timetable[k]) sp.timetable[k] = JSON.parse(JSON.stringify(next.timetable[k])); });
-    sp.semName = next.name || ''; sp.semesterStart = next.start || ''; delete sp.nextSem;
+    sp.semName = next.name || ''; sp.semesterStart = next.start || ''; sp.semesterEnd = ''; delete sp.nextSem;
   }
   function doCloseSemester(name, rows, gpa, next){
     var sp = space(), cp = function(x){ return JSON.parse(JSON.stringify(x === undefined ? null : x)); };
-    var KEYS = ['courses', 'attendance', 'grades', 'timetable', 'exams', 'tasks', 'completedCourses', 'courseResults', 'semesterArchive', 'currentSemester', 'nextSem', 'semesterStart', 'semName'];
+    var KEYS = ['courses', 'attendance', 'grades', 'timetable', 'exams', 'tasks', 'completedCourses', 'courseResults', 'semesterArchive', 'currentSemester', 'nextSem', 'semesterStart', 'semesterEnd', 'semName'];
     if(next) next = cp(next);
     if(window.saveRestorePoint) window.saveRestorePoint('semester');   /* بعد الـ15 ثانية: من الإعدادات ← استرجاع نسخة سابقة */
     var snap = { sp: {}, gpaRows: cp(window.gpaRows), notes: (window.notes || []).map(function(n){ return n ? n.course : null; }), nNotes: (window.notes || []).length };
@@ -613,7 +613,7 @@
       window.removeCourseEverywhere(r.name, { noUndo: true, silent: true });
     });
     sp.currentSemester = Math.min(10, (sp.currentSemester || 1) + 1);
-    if(next) applyNextSem(next); else { sp.semName = ''; sp.semesterStart = ''; }
+    if(next) applyNextSem(next); else { sp.semName = ''; sp.semesterStart = ''; sp.semesterEnd = ''; }
     save(); syncAllUI();
     if(next && window.FocusUI && window.FocusUI.go) window.FocusUI.go('timetable');
     if(next && window.celebrate) window.celebrate(3);
@@ -623,7 +623,7 @@
       if((window.notes || []).length === snap.nNotes){ window.notes.forEach(function(n, i){ if(n) n.course = snap.notes[i] || ''; }); if(window.S) window.S.set('notes', window.notes); }
       save(); syncAllUI(); toast('↩️ رجع الفصل كما كان', 'success', 2200);
     };
-    if(window.toastUndo) window.toastUndo(next ? '🎓 أُغلق «' + name + '» وبلّش «' + next.name + '» — بالتوفيق!' : '📦 أُغلق «' + name + '» — ' + rows.length + ' مواد بالأرشيف', undo, 15000); else toast('📦 أُغلق «' + name + '»', 'success', 2500);
+    if(window.toastUndo) window.toastUndo(next ? '🎓 أُغلق «' + name + '» وبلّش «' + next.name + '» — بالتوفيق!' : '📦 أُغلق «' + name + '» — ' + window.nw(rows.length, 'course') + ' بالأرشيف', undo, 15000); else toast('📦 أُغلق «' + name + '»', 'success', 2500);
   }
   window.openSemesterArchive = function(){
     var list = window.semesterArchive();

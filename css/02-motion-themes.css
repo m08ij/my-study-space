@@ -4,18 +4,6 @@
 
 
 
-.btn{
-  transition: transform var(--dur-2) cubic-bezier(.34,1.56,.64,1),
-              box-shadow var(--dur-2) ease,
-              background var(--dur-2) ease;
-}
-.btn:hover{
-  transform: translateY(-2px);
-}
-.btn:active{
-  transform: translateY(0) scale(.96);
-  transition-duration: .08s;
-}
 
 .chip{
   transition: transform var(--dur-2) ease, background var(--dur-2) ease, border-color var(--dur-2) ease;
@@ -28,14 +16,8 @@
 }
 
 
-.nav-item:hover{
-  transform: translateX(-4px);
-}
 
 
-.modal-backdrop.show .modal{
-  animation: uiModalIn .3s var(--ease);
-}
 @keyframes uiModalIn{
   from{opacity:0;transform:translateY(20px) scale(.94)}
   to{opacity:1;transform:translateY(0) scale(1)}
@@ -129,7 +111,7 @@
 
 
 
-@media(max-width:900px){.toast-container{bottom:84px}}
+@media(max-width:900px){}
 
 
 
@@ -158,7 +140,6 @@ body{transition:background-color var(--dur-3) ease,color var(--dur-3) ease}
 
 
 .bn-item:active,.tt-chip:active,button.badge[data-goto-tab]:active,.fab-action:active,.card-action:active{transform:scale(.94)}
-.settings-item:active{transform:scale(.98)}
 .theme-swatch:active{transform:scale(.97)}
 .theme-swatch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 

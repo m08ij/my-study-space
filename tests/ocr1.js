@@ -54,7 +54,7 @@ const SVC = [
   o.C_r3MissingEnd = r3.querySelector('[data-field="timeTo"]').value === '' && r3.classList.contains('ocr-review') && !r3.classList.contains('ready') && r3.querySelector('.stt-room-input').value === 'عن بعد';
   o.C_r4ZeroDuration = r4.querySelector('[data-field="timeTo"]').value === '' && r4.classList.contains('ocr-review') && /وقت النهاية/.test(r4.querySelector('.stt-ocr-note').textContent);
   o.C_highHasNoWarning = r1.classList.contains('ocr-high') && !/⚠|تأكّد/.test(r1.querySelector('.stt-ocr-note').textContent);
-  o.C_summaryToast = toasts.some(m => /قرأت 4 مادة/.test(m) && /2 تحتاج مراجعة/.test(m));
+  o.C_summaryToast = toasts.some(m => /قرأت 4 مواد/.test(m) && /2 تحتاج مراجعة/.test(m));
   o.C_overlayClosed = !Q('.ocri-overlay');
   o.C_statsUpdated = Q('[data-stat="rows"]').textContent === '3' && /3/.test(Q('[data-action="save"]').textContent);   /* اليدوي + r1 + r2 جاهزة */
 
@@ -106,7 +106,7 @@ const SVC = [
   /* ===== من صفحة الجدول: اختر صورة ← تفتح النافذة معبّأة ===== */
   mode = 'ok'; w.switchTab('timetable'); await sl(400);
   const ob = Q('#fxMain [data-fx="ocr"]'); o.H_pageButton = !!ob;
-  if (ob) { ob.click(); await sl(30); await upload('image/png'); await sl(250); o.H_resultDialog = !!Q('.ocri-result') && QA('.ocri-rs').length === 4 && /قرأت 4 مادة/.test(Q('.ocri-result').textContent); const go = Q('.ocri-result .ocri-btn:not(.ghost)'); if (go) go.click(); await sl(150); }
+  if (ob) { ob.click(); await sl(30); await upload('image/png'); await sl(250); o.H_resultDialog = !!Q('.ocri-result') && QA('.ocri-rs').length === 4 && /قرأت 4 مواد/.test(Q('.ocri-result').textContent); const go = Q('.ocri-result .ocri-btn:not(.ghost)'); if (go) go.click(); await sl(150); }
   o.H_opensFilled = !!Q('.stt-modal') && QA('.stt-row').length >= 4 && QA('.stt-name').some(i => i.value === 'تفاضل وتكامل (1)');
   o.H_manualButtonStillThere = !!Q('#fxMain [data-fx="addclass"]');
   document_cleanup();

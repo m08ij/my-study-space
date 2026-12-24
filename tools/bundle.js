@@ -23,6 +23,9 @@ try{ csso = require(path.join(__dirname, 'node_modules', 'csso')); }catch(e){ co
   /* ميزات بتتحمّل عند أول استعمال (core.js window.withModule): خارج الحزمة، مصغّرة بمكانها، وتضل بقائمة الـSW للأوفلاين */
   const LAZY_MODULES = ['ics-import.js', 'share.js', 'campus-map.js'];
   const bn = f => f.split('/').pop();   /* السكربتات صارت بمجلد js/ */
+  /* (190) اسم غير معرّف = زر بيموت بصمت (زي أزرار الإعدادات بـ189): بنوقف البناء */
+  let undef = null; try{ undef = require('./undef-check.js'); }catch(e){ console.warn('⚠ acorn غير مثبّتة: بدون فحص الأسماء'); }
+  if(undef){ const u = undef.scan(files.filter(f => !/^vendor-/.test(bn(f)) && fs.existsSync(path.join(root, f))).map(f => path.join(root, f))); if(u.length) die('أسماء غير معرّفة: ' + u.join('، ')); }
   const lazy = files.filter(f => /^vendor-/.test(bn(f)) || LAZY_MODULES.indexOf(bn(f)) > -1); files.splice(0, files.length, ...files.filter(f => lazy.indexOf(f) < 0));
   for(const f of lazy.filter(x => !/^vendor-/.test(bn(x)))){
     const p = path.join(root, f); if(!fs.existsSync(p)) die('ملف مؤجَّل مفقود: ' + f);

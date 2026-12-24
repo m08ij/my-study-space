@@ -2,14 +2,14 @@
 const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const o = {};
-  const now = new Date(), mins = Math.max(15, Math.min(1385, now.getHours() * 60 + now.getMinutes())), pad = n => ('0' + n).slice(-2), hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  const now = new Date(), mins = Math.max(10, Math.min(1385, now.getHours() * 60 + now.getMinutes())), pad = n => ('0' + n).slice(-2), hm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
   const DE = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], day = DE[now.getDay()];
   const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const space = { profile: { name: 'م' }, courses: [{ id: 'c1', name: 'دوائر', code: 'EE1', hours: 3 }, { id: 'c2', name: 'برمجة', code: 'CS1', hours: 3 }],
     timetable: {}, attendance: { 'دوائر': { present: 2, absent: 0 }, 'برمجة': { present: 0, absent: 0 } }, grades: {}, exams: [], decks: [],
     tasks: [{ id: 't1', title: 'واجب اليوم', due: ymd(now), course: 'دوائر' }, { id: 't2', title: 'متأخرة قديمة', due: '2020-01-01' }, { id: 't3', title: 'بعدين', due: ymd(tomorrow) }, { id: 't4', title: 'منجزة', due: ymd(now), done: true }] };
-  space.timetable[day + '-' + hm(mins - 10)] = { name: 'دوائر', room: 'ح.ب 104', end: hm(mins + 50) };
+  space.timetable[day + '-' + hm(mins - 10)] = { name: 'دوائر', room: 'ح.ب 104', end: hm(mins + 54) };   /* حتى 23:59 */
   const { w, errs } = boot({ welcomeDone: 'true', ss_onboarding_done_v1: 'true', space: JSON.stringify(space) });
   await sl(900);
   const D = w.document, Q = s => D.querySelector(s), QA = s => [...D.querySelectorAll(s)];

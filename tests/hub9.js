@@ -43,6 +43,7 @@ setTimeout(async()=>{ const w=dom.window,o={}; const d=w.document; const sl=ms=>
  Q('#welcomeHave').focus(); const tab=new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}); Q('#welcomeHave').dispatchEvent(tab); o.W_trapFwd = d.activeElement===Q('#welcomeName')&&tab.defaultPrevented;
  Q('#welcomeName').focus(); const stab=new w.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}); Q('#welcomeName').dispatchEvent(stab); o.W_trapBack = d.activeElement===Q('#welcomeHave');
  /* بيانات موجودة قبل الدخول لا تُمسح */
+ w.localStorage.setItem('ss_onboarding_done_v1','true');   /* الجولة إلها فحصها بـaccount1؛ هون بنفحص الترحيب والنوافذ */
  const coursesBefore=w.space.courses.length; w.space.tasks=[{id:'t1',title:'مهمة قديمة',type:'task',course:'',due:'',done:false}]; w.saveSpace();
  /* Enter + نقر مزدوج = تنفيذ واحد */
  Q('#welcomeName').value='  أحمد  '; const saves0=0; const sp0=JSON.stringify(w.space.tasks);

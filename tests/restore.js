@@ -29,7 +29,7 @@ setTimeout(async()=>{ const w=dom.window,o={}; const sl=ms=>new Promise(r=>setTi
  conf=true; await pick(JSON.stringify({space:{courses:[{id:'x',name:'مستورد',code:'1',hours:3}],tasks:[]},notes:[]})); 
  o.restoredApplied = w.space.courses.some(c=>c.name==='مستورد') && !w.space.courses.some(c=>c.name==='حالية');
  const pre=JSON.parse(w.localStorage.getItem('ss_pre_restore_backup')||'null'); o.preBackupHasOld = !!pre && pre.snapshot.space.courses.some(c=>c.name==='حالية');
- o.confirmShowedCounts = /1 مادة/.test(confMsgs[0]||'');
+ o.confirmShowedCounts = /مادة، /.test(confMsgs[0]||'');
  w.refreshRestorePrevBtn(); o.btnShownAfter = w.document.getElementById('restorePrevBtn').style.display==='';
  let cb,fields; w.showModal=function(t,f,v,c){fields=f;cb=c;}; w.restorePreviousBackup();
  o.optionsCount = fields[0].options.length;

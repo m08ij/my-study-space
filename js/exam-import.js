@@ -156,7 +156,7 @@
       if(W.saveSpace) W.saveSpace();
       if(W.FocusUI && W.FocusUI.render) W.FocusUI.render(false);
       close();
-      var msg = []; if(n.added) msg.push('انضاف ' + n.added + ' امتحان'); if(n.updated) msg.push('تحدّث ' + n.updated); if(n.grades) msg.push(n.grades + ' علامة');
+      var msg = []; if(n.added) msg.push('انضاف ' + W.nw(n.added, 'exam')); if(n.updated) msg.push('تحدّث ' + n.updated); if(n.grades) msg.push(n.grades + ' علامة');
       if(W.toast) W.toast('✅ ' + (msg.join(' · ') || 'ما تغيّر إشي'), 'success', 3500);
     });
   }
@@ -166,5 +166,11 @@
     W.OcrImport.ask(PROMPT, SCHEMA, function(replies){ review(plan(parse(replies), W.space)); }, camera);
   }
 
-  W.ExamImport = { start: start, parse: parse, plan: plan, apply: apply, review: review, matchCourse: matchCourse, examType: examType, typeLabel: typeLabel, norm: norm, normDate: normDate, PROMPT: PROMPT, SCHEMA: SCHEMA };
+  /* (190) صور جاهزة (مشاركة/لصق/إفلات) بدون نافذة اختيار */
+  function fromFiles(files){
+    var O = W.OcrImport; if(!O || !O.askFiles) return;
+    O.gate(function(){ O.askFiles(files, PROMPT, SCHEMA, function(replies){ review(plan(parse(replies), W.space)); }); });
+  }
+
+  W.ExamImport = { start: start, fromFiles: fromFiles, parse: parse, plan: plan, apply: apply, review: review, matchCourse: matchCourse, examType: examType, typeLabel: typeLabel, norm: norm, normDate: normDate, PROMPT: PROMPT, SCHEMA: SCHEMA };
 })();

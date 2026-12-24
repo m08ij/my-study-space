@@ -27,7 +27,7 @@
   };
   /* رقم الإصدار: يجب أن يطابق BUILD في سكربت الحماية داخل index.html وCACHE_NAME في sw.js (اتركه متزامناً عند كل إصدار) */
   window.NAV_SVG = {"dashboard":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1.5\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1.5\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1.5\"/></svg>","timetable":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4\"/></svg>","courses":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/></svg>","tasks":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6h11M9 12h11M9 18h11\"/><path d=\"M3.5 6l1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8\"/></svg>","exams":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3h12M6 21h12M7 3v3.5c0 1.6 1 2.6 2.2 3.5L12 12l-2.8 2c-1.2.9-2.2 1.9-2.2 3.5V21M17 3v3.5c0 1.6-1 2.6-2.2 3.5L12 12l2.8 2c1.2.9 2.2 1.9 2.2 3.5V21\"/></svg>","attendance":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.3l2.8 2.8L16.3 9.5\"/></svg>","timer":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"13.5\" r=\"8\"/><path d=\"M12 9v4.5l3 1.8M9.5 2.5h5\"/></svg>","gradecalc":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>","budget":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 7.5A2.5 2.5 0 0 1 5.5 5H19v14H5.5A2.5 2.5 0 0 1 3 16.5v-9z\"/><path d=\"M16 12h5v4h-5a2 2 0 0 1 0-4z\"/></svg>","plan":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14\"/></svg>","hulinks":"<svg class=\"ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 9l10-5 10 5-10 5-10-5z\"/><path d=\"M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9v6\"/></svg>"};
-window.APP_BUILD = '189';
+window.APP_BUILD = '190';
 
   /* ============ Global State ============ */
   window.space = null;
@@ -39,6 +39,11 @@ window.APP_BUILD = '189';
     var v = parseInt(sp.schemaVersion, 10) || 0;
     if(v > window.SCHEMA_VERSION){ window.schemaFuture = true; return sp; }
     for(; v < window.SCHEMA_VERSION; v++){ if(typeof MIGRATIONS[v] === 'function'){ try{ MIGRATIONS[v](sp); }catch(e){ console.error('migrate v' + v, e); } } }
+    /* (190) خانة فاضية (null) وسط القائمة كانت توقف رسم صفحة «اليوم» كلها */
+    ['courses', 'tasks', 'exams', 'budget'].forEach(function(k){ if(Array.isArray(sp[k]) && sp[k].some(function(x){ return !x || typeof x !== 'object'; })) sp[k] = sp[k].filter(function(x){ return x && typeof x === 'object'; }); });
+    /* خطة مادة ناقصة (بلا أسابيع) كانت تمنع فتح المادة */
+    (Array.isArray(sp.courses) ? sp.courses : []).forEach(function(c){ var y = c.syllabus; if(!y || typeof y !== 'object') return;
+      y.weeks = (Array.isArray(y.weeks) ? y.weeks : []).filter(function(w){ return w && Array.isArray(w.topics) && w.topics.length; }); ['grading', 'references'].forEach(function(k){ if(!Array.isArray(y[k])) y[k] = []; }); ['textbook', 'attendance'].forEach(function(k){ if(!y[k] || typeof y[k] !== 'object') y[k] = {}; }); });
     sp.schemaVersion = window.SCHEMA_VERSION; return sp;
   };
   window.notes = [];
@@ -59,6 +64,16 @@ window.APP_BUILD = '189';
   window.bootSyncing = true;
 
   /* ============ HTML Escape ============ */
+  /* (190) صيغة العدد بالعربي: nw(2,'day') = «يومين»، 5 = «5 أيام»، 13 = «13 يوم» */
+  var NW = { day:['يوم','يومين','أيام','يوم'], hour:['ساعة','ساعتين','ساعات','ساعة'], min:['دقيقة','دقيقتين','دقايق','دقيقة'], task:['مهمة','مهمتين','مهام','مهمة'], exam:['امتحان','امتحانين','امتحانات','امتحان'],
+    grade:['علامة','علامتين','علامات','علامة'], note:['ملاحظة','ملاحظتين','ملاحظات','ملاحظة'], course:['مادة','مادتين','مواد','مادة'], lec:['محاضرة','محاضرتين','محاضرات','محاضرة'], late:['مهمة متأخرة','مهمتين متأخرات','مهام متأخرة','مهمة متأخرة'], week:['أسبوع','أسبوعين','أسابيع','أسبوع'], abs:['غياب واحد','غيابين','غيابات','غياب'] };
+  /* (190) خلص الامتحان؟ يوم قبل، أو اليوم ومرّت ساعة على بدايته (ساعة سماح: لو متأخر بتضل القاعة قدامك). بلا وقت = لآخر اليوم */
+  window.examOver = function(e, now){
+    var n = now || new Date(), p2 = function(x){ return ('0' + x).slice(-2); }, t = n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()), d = String((e && e.date) || '');
+    if(d !== t) return d < t;
+    var m = /^(\d{1,2}):(\d{2})/.exec(String(e.time || '')); return !!m && n.getHours() * 60 + n.getMinutes() >= +m[1] * 60 + +m[2] + 60;
+  };
+  window.nw = function(n, k){ var f = NW[k], v = +n || 0, r = v % 100; if(!f) return String(n); return v === 1 ? f[0] : v === 2 ? f[1] : n + ' ' + (r >= 3 && r <= 10 ? f[2] : f[3]); };
   window.esc = function(s){
     if(s === null || s === undefined) return '';
     return String(s)

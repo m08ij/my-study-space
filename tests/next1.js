@@ -26,7 +26,7 @@ const base={profile:{name:'س'},courses:[],tasks:[],exams:[],attendance:{},grade
  /* النقل: A نجح (A) وبدّه يعيده، B راسب، C انسحاب */
  undoFn=null; w.closeSemester(); await sl(250); o.T_prefilled=Q('#mf_g0').value==='A (90-100)'; Q('#mf_name').value='الأول'; Q('#mf_g1').value='F (0-44)'; Q('#mf_g2').value='wd'; const snap=cur(), nx=JSON.stringify(sp().nextSem); Q('#mSave').click(); await sl(250);
  o.N_prev=N.prevName('الفصل الثاني 2026/2027')==='الفصل الأول 2026/2027'&&N.prevName('الفصل الأول 2027/2028')==='الفصل الثاني 2026/2027'&&N.prevName('x')==='';
- o.T_warns=/لسا عندك امتحان جاي/.test(msg)&&/«الثاني»: 3 مواد و4 محاضرة/.test(msg)&&/مادتين رسوب/.test(msg);
+ o.T_warns=/لسا عندك امتحان جاي/.test(msg)&&/«الثاني»: 3 مواد و4 محاضرات/.test(msg)&&/مادتين رسوب/.test(msg);
  o.T_archived=w.semesterArchive()[0].name==='الأول'&&w.semesterArchive()[0].courses.length===3;
  o.T_newCourses=sp().courses.map(c=>c.name).sort().join()===[A2,B2,A].sort().join()&&sp().courses.every(c=>!c.completed);
  o.T_newTimetable=Object.keys(sp().timetable).length===4&&sp().timetable['Tue-09:00'].name===A2; o.T_fresh=Object.values(sp().attendance).every(a=>!a.present&&!a.absent)&&sp().grades.length===3&&sp().grades.every(g=>!g.items.length);

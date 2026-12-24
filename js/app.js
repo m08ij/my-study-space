@@ -84,8 +84,8 @@
     window.updateTimerUI();
   };
 
-  window.completeSession = function(){
-    window.stopTimer();
+  /* رنّة قصيرة لنهاية الجلسة (المؤقت القديم وشاشة الدراسة) */
+  window.chime = function(){
     try{
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if(Ctx){
@@ -94,8 +94,12 @@
         g.gain.setValueAtTime(0.2, ctx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
         o.start(); o.stop(ctx.currentTime + 1.2);
+        o.onended = function(){ try{ ctx.close(); }catch(e){} };
       }
     }catch(e){}
+  };
+  window.completeSession = function(){
+    window.stopTimer(); window.chime();
     if(window.ts.mode === 'focus'){
       window.ts.sessions++;
       window.ts.focusMin += window.timerSettings.focus;
@@ -398,7 +402,7 @@
   /* حالة المزامنة بصيغة مقروءة (للأيقونة العلوية ونافذة الرمز): لا تغيّر آلية المزامنة، تقرأ المؤشرات الموجودة فقط */
   function agoText(ms){
     var m = Math.floor(ms / 60000);
-    return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.floor(m / 60) + ' س' : 'قبل ' + Math.floor(m / 1440) + ' يوم';
+    return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + m + ' د' : m < 1440 ? 'قبل ' + Math.floor(m / 60) + ' س' : 'قبل ' + window.nw(Math.floor(m / 1440), 'day');
   }
   window.getSyncStatus = function(){
     var last = metaGet('ss_cloud_ver'), ago = (typeof last === 'number' && last > 0) ? ' · آخر مزامنة ' + agoText(Math.max(0, Date.now() - last)) : '';
@@ -647,7 +651,7 @@
       courses: courses.length, tasks: tasks.length, exams: exams.length, notes: Array.isArray(data.notes) ? data.notes.length : 0,
       lectures: ttKeys.length, savedAt: data.savedAt || '' } };
   };
-  function backupLine(s){ return s.courses + ' مادة، ' + s.tasks + ' مهمة، ' + s.exams + ' امتحان، ' + s.notes + ' ملاحظة، ' + s.lectures + ' محاضرة'; }
+  function backupLine(s){ return window.nw(s.courses, 'course') + '، ' + window.nw(s.tasks, 'task') + '، ' + window.nw(s.exams, 'exam') + '، ' + window.nw(s.notes, 'note') + '، ' + window.nw(s.lectures, 'lec'); }
 
   window.restoreFromFile = function(){
     var input = document.createElement('input');
@@ -699,9 +703,9 @@
     var list = [], c = metaGet('ss_conflict_backup'), p = metaGet('ss_pre_restore_backup');
     function fmt(iso){ try{ return new Date(iso).toLocaleString('ar-JO'); }catch(e){ return iso; } }
     function cnt(s){ return s && s.space && Array.isArray(s.space.courses) ? s.space.courses.length : 0; }
-    if(c && c.local) list.push({ v: 'cl', l: 'تعارض ' + fmt(c.at) + ' — نسخة هذا الجهاز (' + cnt(c.local) + ' مادة)', snap: c.local });
-    if(c && c.cloud) list.push({ v: 'cc', l: 'تعارض ' + fmt(c.at) + ' — نسخة السحابة (' + cnt(c.cloud) + ' مادة)', snap: c.cloud });
-    if(p && p.snapshot) list.push({ v: 'pr', l: (p.kind === 'cloud-apply' ? 'قبل استبدال بيانات الجهاز ببيانات السحابة ' : 'قبل استعادة ملف ') + fmt(p.at) + ' (' + cnt(p.snapshot) + ' مادة)', snap: p.snapshot });
+    if(c && c.local) list.push({ v: 'cl', l: 'تعارض ' + fmt(c.at) + ' — نسخة هذا الجهاز (' + window.nw(cnt(c.local), 'course') + ')', snap: c.local });
+    if(c && c.cloud) list.push({ v: 'cc', l: 'تعارض ' + fmt(c.at) + ' — نسخة السحابة (' + window.nw(cnt(c.cloud), 'course') + ')', snap: c.cloud });
+    if(p && p.snapshot) list.push({ v: 'pr', l: (p.kind === 'cloud-apply' ? 'قبل استبدال بيانات الجهاز ببيانات السحابة ' : 'قبل استعادة ملف ') + fmt(p.at) + ' (' + window.nw(cnt(p.snapshot), 'course') + ')', snap: p.snapshot });
     return list;
   }
   /* ===== نسخ تلقائية يومية على هذا الجهاز (IndexedDB «ss_snapshots») =====
@@ -759,7 +763,7 @@
   function dayLabel(d){ var p = String(d).split('-'), x = new Date(+p[0], +p[1] - 1, +p[2]); return (window.DAYS_AR || [])[x.getDay()] + ' ' + x.getDate() + '/' + (x.getMonth() + 1); }
   window.restorePreviousBackup = function(){
     function open(snaps){
-      var list = prevBackups().concat(snaps.map(function(x){ var s = x.sum || {}; return { v: 'as:' + x.d, d: x.d, l: '🗓️ نسخة تلقائية — ' + dayLabel(x.d) + ' (' + (s.courses || 0) + ' مادة، ' + (s.tasks || 0) + ' مهمة، ' + (s.exams || 0) + ' امتحان)' }; }));
+      var list = prevBackups().concat(snaps.map(function(x){ var s = x.sum || {}; return { v: 'as:' + x.d, d: x.d, l: '🗓️ نسخة تلقائية — ' + dayLabel(x.d) + ' (' + window.nw(s.courses || 0, 'course') + '، ' + window.nw(s.tasks || 0, 'task') + '، ' + window.nw(s.exams || 0, 'exam') + ')' }; }));
       if(!list.length){ window.toast('لا توجد نسخ سابقة', 'info', 2000); return; }
       window.showModal('استرجاع نسخة سابقة', [
         { key: 'v', label: 'اختر النسخة (بياناتك الحالية تُحفظ تلقائياً قبل الاسترجاع)', type: 'select', options: list.map(function(x){ return { v: x.v, l: x.l }; }) }
@@ -1189,8 +1193,8 @@
     });
   };
 
-  window.logStudySession = function(minutes){
-    var today = window.today();
+  window.logStudySession = function(minutes, day){
+    var today = day || window.today();   /* (190) day: جلسة خلصت مبارح والتطبيق مسكّر */
     var log = window.S.get('studyLog', {});
     if(!log || typeof log !== 'object') log = {};
     log[today] = (log[today] || 0) + minutes;

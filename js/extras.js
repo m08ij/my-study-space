@@ -273,6 +273,7 @@
       if(done){ if(window.celebrate) window.celebrate(2); toast('جاهز! يومك بلّش 🚀', 'success', 2600); }
     }
     function onKey(e){
+      if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || document.querySelector('.modal-backdrop')) return;   /* (190) بتكتب بنافذة فوق الجولة: الأزرار إلها */
       if(e.key === 'Escape') close(false);
       else if(e.key === 'ArrowLeft' || e.key === 'Enter'){ e.preventDefault(); next(); }
       else if(e.key === 'ArrowRight'){ e.preventDefault(); prev(); }

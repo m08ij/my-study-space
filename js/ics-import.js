@@ -335,7 +335,7 @@
       var course = r.match.course ? '📚 ' + esc(r.match.course) : (r.match.ambiguous ? '<span class="u-note">أكثر من مادة تطابق — بدون مادة</span>' : '<span class="u-note">بدون مادة (ما في تطابق موثوق)</span>');
       html += '<div class="ics-row' + (r.past ? ' past' : '') + (can ? '' : ' off') + '" data-i="' + r.i + '"><label class="ics-chk"><input type="checkbox" data-pick="' + r.i + '"' + (picks[r.i].on ? ' checked' : '') + (can ? '' : ' disabled') + ' aria-label="' + esc(ev.title) + '"></label>' +
         '<div class="ics-main"><div class="ics-title">' + esc(ev.title) + '</div>' +
-        '<div class="ics-meta"><span>📆 ' + esc(ev.date) + (ev.time ? ' · ⏰ <bdi dir="ltr">' + esc(ev.time) + '</bdi>' : ' · طوال اليوم') + (ev.span > 1 ? ' · ' + ev.span + ' أيام' : '') + (ev.recurring ? ' · 🔁' : '') + (r.past ? ' · منتهي' : '') + '</span><span>' + course + '</span></div>' + old + dupN +
+        '<div class="ics-meta"><span>📆 ' + esc(ev.date) + (ev.time ? ' · ⏰ <bdi dir="ltr">' + esc(ev.time) + '</bdi>' : ' · طوال اليوم') + (ev.span > 1 ? ' · ' + window.nw(ev.span, 'day') : '') + (ev.recurring ? ' · 🔁' : '') + (r.past ? ' · منتهي' : '') + '</span><span>' + course + '</span></div>' + old + dupN +
         (ev.notes.length ? '<div class="ics-old">' + ev.notes.map(esc).join(' · ') + '</div>' : '') + '</div>' +
         '<div class="ics-side"><span class="ics-chip ' + st[1] + '">' + st[0] + '</span>' + (r.status === 'changed' ? '' : '<select data-kind="' + r.i + '" aria-label="النوع"' + (can ? '' : ' disabled') + '><option value="assignment"' + (r.kind === 'assignment' ? ' selected' : '') + '>مهمة</option><option value="quiz"' + (r.kind === 'quiz' ? ' selected' : '') + '>كويز</option><option value="exam"' + (r.kind === 'exam' ? ' selected' : '') + '>امتحان</option></select>') + '</div></div>';
     });
@@ -369,7 +369,7 @@
     bd.querySelector('#icsNone').onclick = function(){ rows.forEach(function(r){ picks[r.i].on = false; var c = bd.querySelector('[data-pick="' + r.i + '"]'); if(c) c.checked = false; }); refresh(); };
     bd.querySelector('#icsGo').onclick = function(){
       var res = apply(rows, picks, slots, slotPicks); close(bd);
-      var parts = []; if(res.added.tasks) parts.push(res.added.tasks + ' مهمة'); if(res.added.exams) parts.push(res.added.exams + ' امتحان'); if(res.slots) parts.push(res.slots + ' محاضرة بالجدول'); if(res.updated) parts.push(res.updated + ' محدَّث');
+      var parts = []; if(res.added.tasks) parts.push(window.nw(res.added.tasks, 'task')); if(res.added.exams) parts.push(window.nw(res.added.exams, 'exam')); if(res.slots) parts.push(window.nw(res.slots, 'lec') + ' بالجدول'); if(res.updated) parts.push(res.updated + ' محدَّث');
       if(window.toast) window.toast(parts.length ? '✅ تم الاستيراد: ' + parts.join(' و') : 'ما تم استيراد شي', parts.length ? 'success' : 'info', 4000);
     };
     refresh();

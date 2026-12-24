@@ -194,7 +194,7 @@
     if(days > 10) return 'بعد ' + days + ' يوم';
     if(days === -1) return 'متأخرة يوم';
     if(days === -2) return 'متأخرة يومين';
-    return 'متأخرة ' + Math.abs(days) + ' يوم';
+    return 'متأخرة ' + window.nw(-days, 'day');
   }
   window.dueLabel = dueLabel;
   /* المتبقي للامتحان: أيام + (إن كان اليوم ووقته معروف) ساعات */
@@ -211,7 +211,7 @@
       }
       return { days: 0, label: 'اليوم', big: 'اليوم', past: false, urgent: true, today: true };
     }
-    return { days: days, label: dueLabel(days), big: days === 1 ? 'بكرة' : days + ' يوم', past: false, urgent: days <= 7 };
+    return { days: days, label: dueLabel(days), big: days === 1 ? 'بكرة' : window.nw(days, 'day'), past: false, urgent: days <= 7 };
   };
 
   /* ============================================================
@@ -289,9 +289,10 @@
   }
   function refreshTasks(){ saveSpace(); window.renderTasks(); window.renderDashboard(); }
 
-  window.addTask = function(){
+  window.addTask = function(pre){
+    pre = (pre && typeof pre.title === 'string') ? pre : {};   /* (190) نص مشارَك بيعبّي النموذج */
     var warned = null;
-    window.showModal('إضافة مهمة', taskFields(), {title:'', type:'task', course:'', due:'', priority:'normal', status:'todo', repeat:''}, function(data){
+    window.showModal('إضافة مهمة', taskFields(), {title:pre.title || '', type:'task', course:pre.course || '', due:pre.due || '', priority:'normal', status:'todo', repeat:''}, function(data){
       if(!String(data.title || '').trim()){ toast('أدخل عنوانًا', 'warn'); return false; }
       /* تاريخ ماضٍ: تنبيه مرة واحدة؛ الحفظ الثاني بنفس التاريخ يؤكد */
       if(data.due && data.due < today() && data.status !== 'done' && warned !== data.due){
@@ -355,7 +356,7 @@
     skipIds = skipIds || []; var t = window.pickNextTask(skipIds);
     if(!t){ toast(skipIds.length ? 'ما في مهام ثانية 🎉' : '🎉 ما عندك مهام مفتوحة!', 'success', 2500); return; }
     var d = t.due ? Math.round((new Date(t.due + 'T00:00:00') - new Date(window.today() + 'T00:00:00')) / 864e5) : null;
-    var when = d === null ? 'بدون موعد' : d < 0 ? 'متأخرة ' + (-d) + ' يوم' : d === 0 ? 'اليوم' : d === 1 ? 'بكرة' : 'بعد ' + d + ' يوم';
+    var when = d === null ? 'بدون موعد' : d < 0 ? 'متأخرة ' + window.nw(-d, 'day') : d === 0 ? 'اليوم' : d === 1 ? 'بكرة' : 'بعد ' + window.nw(d, 'day');
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show'; bd._trap = true;
     bd.innerHTML = '<div class="modal nt-modal" role="dialog" aria-modal="true" aria-label="المهمة التالية"><div class="nt-ic">🎯</div><h3>ابدأ بهاي</h3><div class="nt-title">' + esc(t.title) + '</div><div class="nt-meta">' + (t.course ? '📚 ' + esc(t.course) + ' · ' : '') + '📅 ' + when + (t.priority === 'high' ? ' · 🔺 مهمة' : '') + '</div>' +
@@ -696,7 +697,7 @@
     });
     return best;
   }
-  window.openUploadHub = function(preId){
+  window.openUploadHub = function(preId, preFiles){
     var courses = space().courses || [];
     if(!courses.length){ toast('أضف مادة أولاً، بعدين ارفع ملفاتها', 'info', 2500); return; }
     document.querySelectorAll('.modal-backdrop').forEach(function(m){ m.remove(); });
@@ -729,6 +730,12 @@
     }
     bd.querySelector('#uhClose').onclick = close;
     bd.onclick = function(e){ if(e.target === bd) close(); };
+    if(preFiles && preFiles.length){   /* (190) الملفات وصلت جاهزة: بس اختار المادة */
+      var g0 = cfGuessCourse(preFiles[0].name); if(g0) sel.value = g0;
+      drop.style.display = 'none';
+      var ub = document.createElement('button'); ub.type = 'button'; ub.id = 'uhSend'; ub.className = 'btn btn-sm btn-primary'; ub.textContent = 'ارفعها للمادة'; ub.onclick = function(){ send(sel.value, preFiles); };
+      var act = bd.querySelector('.modal-actions'); act.insertBefore(ub, act.firstChild);
+    }
     drop.addEventListener('click', function(){ inp.click(); });
     drop.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); inp.click(); } });
     inp.addEventListener('change', function(){ var a = Array.prototype.slice.call(inp.files || []); inp.value = ''; go(a); });
@@ -806,7 +813,7 @@
         }
       });
       saveSpace(); window.renderCourses(); window.renderDashboard();
-      toast('تم استيراد ' + count + ' مادة' + (locked ? ' — منها ' + locked + ' بمتطلب سابق ناقص (🔒 بالخطة)' : ''), 'success', 3500);
+      toast('تم استيراد ' + window.nw(count, 'course') + (locked ? ' — منها ' + locked + ' بمتطلب سابق ناقص (🔒 بالخطة)' : ''), 'success', 3500);
       /* مواد لها ملفات قديمة محذوفة بنفس الكود: نسأل (بدون ربط تلقائي) */
       added.forEach(function(nc){ if(window.offerArchivedFiles) window.offerArchivedFiles(nc); });
       return true;

@@ -40,7 +40,7 @@ setTimeout(async()=>{ const w=dom.window,o={}; const d=w.document; const sl=ms=>
  toasts=[]; await pick(JSON.stringify({space:{courses:[{name:''}]}})); o.I_rejectBad = toasts.some(t=>/غير صالح/.test(t))&&msgs.length===0;
  toasts=[]; await pick('{',0); o.I_rejectCorrupt = toasts.some(t=>/تالف/.test(t));
  toasts=[]; await pick('{}',11*1024*1024); o.I_rejectBig = toasts.some(t=>/كبير/.test(t))&&msgs.length===0;
- conf=false; msgs=[]; await pick(JSON.stringify(Object.assign({},good,{version:12}))); o.I_confirmAsked = msgs.length===1&&/في الملف: 2 مادة، 1 مهمة، 1 امتحان، 1 ملاحظة، 1 محاضرة/.test(msgs[0].m)&&/عندك الآن: 1 مادة/.test(msgs[0].m)&&/أحدث/.test(msgs[0].m)&&msgs[0].op.danger===false&&msgs[0].op.title==='استعادة نسخة احتياطية';
+ conf=false; msgs=[]; await pick(JSON.stringify(Object.assign({},good,{version:12}))); o.I_confirmAsked = msgs.length===1&&/في الملف: مادتين، مهمة، امتحان، ملاحظة، محاضرة/.test(msgs[0].m)&&/عندك الآن: مادة/.test(msgs[0].m)&&/أحدث/.test(msgs[0].m)&&msgs[0].op.danger===false&&msgs[0].op.title==='استعادة نسخة احتياطية';
  o.I_cancelNoWrite = w.space.courses.some(c=>c.name==='حالية')&&!w.space.courses.some(c=>c.name==='م1')&&w.localStorage.getItem('ss_pre_restore_backup')===null;
  conf=true; await pick(JSON.stringify(good)); o.I_applied = w.space.courses.map(c=>c.name).sort().join()==='م1,م2'&&w.space.courses.map(c=>c.id).sort().join()==='a,b'&&w.space.tasks.length===1;
  const pre=JSON.parse(w.localStorage.getItem('ss_pre_restore_backup')||'null'); o.I_preBackup = !!pre&&pre.snapshot.space.courses.some(c=>c.name==='حالية');

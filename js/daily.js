@@ -277,7 +277,7 @@
       (sp().exams || []).forEach(function(e){
         if(e.course !== c.name || !e.date) return;
         var d = dayDiff(e.date, today); if(d < 0 || d > 30) return;
-        w += 30 / Math.max(1, d); if(cut === null || e.date < cut){ cut = e.date; reason = (e.name || 'امتحان') + ' ' + (d === 0 ? 'اليوم' : d === 1 ? 'بكرة' : 'بعد ' + d + ' يوم'); urgent = d <= 3; }
+        w += 30 / Math.max(1, d); if(cut === null || e.date < cut){ cut = e.date; reason = (e.name || 'امتحان') + ' ' + (d === 0 ? 'اليوم' : d === 1 ? 'بكرة' : 'بعد ' + window.nw(d, 'day')); urgent = d <= 3; }
       });
       var tk = (sp().tasks || []).filter(function(t){ return !t.done && t.course === c.name; });
       tk.forEach(function(t){ w += 1.5; if(t.due && dayDiff(t.due, today) <= 3) w += 1.5; });

@@ -3,7 +3,7 @@
    - الأصناف اللي بتنبنى ديناميكياً ('th-' + x) محمية: أي صنف بيبدأ ببادئة مكتوبة بالكود متبوعة بـ + بيضل.
    - @keyframes اللي ما عاد في إشي بيستعملها بتنحذف؛ @font-face و:root والعناصر (body, h1 …) بتضل. */
 const fs = require('fs'), path = require('path');
-const root = path.resolve(__dirname, '..'), dry = process.argv.includes('--dry');
+const root = path.resolve(__dirname, '..'), dry = !process.argv.includes('--write')   /* (190) الافتراضي تقرير فقط: بيعيد كتابة الملفات وبيمسح التعليقات — استعمل css-prune.js */;
 const srcFiles = fs.readdirSync(path.join(root, 'js')).filter(f => /\.js$/.test(f) && !/^vendor-/.test(f)).map(f => path.join(root, 'js', f)).concat([path.join(root, 'index.html'), path.join(root, 'sw.js')]);
 const SRC = srcFiles.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 /* كل الكلمات (حروف/أرقام/-/_) بالمصادر */

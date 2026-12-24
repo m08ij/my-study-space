@@ -1062,7 +1062,7 @@
       }catch(e){}
       var issues = stats.skipped.length + stats.incomplete.length + stats.unknownCodes.length;
       if(issues === 0){
-        var msg = '✅ ' + stats.courses + ' مادة · ' + stats.classes + ' محاضرة';
+        var msg = '✅ ' + window.nw(stats.courses, 'course') + ' · ' + window.nw(stats.classes, 'lec');
         if(stats.courses === 0 && stats.classes === 0) toast('لم تُضف أي شيء جديد', 'info', 3000);
         else toast(msg, 'success', 4000);
         close();
@@ -1099,7 +1099,7 @@
     body.style.cssText = 'padding:18px 22px;overflow-y:auto;max-height:65vh';
     var summary = '';
     if(stats.courses > 0) summary += '✅ ' + stats.courses + ' مادة جديدة\n';
-    if(stats.classes > 0) summary += '✅ ' + stats.classes + ' محاضرة\n';
+    if(stats.classes > 0) summary += '✅ ' + window.nw(stats.classes, 'lec') + '\n';
     if(stats.skipped.length) summary += '❌ ' + stats.skipped.length + ' تعارض\n';
     if(stats.incomplete.length) summary += '⚠️ ' + stats.incomplete.length + ' صف ناقص\n';
     if(stats.unknownCodes.length) summary += '⚠️ ' + stats.unknownCodes.length + ' كود غير معروف\n';

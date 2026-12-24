@@ -33,7 +33,7 @@
     out.tasks = (s.tasks || []).filter(function(x){ return x && !x.done; }).sort(function(a, b){ return String(a.due || '9') < String(b.due || '9') ? -1 : 1; }).slice(0, 40)
       .map(function(x){ return { id: x.id, t: x.title, due: x.due || undefined, c: x.course || undefined, hi: x.priority === 'high' || undefined }; });
     out.doneTasksRecent = (s.tasks || []).filter(function(x){ return x && x.done; }).slice(-8).map(function(x){ return x.title; });
-    out.exams = (s.exams || []).filter(function(x){ return x && x.date >= t; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; }).slice(0, 15).map(function(x){ return { id: x.id, n: x.name, c: x.course, d: x.date, tm: x.time || undefined, room: x.room || undefined }; });
+    out.exams = (s.exams || []).filter(function(x){ return x && x.date && !window.examOver(x); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; }).slice(0, 15).map(function(x){ return { id: x.id, n: x.name, c: x.course, d: x.date, tm: x.time || undefined, room: x.room || undefined }; });
     var mon = t.slice(0, 7), inc = 0, exp = 0; (s.budget || []).forEach(function(b){ if(b && String(b.date || '').slice(0, 7) === mon){ if(b.type === 'income') inc += +b.amount || 0; else exp += +b.amount || 0; } });
     if(inc || exp) out.budgetThisMonth = { income: inc, expense: exp };
     try{ if(W.DayPlan && W.DayPlan.streakInfo) out.streak = W.DayPlan.streakInfo(now).cur; }catch(e){}
@@ -101,7 +101,7 @@
     var E = el(); if(!E.sugg) return;
     var s = sp(), t = ymd(new Date()), list = [];
     var late = (s.tasks || []).some(function(x){ return x && !x.done && x.due && x.due < t; });
-    var ex = (s.exams || []).filter(function(x){ return x && x.date >= t; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0];
+    var ex = (s.exams || []).filter(function(x){ return x && x.date && !window.examOver(x); }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0];
     list.push('شو عندي اليوم؟', 'رتبلي أسبوعي');
     if(ex) list.push('اعملي خطة مراجعة لـ' + String(ex.name || 'الامتحان').slice(0, 30));
     if(late) list.push('عندي مهام متأخرة، رتّبلي أولوياتي');

@@ -23,7 +23,7 @@
   }
   /* الرموز المولّدة ما فيها I L O 0 1 أبداً — لو طلعوا، الأغلب قراءة غلط من الشاشة */
   function hint(c){ if(!c) return ''; if(/[^A-Z0-9]/.test(c)) return 'الرمز أحرف إنجليزية وأرقام بس.'; if(c.length < 6) return ''; if(/[ILO01]/.test(c)) return 'انتبه: رموزنا ما فيها O ولا 0 ولا I ولا L ولا 1. تأكد من هالحرف.'; if(c.length !== 6 && c.length !== 12) return 'الرمز عادةً 12 خانة (أو 6 للحسابات القديمة)، وإنت كاتب ' + c.length + '.'; return ''; }
-  function ago(v){ var t = Date.parse(v); if(isNaN(t)) return ''; var n = Math.floor((Date.now() - t) / 864e5); return n < 1 ? 'اليوم' : n === 1 ? 'مبارح' : n < 30 ? 'قبل ' + n + ' يوم' : new Date(t).toLocaleDateString('ar-JO-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function ago(v){ var t = Date.parse(v); if(isNaN(t)) return ''; var n = Math.floor((Date.now() - t) / 864e5); return n < 1 ? 'اليوم' : n === 1 ? 'مبارح' : n < 30 ? 'قبل ' + window.nw(n, 'day') : new Date(t).toLocaleDateString('ar-JO-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); }
   function cnt(n, one, two, many){ return n === 1 ? one : n === 2 ? two : n + ' ' + many; }
 
   function apply(code, row){

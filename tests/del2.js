@@ -21,7 +21,7 @@ setTimeout(async()=>{ const w=dom.window,o={}; const d=w.document; w.toast=()=>{
  w.addCourseEverywhere('م','111',3,{silent:true}); const sp=w.space;
  sp.attendance['م']={present:3,absent:2}; sp.grades.find(g=>g.name==='م').items.push({name:'q',score:1,weight:2}); sp.exams.push({id:'e',course:'م',name:'x',date:'2030-01-01'}); sp.timetable['Sun-08:00']={name:'م'}; sp.timetable['Mon-08:00']={name:'م'};
  let msg=null, run=null; w.customConfirm=(m,f)=>{msg=m;run=f;};
- w.confirmRemoveCourse('م'); await new Promise(r=>setTimeout(r,300)); o.msg=msg; o.listsAll=['3 حاضر','2 غائب','1 علامة','1 امتحان','2 محاضرة'].every(x=>msg.includes(x));
+ w.confirmRemoveCourse('م'); await new Promise(r=>setTimeout(r,300)); o.msg=msg; o.listsAll=['3 حاضر','2 غائب','علامة','امتحان','محاضرتين'].every(x=>msg.includes(x));
  o.notDeletedBeforeConfirm=sp.courses.some(c=>c.name==='م'); run(); o.deletedAfterConfirm=!sp.courses.some(c=>c.name==='م');
  w.addCourseEverywhere('نظيفة','222',3,{silent:true}); w.confirmRemoveCourse('نظيفة'); await new Promise(r=>setTimeout(r,300)); o.cleanMsg=msg; o.noExtraList=!msg.includes('سيُحذف معها');
  /* زر الحذف بورقة المادة (الواجهة الجديدة) يمر بنفس التأكيد */

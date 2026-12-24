@@ -88,10 +88,12 @@
     }
     lectures = lectures.filter(function(l){ return l.e > now.getTime(); }).sort(function(a, b){ return a.s - b.s; }).slice(0, 42);
     var today = ymd(now), due = (space.tasks || []).filter(function(t){ return t && !t.done && t.due && t.due <= today; });
-    var ex = (space.exams || []).filter(function(x){ return x && x.date && x.date >= today; }).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0], exam = null;
+    /* امتحان اليوم اللي مرّ على بدايته ساعة خلص (زي window.examOver؛ هون الملف بيشتغل بـNode كمان) */
+    function upc(x){ var m; return !!(x && x.date) && (x.date > today || (x.date === today && ((m = toMin(x.time || '')) === null || now.getHours() * 60 + now.getMinutes() < m + 60))); }
+    var ex = (space.exams || []).filter(upc).sort(function(a, b){ return a.date < b.date ? -1 : 1; })[0], exam = null;
     if(ex){ var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ex.date), tm = toMin(ex.time || ''); if(p) exam = { n: String(ex.name || 'امتحان').slice(0, 50), at: new Date(+p[1], +p[2] - 1, +p[3], tm === null ? 0 : Math.floor(tm / 60), tm === null ? 0 : tm % 60).getTime() }; }
     /* ودجت الامتحانات (حتى 5 قادمة) وودجت المهام (حتى 8 معلّقة: المتأخرة ثم الأقرب موعداً ثم بلا موعد) */
-    var exams = (space.exams || []).filter(function(x){ return x && x.date && x.date >= today; }).sort(function(a, b){ return a.date === b.date ? String(a.time || '').localeCompare(String(b.time || '')) : (a.date < b.date ? -1 : 1); }).slice(0, 5).map(function(x){
+    var exams = (space.exams || []).filter(upc).sort(function(a, b){ return a.date === b.date ? String(a.time || '').localeCompare(String(b.time || '')) : (a.date < b.date ? -1 : 1); }).slice(0, 5).map(function(x){
       var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.date), tm = toMin(x.time || ''); if(!p) return null;
       return { n: String(x.name || 'امتحان').slice(0, 50), c: String(x.course || '').slice(0, 40), at: new Date(+p[1], +p[2] - 1, +p[3], tm === null ? 0 : Math.floor(tm / 60), tm === null ? 0 : tm % 60).getTime() };
     }).filter(Boolean);
@@ -99,7 +101,8 @@
       return { i: String(t.id), t: String(t.title).slice(0, 60), c: String(t.course || '').slice(0, 40), d: String(t.due || '').slice(0, 10) };
     });
     var dp = null; if(typeof o.dayplan === 'function'){ try{ dp = o.dayplan(now); }catch(e){ dp = null; } }
-    return { v: 2, at: now.getTime(), exams: exams, tl: tl, dp: dp, lectures: lectures, tasks: { due: due.length, titles: due.slice(0, 3).map(function(t){ return String(t.title || '').slice(0, 50); }) }, exam: exam };
+    var ab = []; if(typeof o.absence === 'function'){ try{ ab = o.absence() || []; }catch(e){ ab = []; } }
+    return { v: 2, at: now.getTime(), ab: ab, exams: exams, tl: tl, dp: dp, lectures: lectures, tasks: { due: due.length, titles: due.slice(0, 3).map(function(t){ return String(t.title || '').slice(0, 50); }) }, exam: exam };
   }
   /* حضور سُجّل من الودجات (طابور من Java: [{n: اسم المادة, s: بداية المحاضرة}]) → ما نضيفه فعلاً لسجل الحضور. applied: مفاتيح سبق تطبيقها (حماية مزدوجة بجانب منع التكرار بالجهاز). */
   function attendItems(items, space, applied){
@@ -194,7 +197,7 @@
     if(!isNative()) return Promise.resolve({ native: false });
     var WB = plugin('WidgetBridge'); if(!WB) return Promise.resolve({ native: true, plugin: false });
     var entries = W.Schedule && W.Schedule.entries ? W.Schedule.entries() : [];
-    var data = widgetData({ now: new Date(), entries: entries, space: W.space || {}, helpers: widgetHelpers(), days: 14, dayplan: W.DayPlan ? W.DayPlan.widget : null });
+    var data = widgetData({ now: new Date(), entries: entries, space: W.space || {}, helpers: widgetHelpers(), days: 14, dayplan: W.DayPlan ? W.DayPlan.widget : null, absence: W.FocusUI && W.FocusUI.absWidget });
     return WB.update({ data: JSON.stringify(data) }).then(function(){ return { native: true, lectures: data.lectures.length }; }, function(e){ return { native: true, error: String(e && e.message || e) }; });
   }
   function openWidgetPicker(){
@@ -206,7 +209,7 @@
     box.appendChild(t('div', 'ocri-title', '📱 أضف ودجت للشاشة الرئيسية'));
     box.appendChild(t('div', 'ocri-sub', 'اختر الودجت وبيطلع لك طلب من أندرويد لإضافته. بتتحدّث تلقائياً من جدولك.'));
     var list = t('div', 'wg-list');
-    [['next', '⏭', 'محاضرتي', 'الجارية/الجاية بعدّاد حيّ + القاعة + زر «حضرت» كبير، وباقي محاضرات اليوم لما تكبّره (2×2)'], ['tasks', '✅', 'مهامي', 'أنجز المهمة بدائرة ○ من الشاشة الرئيسية، و«+» لمهمة جديدة (4×3)'], ['exams', '📝', 'امتحاناتي', 'الأقرب برقم كبير للأيام الباقية والباقي تحته (4×2)'], ['actions', '⚡', 'اختصارات', 'حضرت · مهمة جديدة · المساعد الذكي · الجدول (4×1)']].forEach(function(x){
+    [['next', '⏭', 'محاضرتي', 'الجارية/الجاية بعدّاد حيّ + القاعة + زر «حضرت» كبير، وباقي محاضرات اليوم لما تكبّره (2×2)'], ['tasks', '✅', 'مهامي', 'أنجز المهمة بدائرة ○ من الشاشة الرئيسية، و«+» لمهمة جديدة (4×3)'], ['exams', '📝', 'امتحاناتي', 'الأقرب برقم كبير للأيام الباقية والباقي تحته (4×2)'], ['absence', '🧮', 'غيابي', 'كم غياب ضايلك لكل مادة، والأخطر أول (4×2)'], ['actions', '⚡', 'اختصارات', 'حضرت · مهمة جديدة · المساعد الذكي · الجدول (4×1)']].forEach(function(x){
       var b = t('button', 'wg-opt'); b.type = 'button'; b.setAttribute('data-wg', x[0]);
       b.appendChild(t('span', 'wg-ic', x[1])); var tx = t('span', 'wg-tx'); tx.appendChild(t('b', null, x[2])); tx.appendChild(t('small', null, x[3])); b.appendChild(tx);
       b.addEventListener('click', function(){
@@ -218,6 +221,23 @@
       list.appendChild(b);
     });
     box.appendChild(list);
+    /* (190) أزرار الإعدادات السريعة: أندرويد 13+ بيطلب الإضافة مباشرة، والأقدم بنشرحله */
+    box.appendChild(t('div', 'ocri-sub', 'أو زر بالإعدادات السريعة (لما تسحب الشاشة من فوق):'));
+    var tl = t('div', 'wg-list');
+    [['focus', '⏱️', 'تركيز', 'كبسة بتبدأ جلسة، وبيبيّن كم ضايلها'], ['task', '✏️', 'مهمة جديدة', 'بيفتحلك إضافة مهمة على طول']].forEach(function(x){
+      var b = t('button', 'wg-opt'); b.type = 'button'; b.setAttribute('data-tile', x[0]);
+      b.appendChild(t('span', 'wg-ic', x[1])); var tx = t('span', 'wg-tx'); tx.appendChild(t('b', null, x[2])); tx.appendChild(t('small', null, x[3])); b.appendChild(tx);
+      b.addEventListener('click', function(){
+        function say(m, k){ if(W.toast) W.toast(m, k, 8000); }
+        Promise.resolve().then(function(){ return WB.addTile({ type: x[0] }); }).then(function(r){
+          ov.remove();
+          if(!r || !r.supported) say('اسحب الشاشة من فوق مرتين، اكبس ✎، واسحب زر «' + x[2] + '» لفوق.', 'info');
+          else if(r.added) say('زر «' + x[2] + '» صار بالإعدادات السريعة', 'success');
+        }, function(){ ov.remove(); say('هالزر بده آخر إصدار من التطبيق. حدّثه من الإعدادات ← التطبيق.', 'info'); });
+      });
+      tl.appendChild(b);
+    });
+    box.appendChild(tl);
     var cl = t('button', 'ocri-btn ghost', 'إغلاق'); cl.type = 'button'; cl.addEventListener('click', function(){ ov.remove(); });
     var row = t('div', 'ocri-actions'); row.appendChild(cl); box.appendChild(row);
     ov.addEventListener('click', function(e){ if(e.target === ov) ov.remove(); });
@@ -291,7 +311,7 @@
         var t = tasks.filter(function(x){ return x && String(x.id) === String(id); })[0];
         if(t && !t.done && typeof W.toggleTask === 'function'){ W.toggleTask(t.id); n++; }
       });
-      if(n && W.toast) W.toast('✅ أُنجزت من الودجت: ' + n + (n === 1 ? ' مهمة' : ' مهام'), 'success', 3500);
+      if(n && W.toast) W.toast('✅ أُنجزت من الودجت: ' + W.nw(n, 'task'), 'success', 3500);
       return { applied: n };
     }, function(){ return { error: true }; });
   }
@@ -310,6 +330,23 @@
       return { applied: n };
     }, function(){ return { error: true }; });
   }
+  /* (190، APK 2.3) اللي انبعث للتطبيق من زر «مشاركة» بتطبيق ثاني */
+  function pullShared(){
+    if(!isNative()) return Promise.resolve({ native: false });
+    var WB = plugin('WidgetBridge'); if(!WB || typeof WB.takeShared !== 'function' || !W.ShareIn) return Promise.resolve({ plugin: false });
+    return Promise.resolve().then(function(){ return WB.takeShared(); }).then(function(r){ if(r && (r.text || r.image)) W.ShareIn.deliver(r); return { got: !!(r && (r.text || r.image)) }; }, function(){ return { error: true }; });
+  }
+  /* (190) تنبيه واحد لنهاية جلسة التركيز اللي شغّلتها إنت، بيوصل والتطبيق مسكّر. at=0 بيلغيه */
+  var FOCUS_ID = 990002;
+  function focusAlarm(at, len){
+    if(!isNative()) return Promise.resolve(false);
+    try{ var FT = plugin('WidgetBridge'); if(FT && FT.focusTile) Promise.resolve(FT.focusTile({ end: at > Date.now() ? Math.round(at) : 0 })).catch(function(){}); }catch(e){}   /* مربع «تركيز» بالإعدادات السريعة؛ التطبيق الأقدم بيرفضها */
+    var LN = plugin('LocalNotifications'); if(!LN) return Promise.resolve(false);
+    return Promise.resolve(LN.cancel({ notifications: [{ id: FOCUS_ID }] })).catch(function(){}).then(function(){
+      if(!(at > Date.now() + 1000)) return false;
+      return LN.schedule({ notifications: [{ id: FOCUS_ID, title: 'خلصت جلسة التركيز', body: W.nw(len, 'min') + '. خذ استراحة قصيرة، وافتح مساحتي لتنحسبلك.', schedule: { at: new Date(at).toISOString(), allowWhileIdle: true }, smallIcon: 'ic_stat_icon' }] }).then(function(){ return true; });
+    }).catch(function(){ return false; });
+  }
   var permAsked = false, scheduling = false, again = false;
   function schedule(){
     if(!isNative()) return Promise.resolve({ native: false });
@@ -323,7 +360,7 @@
       if(!st || st.display !== 'granted') return { native: true, permission: st && st.display };
       return planAlarms().then(function(nativeDp){
         var items = buildPlan(nativeDp);
-        return LN.getPending().then(function(pend){ var list = (pend && pend.notifications) || []; return list.length ? LN.cancel({ notifications: list.map(function(n){ return { id: n.id }; }) }) : null; }).then(function(){
+        return LN.getPending().then(function(pend){ var list = ((pend && pend.notifications) || []).filter(function(n){ return +n.id !== FOCUS_ID; }); return list.length ? LN.cancel({ notifications: list.map(function(n){ return { id: n.id }; }) }) : null; }).then(function(){
           if(!items.length) return { native: true, scheduled: 0, planAlarms: nativeDp };
           return LN.schedule({ notifications: items.map(function(n){ return { id: n.id, title: n.title, body: n.body, schedule: { at: (n.at && n.at.toISOString) ? n.at.toISOString() : n.at, allowWhileIdle: true }, smallIcon: 'ic_stat_icon', extra: { key: n.key } }; }) }).then(function(){ return { native: true, scheduled: items.length, planAlarms: nativeDp }; });
         });
@@ -376,7 +413,7 @@
     if(!isNative()) return;
     d.documentElement.classList.add('native-app');
     patchDownloads();
-    pullAttendance().then(function(){ return pullTasks(); }).then(function(){ return pullPlan(); }).then(function(){ schedule(); pushWidget(); });
+    pullAttendance().then(function(){ return pullTasks(); }).then(function(){ return pullPlan(); }).then(function(){ schedule(); pushWidget(); pullShared(); });
     var ub = d.getElementById('updateBtn'); if(ub && !ub._up){ ub._up = true; ub.addEventListener('click', function(){ if(W.closeSettingsMenu) W.closeSettingsMenu(); checkUpdate(true); }); }
     setTimeout(function(){ checkUpdate(false); }, 6000);
     var wb = d.getElementById('widgetBtn'); if(wb && !wb._wg){ wb._wg = true; wb.addEventListener('click', function(){ if(W.closeSettingsMenu) W.closeSettingsMenu(); openWidgetPicker(); }); }
@@ -386,5 +423,5 @@
   }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 1500); }); else setTimeout(init, 1500);
 
-  return Object.assign(pure, { pullAttendance: pullAttendance, pullTasks: pullTasks, pullPlan: pullPlan, planAlarmItems: planAlarmItems, checkUpdate: checkUpdate, showUpdate: showUpdate, pushWidget: pushWidget, openWidgetPicker: openWidgetPicker, isNative: isNative, schedule: schedule, notifState: notifState, askNotif: askNotif, testNotif: testNotif, buildPlan: buildPlan, saveNative: saveNative, patchDownloads: patchDownloads, _plugin: plugin, _reset: function(){ cache = {}; } });
+  return Object.assign(pure, { pullAttendance: pullAttendance, pullTasks: pullTasks, pullPlan: pullPlan, pullShared: pullShared, focusAlarm: focusAlarm, planAlarmItems: planAlarmItems, checkUpdate: checkUpdate, showUpdate: showUpdate, pushWidget: pushWidget, openWidgetPicker: openWidgetPicker, isNative: isNative, schedule: schedule, notifState: notifState, askNotif: askNotif, testNotif: testNotif, buildPlan: buildPlan, saveNative: saveNative, patchDownloads: patchDownloads, _plugin: plugin, _reset: function(){ cache = {}; } });
 });

@@ -464,7 +464,7 @@
     overlay = el('div', 'ocri-overlay');
     var box = el('div', 'ocri-box ocri-result');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'نتيجة قراءة الجدول');
-    box.appendChild(el('div', 'ocri-title', '📷 قرأت ' + meta.total + ' مادة'));
+    box.appendChild(el('div', 'ocri-title', '📷 قرأت ' + window.nw(meta.total, 'course')));
     var stats = [];
     if(meta.review) stats.push(meta.review + ' تحتاج مراجعة');
     if(meta.conflicts) stats.push(meta.conflicts + ' تعارض بالوقت');
@@ -508,7 +508,7 @@
   /* من صفحة الجدول: اختر صورة/صوراً ← حلّل ← شاشة النتيجة ← نافذة المعاينة معبّأة */
   function start(camera){ pick(afterRows, camera); }
   function summary(meta){
-    var s = '📷 قرأت ' + meta.total + ' مادة';
+    var s = '📷 قرأت ' + window.nw(meta.total, 'course');
     if(meta.review) s += ' — ' + meta.review + ' تحتاج مراجعة';
     else if(meta.medium) s += ' — راجع الصفوف الملوّنة';
     tt(s + ' (راجعها قبل الحفظ)', meta.review ? 'warn' : 'success', 6000);
@@ -638,7 +638,7 @@
 
   window.OcrImport = {
     enabled: enabled, enabledFor: enabledFor, endpoint: endpoint, engine: engine, toSttRows: toSttRows,
-    run: run, runMany: runMany, ask: ask, askFiles: askFiles, pick: pick, handleFiles: handleFiles, start: start, summary: summary, syncPageButton: syncPageButton, toggle: openSettings, openSettings: openSettings,
+    run: run, runMany: runMany, ask: ask, askFiles: askFiles, gate: gate, afterRows: afterRows, pick: pick, handleFiles: handleFiles, start: start, summary: summary, syncPageButton: syncPageButton, toggle: openSettings, openSettings: openSettings,
     ready: ready, testKey: testKey, resultDialog: resultDialog,
     fitSize: fitSize, normDigits: normDigits, mergeRows: mergeRows, validateRows: validateRows, modelRetryable: modelRetryable, modelChain: modelChain, explainGemini: explainGemini, prepareImage: prepareImage,
     _setRetryMs: function(n){ retryMs = n; }, _setPrepare: function(f){ prepareFn = f || prepareImage; }

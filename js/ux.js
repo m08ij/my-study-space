@@ -117,26 +117,36 @@
   setTimeout(maybeNag, 7000);
 
   
-  /* حبس Tab لكل نافذة .modal-backdrop تُضاف للصفحة (مزامنة، ICS، سجل الأخطاء، إدخال سريع، بطاقات...).
-     النوافذ التي تحبس بنفسها (showModal / customConfirm) تضع bd._trap فتُتخطّى. */
+  /* الكيبورد مع النوافذ، بمكان واحد للكل (190): Tab ما بيطلع من النافذة اللي فوق، ولما تتسكّر بيرجع التركيز للزر اللي فتحها —
+     حتى لو الصفحة انرسمت من جديد والزر القديم اختفى (بندوّر على نفس الزر بخصائصه، وإلا الصفحة نفسها). */
+  var DLG = '.modal-backdrop,.hub-sheet-backdrop,.stt-backdrop';
   function trapDialogs(){
     if(typeof MutationObserver === 'undefined' || !document.body) return;
+    var out = null, outSel = '';
+    function real(){ return document.body.offsetWidth > 0; }   /* jsdom بلا قياسات */
+    function shown(n){ return real() ? n.getClientRects().length > 0 : n.style.display !== 'none'; }
+    function top(){ var a = Array.prototype.filter.call(document.querySelectorAll(DLG), shown); return a[a.length - 1] || null; }
+    function sig(n){
+      if(n.id) return '[id=' + JSON.stringify(n.id) + ']';
+      var s = ['data-fx', 'data-v', 'data-id', 'data-n', 'data-c', 'data-k'].map(function(k){ return n.hasAttribute(k) ? '[' + k + '=' + JSON.stringify(n.getAttribute(k)) + ']' : ''; }).join('');
+      return s ? n.tagName.toLowerCase() + s : '';
+    }
+    function restore(){
+      var a = document.activeElement; if(top() || (a && a !== document.body)) return;
+      var t = out && document.contains(out) ? out : null; if(!t && outSel) try{ t = document.querySelector(outSel); }catch(e){}
+      if(!t){ t = document.getElementById('fxMain'); if(!t) return; if(!t.hasAttribute('tabindex')){ t.setAttribute('tabindex', '-1'); t.style.outline = 'none'; } }
+      try{ t.focus({ preventScroll: true }); }catch(e){}
+    }
+    document.addEventListener('focusin', function(e){ var n = e.target; if(n && n !== document.body && n.closest && !n.closest(DLG)){ out = n; outSel = sig(n); } });
+    document.addEventListener('keydown', function(e){
+      if(e.key !== 'Tab') return; var bd = top(); if(!bd) return;
+      var f = Array.prototype.filter.call(bd.querySelectorAll('input,select,textarea,button,summary,a[href],[tabindex]:not([tabindex="-1"])'), function(n){ return !n.disabled && n.tabIndex > -1 && n.type !== 'hidden' && !n.closest('[hidden]') && shown(n); });
+      if(!f.length) return;
+      var a = document.activeElement, first = f[0], last = f[f.length - 1], to = !bd.contains(a) ? first : e.shiftKey && (a === first || f.indexOf(a) < 0) ? last : !e.shiftKey && a === last ? first : null;
+      if(to){ e.preventDefault(); e.stopPropagation(); to.focus(); }
+    }, true);
     new MutationObserver(function(muts){
-      muts.forEach(function(m){
-        Array.prototype.forEach.call(m.addedNodes, function(bd){
-          if(!bd.classList || !bd.classList.contains('modal-backdrop') || bd._trap) return;
-          bd._trap = true;
-          bd.addEventListener('keydown', function(e){
-            if(e.key !== 'Tab') return;
-            var f = Array.prototype.filter.call(bd.querySelectorAll('input,select,textarea,button,a[href],[tabindex]:not([tabindex="-1"])'), function(n){ return !n.disabled && !n.closest('[hidden]'); });
-            if(!f.length) return;
-            var first = f[0], last = f[f.length - 1];
-            if(!bd.contains(document.activeElement)){ e.preventDefault(); first.focus(); }
-            else if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-            else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
-          });
-        });
-      });
+      if(muts.some(function(m){ return Array.prototype.some.call(m.removedNodes, function(n){ return n.matches && n.matches(DLG); }); })){ setTimeout(restore, 30); setTimeout(restore, 450); }
     }).observe(document.body, { childList: true });
   }
   trapDialogs();

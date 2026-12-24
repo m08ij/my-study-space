@@ -1,0 +1,10 @@
+/* ملخص الشهر بالإحصائيات (190) */
+const {boot}=require('./e2elib'); const sl=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{ const o={}; const now=new Date(), P=n=>('0'+n).slice(-2), pm=new Date(now.getFullYear(),now.getMonth()-1,1), pk=pm.getFullYear()+'-'+P(pm.getMonth()+1)+'-', ck=now.getFullYear()+'-'+P(now.getMonth()+1)+'-', td=ck+P(now.getDate());
+ const sp={profile:{name:'س'},courses:[{id:'a',name:'شبكات',hours:3}],tasks:[{id:'t',title:'x',done:true,completedAt:td},{id:'u',title:'y',done:true,completedAt:pk+'03'}],exams:[],budget:[],attendance:{},grades:{},timetable:{},dayPlan:{v:1,since:pk+'01',days:{[td]:{fm:{'شبكات <i>':50}}}}};
+ const {w}=boot({welcomeDone:'true',ss_onboarding_done_v1:'true',space:JSON.stringify(sp),studyLog:JSON.stringify({[td]:50,[pk+'01']:20,[pk+'28']:200,bad:'x'})}); await sl(1200); const d=w.document,M=w.FocusUI.monthData;
+ const f=M(0,new Date(2026,1,10)); o.A_feb=f.n===28&&f.upto===10&&f.first===0; w.S.set('studyLog',{'2026-03-30':40,'2026-02-10':30,'2026-02-28':60,'2026-03-31':10}); const m=M(0,new Date(2026,2,31)); o.B_prevShortMonth=m.tot===50&&m.prev===90&&m.act===2&&m.best.d===30&&m.older===true; const jan=M(-1,new Date(2026,0,15)); o.C_yearBack=jan.y===2025&&jan.m===11&&jan.n===31&&jan.older===false;
+ w.S.set('studyLog',{[td]:50,[pk+'01']:20,[pk+'28']:200}); w.FocusUI.go('stats'); await sl(150); const Q=s=>d.querySelector('#fx .fx-mon '+s); let t=Q('.fx-mon-s').textContent; o.D_now=/50 د مذاكرة بيوم واحد/.test(t)&&/خلصت مهمة/.test(t)&&/شبكات <i>/.test(t)&&Q('.today').textContent===String(now.getDate())&&Q('[data-v="1"]').disabled;
+ Q('[data-v="-1"]').click(); await sl(100); t=Q('.fx-mon-s').textContent; o.E_back=/3 س و40 د مذاكرة على يومين/.test(t)&&/أقوى يوم: 28/.test(t)&&Q('[data-v="-1"]').disabled&&!Q('.today'); Q('[data-v="1"]').click(); await sl(100); o.F_forward=!!Q('.today');
+ w.S.set('studyLog',{}); w.FocusUI.go('stats'); await sl(100); o.G_emptyHidden=!Q('header');
+ console.log(JSON.stringify(o,null,1)); process.exit(0); })();

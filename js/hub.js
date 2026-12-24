@@ -36,7 +36,7 @@
     if(min < 60) return Math.max(1, Math.ceil(min)) + ' د';
     if(min < 1440){ var h = Math.floor(min / 60), m = Math.round(min % 60); return m ? h + 'س ' + m + 'د' : h + ' س'; }
     var d = Math.floor(min / 1440), hh = Math.round((min % 1440) / 60);
-    return d + ' يوم' + (hh ? ' و' + hh + 'س' : '');
+    return window.nw(d, 'day') + (hh ? ' و' + hh + 'س' : '');
   }
     function foldersOf(c){
     var out = [c.id];
@@ -366,7 +366,7 @@
     var meta = [c.code ? '<bdi class="mono">' + esc(c.code) + '</bdi>' : '', (c.hours || 3) + ' ساعات', c.instructor ? esc(c.instructor) : '', c.room ? esc(c.room) : ''].filter(Boolean).join(' · ');
     h += '<div class="hub-course-top hub-ct" style="--h:' + (window.courseHue ? window.courseHue(c.name) : 250) + '">' +
       '<div class="hub-ct-info"><div class="hub-ct-meta">' + meta + '</div>' + (window.Coach ? '<div class="hub-chips">' + window.Coach.healthPill(c.name) + '</div>' : '') + '</div>' +
-      '<div class="hub-actions inline hub-ct-acts"><button type="button" class="btn btn-sm hub-ct-go" data-act="focus">▶ جلسة تركيز</button><button type="button" class="btn btn-sm btn-ghost" data-ov-act="addtask">+ مهمة</button>' +
+      '<div class="hub-actions inline hub-ct-acts"><button type="button" class="btn btn-sm hub-ct-go" data-act="focus">▶ جلسة تركيز</button><button type="button" class="btn btn-sm btn-ghost" data-ov-act="addtask">+ مهمة</button><button type="button" class="btn btn-sm btn-ghost hub-ct-ic" data-ov-act="prof" aria-label="رسالة للدكتور" title="رسالة للدكتور">✉️</button>' +
         '<button type="button" class="btn btn-sm btn-ghost hub-ct-ic" data-act="edit" aria-label="تعديل المادة" title="تعديل">✏️</button><button type="button" class="btn btn-sm btn-danger hub-del hub-ct-ic" data-act="delete" aria-label="حذف المادة" title="حذف المادة">🗑</button></div></div>';
     var CTABS = [['over', 'نظرة'], ['plan', 'الخطة'], ['work', 'المهام'], ['marks', 'العلامات'], ['files', 'الملفات'], ['notes', 'ملاحظات']];
     var curTab = (scrollTo && SEC_TAB[scrollTo]) || activeCourse.tab || 'over'; activeCourse.tab = curTab;
@@ -462,7 +462,7 @@
     on('[data-go-tab]', function(el){ setCourseTab(sheet, el.getAttribute('data-go-tab')); });
     on('[data-ov-act]', function(el){
       var a = el.getAttribute('data-ov-act');
-      if(a === 'addtask') addTaskFor(name); else if(a === 'addnote') addNoteFor(name);
+      if(a === 'addtask') addTaskFor(name); else if(a === 'prof'){ if(window.ProfMsg) window.ProfMsg.open(name); } else if(a === 'addnote') addNoteFor(name);
       else if(a === 'upload'){ setCourseTab(sheet, 'files'); var ub = b.querySelector('[data-upload-course]'); if(ub) ub.click(); }
       else if(a === 'map' && window.CampusMap){ sheet.close(); window.switchTab('campus'); window.CampusMap.select(el.getAttribute('data-b'), true); }
     });

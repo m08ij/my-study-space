@@ -1,0 +1,10 @@
+/* رسالة للدكتور (190) */
+const {boot}=require('./e2elib'); const sl=ms=>new Promise(r=>setTimeout(r,ms)); const P=require('../js/prof-msg.js');
+(async()=>{ const o={}; const b=x=>P.build(Object.assign({course:'شبكات',prof:'د. سامي',date:'2026-12-27',why:'ظرف صحي',me:'سامي'},x));
+ o.A_absent=/يوم الأحد 27\/12\/2026، والسبب: ظرف صحي\./.test(b({kind:'absent'}).text)&&/^حضرة الدكتور\/ة سامي،/.test(b({kind:'absent'}).text); o.B_noNames=/حضرة مدرّس\/ة المادة/.test(b({kind:'ask',prof:''}).text)&&!/الرقم الجامعي/.test(b({}).text)&&/الرقم الجامعي: 123/.test(b({no:'123'}).text); o.C_all=P.KINDS.every(k=>{const m=b({kind:k.v,prof:null,date:'',why:'',me:null});return m.subject&&!/undefined|null|NaN/.test(m.text)});
+ const sp={profile:{name:'سامي'},courses:[{id:'a',name:'شبكات',hours:3},{id:'b',name:'فيزياء',hours:3}],tasks:[],exams:[],budget:[],attendance:{},grades:{},timetable:{'Sun-08:00':{name:'شبكات',end:'09:00',instructor:'د. ليلى'}}};
+ const {w}=boot({welcomeDone:'true',ss_onboarding_done_v1:'true',space:JSON.stringify(sp)}); await sl(1200); const d=w.document,$=s=>d.getElementById(s),T=[],C=[]; w.toast=m=>T.push(m); w.copyText=(t,m)=>C.push([t,m]);
+ w.Hub.openCourse('a'); await sl(200); d.querySelector('[data-ov-act="prof"]').click(); await sl(200); o.D_opens=!!$('mf_kind')&&$('mf_course').value==='شبكات'; $('mSave').click(); await sl(50); o.E_needsDate=/التاريخ/.test(T[0]||'')&&!!$('mf_kind');
+ $('mf_date').value='2026-12-27'; $('mSave').click(); await sl(50); o.F_needsWhy=/السبب/.test(T[1]||''); $('mf_why').value='<img src=x onerror=alert(1)> مرض'; $('mf_no').value='2230001'; $('mSave').click(); await sl(400);
+ o.G_review=!!$('mf_text')&&/ليلى/.test($('mf_text').value)&&/2230001/.test($('mf_text').value)&&$('mf_text').value.includes('<img src=x')&&!d.querySelector('.modal img'); $('mf_text').value+=' تعديل'; $('mSave').click(); await sl(100); o.H_copiesEdited=C.length===1&&/تعديل$/.test(C[0][0]); o.I_numberLocalOnly=w.localStorage.getItem('ss_uni_no')==='2230001'&&!JSON.stringify(w.space).includes('2230001');
+ console.log(JSON.stringify(o,null,1)); process.exit(0); })();

@@ -19,15 +19,15 @@ html.fx-skin body :is(.modal-backdrop,.stt-backdrop,.hub-sheet-backdrop,.ocri-ov
 html.fx-skin.fx-skin-light body :is(.modal-backdrop,.stt-backdrop,.hub-sheet-backdrop,.ocri-overlay){background:rgba(30,34,70,.3)!important}
 
 
-html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box){background:var(--dlg)!important;background-image:none!important;color:var(--dlg-tx);border:1px solid var(--dlg-ln)!important;border-radius:24px!important;box-shadow:0 40px 100px -24px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)!important}
+html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box){background:var(--dlg)!important;background-image:none!important;color:var(--dlg-tx);border:1px solid var(--dlg-ln)!important;}
 html.fx-skin.fx-skin-light body :is(.modal,.stt-modal,.hub-sheet,.ocri-box){box-shadow:0 30px 80px -24px rgba(30,34,80,.35)!important}
 html.fx-skin body .modal::before{display:none!important}
 html.fx-skin body .modal{padding:24px!important}
-html.fx-skin body .modal>:is(h2,h3):first-child{font-size:19px;font-weight:800;color:var(--dlg-tx);margin:0 0 18px;letter-spacing:0}
+html.fx-skin body .modal>:is(h2,h3):first-child{font-weight:800;color:var(--dlg-tx);margin:0 0 18px;letter-spacing:0}
 
 
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.form-group>label,label.ocri-lbl){font-size:13px;font-weight:700;color:var(--dlg-mu)!important;margin-bottom:7px}
-html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background-color:var(--dlg-in)!important;border:1px solid var(--dlg-inb)!important;border-radius:12px!important;color:var(--dlg-tx)!important;font-family:inherit;font-size:15px;min-height:46px;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background-color:var(--dlg-in)!important;border:1px solid var(--dlg-inb)!important;color:var(--dlg-tx)!important;font-family:inherit;font-size:15px;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) textarea{min-height:96px;padding-top:12px}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(input,textarea)::placeholder{color:var(--dlg-mu)!important;opacity:.85}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(input,select,textarea):focus{outline:none!important;border-color:var(--dlg-ac)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--dlg-ac) 28%,transparent)!important}
@@ -36,7 +36,7 @@ html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) select option{back
 html.fx-skin body .modal .form-group{margin-bottom:16px}
 
 
-html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn,.stt-btn,.ocri-btn){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 18px;border-radius:12px!important;font-family:inherit;font-size:15px!important;font-weight:800!important;background:var(--dlg-ac)!important;background-image:none!important;color:#fff!important;border:1px solid transparent!important;box-shadow:none!important;text-shadow:none!important;transition:filter .15s,background-color .15s,transform .1s;cursor:pointer}
+html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn,.stt-btn,.ocri-btn){display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 18px;font-family:inherit;font-size:15px!important;background:var(--dlg-ac)!important;background-image:none!important;color:#fff!important;border:1px solid transparent!important;box-shadow:none!important;text-shadow:none!important;transition:filter .15s,background-color .15s,transform .1s;cursor:pointer}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn,.stt-btn,.ocri-btn):hover{filter:brightness(1.08);transform:none}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn,.stt-btn,.ocri-btn):active{transform:scale(.98)}
 html.fx-skin body :is(.modal,.stt-modal,.hub-sheet,.ocri-box) :is(.btn-ghost,.stt-btn-ghost,.ocri-btn.ghost,.btn-secondary){background:transparent!important;color:var(--dlg-tx)!important;border-color:var(--dlg-inb)!important}

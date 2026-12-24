@@ -434,7 +434,7 @@
       '<button type="button" class="cm-chip" data-day="all" aria-pressed="' + (st.day === 'all') + '">كل الأسبوع</button>' +
       '<button type="button" class="cm-chip" data-day="today" aria-pressed="' + (st.day === 'today') + '">اليوم فقط</button></div>';
     if(!cs.length) return h + '<div class="cm-empty">ما في محاضرات بجدولك بعد.<br>أضف جدولك من «الجدول الأسبوعي» وبتظهر مواقعها هون على الخريطة.</div>';
-    h += '<div class="cm-sum">' + cs.length + ' مادة' + (unk ? ' · <b>' + unk + ' بلا موقع</b> — اختار لها مبنى' : ' · كلها محدّدة الموقع ✓') + '</div>';
+    h += '<div class="cm-sum">' + window.nw(cs.length, 'course') + (unk ? ' · <b>' + unk + ' بلا موقع</b> — اختار لها مبنى' : ' · كلها محدّدة الموقع ✓') + '</div>';
     if(!shown.length) h += '<div class="cm-empty">ما عندك محاضرات اليوم 🎉</div>';
     return h + shown.map(courseRow).join('');
   }

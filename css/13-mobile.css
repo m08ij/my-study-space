@@ -46,7 +46,7 @@
     width:calc(100% / var(--mx-n,5) * .5);right:calc(100% / var(--mx-n,5) * var(--mx-i,0) + 100% / var(--mx-n,5) * .25);transition:right .32s cubic-bezier(.22,1,.36,1)}
   html.fx-on body #fx .fx-nav button{position:relative}
   html.fx-on body #fx .mx-badge{display:grid;place-items:center;position:absolute;top:4px;left:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;
-    background:#f43f5e;color:#fff;font-style:normal;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--side,#111628)}
+    background:#d9264a;color:#fff;font-style:normal;font-size:11px;font-weight:800;box-shadow:0 0 0 2px var(--side,#111628)}
 
   /* ---------- 5) «اليوم» مطوي ---------- */
   html.fx-on body #fx .fx-sec.mx-fold .fx-ln:nth-of-type(n+4){display:none}
@@ -66,14 +66,14 @@
   html.fx-on body #fx .mx-pull.spin i{animation:mxSpin .7s linear infinite}
 
   /* ---------- 10) حالات فاضية ---------- */
-  html.fx-on body #fx .fx-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 12px}
-  html.fx-on body #fx .fx-empty-ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:24px;margin-bottom:4px;
+  html.fx-on body #fx .fx-empty{display:flex;align-items:center;}
+  html.fx-on body #fx .fx-empty-ic{margin-bottom:4px;
     background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 22%,transparent),color-mix(in srgb,var(--b2) 14%,transparent));box-shadow:0 0 0 1px color-mix(in srgb,var(--b1) 22%,transparent) inset}
-  html.fx-on body #fx .fx-empty b{font-size:15px}
+  
   html.fx-on body #fx .fx-empty small{font-size:13px;color:var(--mu);max-width:260px;line-height:1.6}
 
   /* ---------- 12) خطوط أوضح على الشاشة الصغيرة ---------- */
-  html.fx-on body #fx .fx-glass h3,html.fx-on body #fx .fx-sec h3{font-size:14px!important}
+  
   html.fx-on body #fx .fx-ln{font-size:15px}
   html.fx-on body #fx .fx-main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important}
 }
@@ -119,8 +119,8 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
 
   /* العنوان والترحيب */
   html.fx-on body #fx .fx-main h1{font-size:28px!important;font-weight:900!important;letter-spacing:-.3px}
-  html.fx-on body #fx .fx-hello small{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--mu)}
-  html.fx-on body #fx .fx-hello b{font-size:27px!important;font-weight:900!important;margin:8px 0 6px!important;
+  html.fx-on body #fx .fx-hello small{border-radius:99px;}
+  html.fx-on body #fx .fx-hello b{font-size:27px!important;font-weight:900!important;
     background:linear-gradient(90deg,var(--tx) 30%,color-mix(in srgb,var(--b1) 60%,#fff) 75%,var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
   html.fx-on body #fx.light .fx-hello b{background:linear-gradient(90deg,#1b1f3b 30%,var(--b1) 75%,color-mix(in srgb,var(--b2) 70%,#000));-webkit-background-clip:text;background-clip:text}
 
@@ -151,13 +151,13 @@ html.fx-on body #fx .fx-empty-ic{display:inline-grid;place-items:center;width:46
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+3){--sbar:linear-gradient(180deg,#fbbf24,#f97316)}
   html.fx-on body #fx .fx-main > .fx-sec:nth-of-type(4n+4){--sbar:linear-gradient(180deg,#34d399,#10b981)}
   html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 :is(.fx-link,.fx-secr,small){margin-inline-start:auto;font-size:12px!important;font-weight:700}
-  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{padding:5px 11px;border-radius:99px;background:color-mix(in srgb,var(--ac,var(--b1)) 14%,transparent);color:var(--ac)!important;text-decoration:none}
+  html.fx-on body #fx :is(.fx-sec,.fx-plan2) > h3 .fx-link{border-radius:99px;text-decoration:none}
 
   /* الصفوف */
   html.fx-on body #fx .fx-sec .fx-ln{min-height:50px;border-radius:14px;padding-inline:10px}
   html.fx-on body #fx .fx-sec .fx-ln + .fx-ln{border-top:1px solid color-mix(in srgb,var(--tx) 6%,transparent)}
   html.fx-on body #fx .fx-sec .fx-ln.now{background:linear-gradient(90deg,color-mix(in srgb,var(--b1) 18%,transparent),transparent)!important;border-top-color:transparent}
-  html.fx-on body #fx .fx-sec .fx-ln.past{opacity:.6}
+  
   html.fx-on body #fx .fx-sec .fx-ln .fx-lt2{font-variant-numeric:tabular-nums;font-weight:700;color:var(--mu)}
   html.fx-on body #fx .fx-sec .fx-ln .fx-dot{width:9px;height:9px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent)}
 
