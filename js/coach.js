@@ -7,7 +7,7 @@
 (function(){
   'use strict';
   if(window.Coach) return;
-  var DISMISS_KEY = 'ss_coach_dismiss', NEWS_KEY = 'ss_seen_news', NEWS_VER = '192';
+  var DISMISS_KEY = 'ss_coach_dismiss', NEWS_KEY = 'ss_seen_news', NEWS_VER = '193';
 
   function sp(){ return window.space || {}; }
   function esc(s){ return window.esc ? window.esc(s) : String(s == null ? '' : s); }
@@ -115,7 +115,7 @@
   }
 
   /* ---------- ما الجديد (مرة واحدة لكل إصدار مميزات، للمستخدم اللي عنده بيانات) ---------- */
-  var NEWS = ['🎓 المعدل صار على سلّم الجامعة الرسمي: A+ ‏4.00، وA ‏3.75، وA- ‏3.50، لحد D ‏1.50', '✋ لو عندك مواد مسجّلة A بحاسبة المعدل: افتحها وحدّد كل وحدة A+ ولا A', '📘 مواد الاستدراكي (عربي، إنجليزي، حاسوب) ما بتدخل بالمعدل', '🏅 تقديرك (ممتاز، جيد جداً…) وشرح حساب المعدل بصفحة «حاسبة المعدل»'];
+  var NEWS = ['🗓️ الفصل الجاي: اختار شُعبك من جدول الجامعة الرسمي بالمدرّس والموعد والقاعة، بدون تعارض', '✨ «رتّبلي الجدول»: بيعطيك أفضل 3 جداول حسب اللي بهمّك (أقل أيام، بلا بكير، أقل فراغات)', '🎓 المعدل على سلّم الجامعة الرسمي (A+ ‏4.00، A ‏3.75…)، والاستدراكي ما بيدخل فيه', '✋ لو عندك مواد مسجّلة A بحاسبة المعدل: افتحها وحدّد كل وحدة A+ ولا A'];
   function whatsNew(){
     var s = sp(); if(!((s.courses || []).length + (s.tasks || []).length)) return false;
     if(lsGet(NEWS_KEY) === NEWS_VER) return false;

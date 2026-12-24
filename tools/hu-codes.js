@@ -14,7 +14,7 @@ function fields(h) {
   return f;
 }
 const options = (h, n) => { const m = new RegExp('<select name="ctl00\\$ContentPlaceHolder1\\$' + n + '"[^>]*>([\\s\\S]*?)</select>').exec(h); return m ? [...m[1].matchAll(/value="([^"]*)"[^>]*>([^<]*)/g)].map(x => [x[1], un(x[2]).trim()]) : []; };
-async function term(y, s, out) {
+async function term(y, s, out, rows) {   /* rows (اختياري): كل الشُعب كما هي — tools/hu-sections.js */
   let ck = '';
   const req = async body => {
     for (let k = 0; ; k++) try {
@@ -32,12 +32,13 @@ async function term(y, s, out) {
     const q = await post(h, 'fac_l', { fac_l: facs[i][0] });
     for (const [d, dn] of options(q, 'dept_l')) {
       const r = await post(q, 'dept_l', { fac_l: facs[i][0], dept_l: d }), g = /<table[^>]*id="ctl00_ContentPlaceHolder1_GridView1"[\s\S]*?<\/table>/.exec(r); if (!g) continue;
-      for (const tr of g[0].match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || []) { const c = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => text(x[1])); if (c.length < 8) continue; n++; const o = out[strip(c[0])] = out[strip(c[0])] || { name: c[3], h: c[4], dept: dn, terms: [] }; if (o.terms.indexOf(tag) < 0) o.terms.push(tag); }
+      for (const tr of g[0].match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || []) { const c = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(x => text(x[1])); if (c.length < 8) continue; n++; if (rows) rows.push(c.slice(0, 7)); const o = out[strip(c[0])] = out[strip(c[0])] || { name: c[3], h: c[4], dept: dn, terms: [] }; if (o.terms.indexOf(tag) < 0) o.terms.push(tag); }
     }
   } }));
   console.log(tag, n, 'شعبة');
 }
-(async () => {
+module.exports = { term };
+if (require.main === module) (async () => {
   const a = process.argv.slice(2), ctx = { window: {}, console }; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/data.js'), 'utf8') + ';this.DB=COURSES_DB;this.BAN=COURSE_BANNED', ctx);
   let off = {}; if (a[0] === '--from') off = JSON.parse(fs.readFileSync(a[1], 'utf8')); else await Promise.all((a.length ? a : ['']).map(t => term(t.split('/')[0], t.split('/')[1], off)));

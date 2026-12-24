@@ -21,7 +21,7 @@ try{ csso = require(path.join(__dirname, 'node_modules', 'csso')); }catch(e){ co
   while((m = re.exec(html))) files.push(m[1]);
   /* مكتبات vendor-* (supabase) لا تدخل الحزمة: تُحمَّل عند الحاجة بـsupabase.js (libReady) فتخفّ الحزمة ~22% لمن لا يستعمل المزامنة */
   /* ميزات بتتحمّل عند أول استعمال (core.js window.withModule): خارج الحزمة، مصغّرة بمكانها، وتضل بقائمة الـSW للأوفلاين */
-  const LAZY_MODULES = ['ics-import.js', 'share.js', 'campus-map.js'];
+  const LAZY_MODULES = ['ics-import.js', 'share.js', 'campus-map.js', 'sections.js'];
   const bn = f => f.split('/').pop();   /* السكربتات صارت بمجلد js/ */
   /* (190) اسم غير معرّف = زر بيموت بصمت (زي أزرار الإعدادات بـ189): بنوقف البناء */
   let undef = null; try{ undef = require('./undef-check.js'); }catch(e){ console.warn('⚠ acorn غير مثبّتة: بدون فحص الأسماء'); }

@@ -61,3 +61,18 @@ html.fx-on body #fx .ns-clear{align-self:center;opacity:.8}
   html.fx-on body #fx .ns-wk{grid-template-columns:1fr}
   html.fx-on body #fx .ns-wk .ns-free,html.fx-on body #fx .ns-wk .fx-wkgap{display:none}
 }
+/* (193) نافذة الشُعب وترتيب الجدول (sections.js) */
+.ns-ssub,.ns-scount{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.7}
+.ns-scount.bad,.ns-so .bad{color:var(--red)}
+.ns-slist{max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.ns-so{display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:start;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--bg2);color:var(--text);font:inherit;flex:none}
+button.ns-so{cursor:pointer}
+.ns-so.on{border-color:var(--accent)}
+.ns-so:disabled{opacity:.62;cursor:not-allowed}
+.ns-so small{color:var(--muted);font-size:13px;line-height:1.6}
+.ns-so em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--border);display:inline-block;margin-top:4px}
+html.fx-on body .ns-secs .modal .ns-slist .btn:not(.btn-ghost){background:#127a6c!important;color:#fff}
+.ns-so .btn{align-self:flex-start;margin-top:6px}
+.ns-sp>span{margin-top:6px}
+.ns-spref{display:flex;flex-wrap:wrap;gap:8px}
+.ns-skeep{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}
