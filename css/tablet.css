@@ -1,0 +1,99 @@
+/* ثيمات عيلة التابلت (195): html.tl = المشترك بين «ثيم التابلت» و«الكوفية» (زجاج غامق بلا تدرّجات)، وhtml[data-fxpal=kufiya] = الخاص بالكوفية.
+   برّا الحزمة عن قصد: tablet-look.js بيحمّله بس لما الثيم ينطلب أو شاشة التابلت تكون موجودة. الألوان --tl-* بيكتبها focus.js applyPal. */
+@font-face{font-family:'Tab Arabic';font-weight:400;font-display:swap;src:url(../fonts/tab-arabic-400.woff2) format('woff2')}
+@font-face{font-family:'Tab Arabic';font-weight:500;font-display:swap;src:url(../fonts/tab-arabic-500.woff2) format('woff2')}
+@font-face{font-family:'Tab Arabic';font-weight:700;font-display:swap;src:url(../fonts/tab-arabic-700.woff2) format('woff2')}
+/* القيم الافتراضية؛ focus.js بيكتب الحقيقية فوقها */
+html.tl{--fxac:#dcc49a;--tl-ink:#f5f3ef;--tl-soft:#c3bfb7;--tl-dim:#b2afa9;--tl-on:#141210;--tl-veil:rgba(0,0,0,.85);--tl-haze:none}
+html.tl{--font-ui:'Tab Arabic','Tajawal','Segoe UI',system-ui,sans-serif;--tl-edge:rgba(255,255,255,.16);--red:#ff8f86}
+html.tl.fx-skin{--dlg-tx:var(--tl-ink);--dlg-mu:var(--tl-dim);--bg:#000;--bg2:#1f1e1c;--card:#1a1918;--card2:#262523;--border:#363431;--border2:#4a4743;--text:var(--tl-ink);--muted:var(--tl-dim);--muted2:var(--tl-dim);--accent:var(--fxac);--cyan:var(--fxac);--purple:var(--fxac);--green:var(--fxac)}
+html.tl.fx-on body #fx{
+  --tx:var(--tl-ink);--mu:var(--tl-dim);--mu2:var(--tl-dim);--ac2:var(--ac);--good:var(--ac);--mid:#f0c274;--low:#ff9b93;
+  --grad:linear-gradient(var(--b1),var(--b1));--sh:none;background:#000!important}
+/* الخلفية: الصورة المغبّشة وفوقها أسود، ثابتة ورا الصفحة */
+html.tl.fx-skin body #fx .fx-bgfx{position:fixed;opacity:1!important;background:linear-gradient(var(--tl-veil),var(--tl-veil)),var(--tl-haze) center/cover no-repeat #000!important}
+html.tl.fx-skin body #fx .fx-hello::before{display:none}
+/* الكروت */
+html.tl.fx-skin body #fx :is(.fx-glass,.fx-sec,.fx-main .fx-sec,.fx-next,.fx-next.fx-glass,.fx-tm,.fx-pl,.fx-tile,.fx-hs,.fx-cc,.fx-wkd){background:var(--card)!important;border:1px solid var(--tl-edge)!important;border-radius:28px!important;box-shadow:none!important}
+html.tl.fx-skin body #fx :is(.fx-tile,.fx-cc,.fx-wkd,.fx-task,.fx-exam){border-radius:24px!important}
+html.tl.fx-skin body #fx .fx-next::after{display:none}
+html.tl.fx-skin body #fx :is(.fx-sec,.fx-plan2)>h3::before{background:var(--ac)!important}
+html.tl.fx-skin body #fx .fx-head h1,html.tl.fx-skin body #fx .fx-hello b{background:none!important;color:var(--tx)!important;-webkit-text-fill-color:currentColor}
+html.tl.fx-skin body #fx .fx-main h1{font-size:27px!important;font-weight:700!important}
+html.tl.fx-skin body #fx .fx-main h1::after{background:var(--ac)}
+html.tl.fx-skin body #fx :is(.fx-glass,.fx-sec)>h3{font-size:18px!important;font-weight:700!important}
+html.tl.fx-skin body #fx .fx-next :is(small,h2,.fx-nm,.fx-nm *){color:var(--tx)!important}
+html.tl.fx-skin body #fx .fx-next>small:first-child{color:var(--ac)!important}
+/* الأزرار: الأساسي أبيض مطفي بنص أسود، والمختار بلون الشاشة */
+html.tl.fx-skin body #fx :is(.fx-btn:not(.ghost),.fx-nbtn.p,.fx-add button,.mx-fab),
+html.tl.fx-skin body :is(.modal .modal-actions .btn:not(.btn-ghost):not(.btn-secondary):not(.btn-danger),.hub-ct-go,.stt-btn-primary,.ss-tour-btn.p,.ds-go,.ns-slist .btn:not(.btn-ghost),.welcome-form button){background:var(--tl-ink)!important;color:#141210!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
+html.tl.fx-skin body #fx :is(.fx-btn.ghost,.fx-nbtn.g){background:rgba(255,255,255,.09)!important;color:var(--tx)!important;border:1px solid var(--tl-edge)!important;border-radius:20px!important}
+html.tl.fx-skin body #fx :is(.fx-mday.on,.fx-tm-d.on,.fx-seg button.on,.fx-nowb,.fx-wkd.today header b,.fx-pr.next,.fx-rd.now,.fx-tf.on),
+html.tl.fx-skin body :is(.mf-chip.on,.stt-modal .stt-day.active,.stt-num,.hub-ctab-n){background:var(--fxac)!important;color:var(--tl-on)!important;border-color:transparent!important;box-shadow:none!important}
+html.tl.fx-skin body #fx :is(.fx-mday.on,.fx-tm-d.on,.fx-pr.next,.fx-rd.now,.fx-wkd.today header b) *{color:inherit!important}
+html.tl.fx-skin body #fx .fx-check[aria-checked=true]{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--tl-on)!important}
+/* القائمة */
+html.tl.fx-skin body #fx .fx-snav.on{background:var(--ac)!important;color:var(--tl-on)!important;border-color:transparent!important;border-radius:16px;box-shadow:none!important}
+html.tl.fx-skin body #fx .fx-snav.on *{color:inherit!important}
+html.tl.fx-skin body #fx .fx-top{background:rgba(0,0,0,.82)!important}
+html.tl.fx-skin body #fx .fx-nav{background:#1a1918!important;border:1px solid var(--tl-edge)!important}
+html.tl.fx-skin body #fx .fx-nav button.on{background:var(--ac)!important;color:var(--tl-on)!important}
+html.tl.fx-skin body #fx .fx-nav button.on *{color:inherit!important}
+html.tl.fx-skin body #fx .fx-ttmenu{background:#262523!important}
+html.tl.fx-skin body #fxMode{display:none}
+/* أيقونات القوائم بلون واحد. ألوان المواد بالجدول بتضل، لأنها بتميّز المواد عن بعض */
+html.tl.fx-skin body #fx :is(.fx-tic,.fx-tile .fx-tic,.fx-empty-ic,.fx-empty .fx-ill,.fx-brief-ic,.ns-ic){background:rgba(255,255,255,.1)!important;color:var(--tx)!important;box-shadow:none!important}
+/* «خلص» كان أخضر: بيصير بلون الشاشة */
+html.tl.fx-skin body :is(.fx-hring.b .fg,.fx-hring.ca .fg,.ov-ring.a .fg){stroke:var(--fxac)!important}
+html.tl.fx-skin body :is(.fx-tf.st-done i,.fx-ready.ok>i>i,.fx-tn.st-done .tn-dot,.fx-tchip.st-done .tn-dot,.fx-tc.st-done>i){background:var(--fxac)!important;--dc:var(--fxac);color:var(--tl-on)!important}
+html.tl.fx-skin body :is(.fx-tn.st-done,.fx-tchip.st-done){background:color-mix(in srgb,var(--fxac) 14%,#1a1918)!important;border-color:color-mix(in srgb,var(--fxac) 50%,transparent)!important}
+html.tl.fx-skin body .muted.ok{color:var(--fxac)!important}
+html.tl.fx-skin body :is(.qc-icon,.sync-ic,.ss-tour-logo,.acc-av){background:var(--b1)!important;box-shadow:none!important}
+/* النوافذ */
+html.tl.fx-skin body :is(.modal,.stt-modal,.ocri-box,.ai-panel){background:var(--dlg)!important;border:1px solid var(--tl-edge)!important}
+html.tl.fx-skin body :is(.modal,.stt-modal,.ocri-box){border-radius:28px!important}
+/* الدوائر: وسطها لازم معتم، لأن الكرت هون شفاف */
+html.tl.fx-skin body #fx :is(.fx-ring b,.fx-tm-in,.fx-pl .fx-pl-in){background:#1a1918!important}
+html.tl.fx-skin body #fx .fx-tm-ring{background:conic-gradient(from -90deg,var(--ac) calc(var(--p,0)*1%),rgba(255,255,255,.12) 0);box-shadow:none}
+html.tl.fx-skin body #fx .fx-pl-ring{background:conic-gradient(from -90deg,var(--ac) calc(var(--a,0)*1%),color-mix(in srgb,var(--ac) 45%,#1a1918) calc(var(--a,0)*1%) calc(var(--b,0)*1%),rgba(255,255,255,.12) 0);box-shadow:none}
+/* المحاضرات: لون المادة بيضل، بس سادة بلا تدرّج */
+html.tl.fx-skin body #fx :is(.fx-wkc,.fx-tl-b){background:color-mix(in srgb,hsl(var(--h,250) 45% 40%) 38%,#1a1918)!important;color:var(--tx)!important;border:1px solid var(--tl-edge)!important;border-inline-start:4px solid hsl(var(--h,250) 60% 66%)!important;border-radius:16px;box-shadow:none!important}
+html.tl.fx-skin body #fx :is(.fx-wkc,.fx-tl-b) small{color:var(--tl-soft)!important;opacity:1}
+html.tl.fx-skin body #fx :is(.fx-wkc,.fx-tl-b).done{opacity:1;filter:saturate(.3)}
+html.tl.fx-skin body #fx :is(.fx-wkc,.fx-tl-b).now{box-shadow:0 0 0 2px var(--ac)!important}
+html.tl.fx-skin body #fx .fx-cc-cover{background:color-mix(in srgb,hsl(var(--h) 45% 40%) 30%,transparent)!important}
+html.tl.fx-skin body #fx .fx-cc-ic{color:var(--tx)!important}
+html.tl.fx-skin body #fx .fx-exam.soon .fx-cnt{background:#7c2d12!important}
+/* شارات وبطاقات كانت بتدرّج */
+html.tl.fx-skin body #fx :is(.fx-sav,.fx-rd.grad){background:var(--ac)!important;color:var(--tl-on)!important}
+html.tl.fx-skin body #fx .fx-rd.grad *{color:inherit!important}
+html.tl.fx-skin body #fx :is(.fx-brief,.fx-gpa-b.main){background:var(--card)!important;border:1px solid var(--tl-edge)!important;color:var(--tx)!important;border-radius:28px}
+html.tl.fx-skin body #fx .fx-gpa-b.main *{color:inherit}
+html.tl.fx-skin body #fx .chip.active{background:var(--ac)!important;color:var(--tl-on)!important;border-color:transparent!important;box-shadow:none}
+html.tl.fx-skin body #fx .mx-badge{color:#fff!important}
+html.tl.fx-skin body #fx :is(.tn-dot.t-m,.k-m){--dc:var(--ac);background:var(--ac)!important;color:var(--tl-on)!important}
+html.tl.fx-skin body #fx .fx-nav button.on .mx-badge{color:#fff!important}
+html.tl.fx-skin body #fx .fx-pl-kpis .k-done i{background:var(--ac)!important}
+html.tl.fx-skin body .hub-health.h-good{color:var(--tl-ink)!important;background:color-mix(in srgb,var(--fxac) 14%,transparent)!important;border-color:transparent!important}
+html.tl.fx-skin body #fx .fx-pr.past{opacity:1!important}
+html.tl.fx-skin body #fx :is(.fx-pr.past span,.fx-tb small){color:var(--tl-soft)!important;opacity:1}
+html.tl.fx-skin body #fx .fx-tf.on b{color:var(--tl-on)!important;opacity:1}
+/* ===== الكوفية =====
+   الأبيض المطفي = المختار واللي خلص. الأحمر = المهم والحالي بس: الزر الأساسي، «هلأ»، اليوم، والأيقونات الصغيرة. */
+html[data-fxpal=kufiya]{--kf:#ff4a50;--kf-d:var(--b1);--tl-edge:rgba(255,255,255,.09);--kf-net:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='206'%3E%3Cg fill='%23fff'%3E%3Cpath d='M14 3L9 8L6 14L0 13L-6 15L-9 8L-13 4L-12 -3L-12 -10L-5 -11L-0 -15L5 -12L11 -10L11 -3zM162 3L157 8L154 14L148 13L142 15L139 8L135 4L136 -3L136 -10L143 -11L148 -15L153 -12L159 -10L159 -3zM88 106L83 111L80 117L74 116L68 118L65 111L61 107L62 100L62 93L69 92L74 88L79 91L85 93L85 100zM14 209L9 214L6 220L0 219L-6 221L-9 214L-13 210L-12 203L-12 196L-5 195L-0 191L5 194L11 196L11 203zM162 209L157 214L154 220L148 219L142 221L139 214L135 210L136 203L136 196L143 195L148 191L153 194L159 196L159 203z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' d='M0 0Q28 62 74 103M148 0Q120 62 74 103M74 103Q28 144 0 206M74 103Q120 144 148 206'/%3E%3C/g%3E%3C/svg%3E")}
+/* الشبك باهت على اليمين وبيختفي لليسار، وفوقه ضو دخاني خفيف زي الشاشة */
+html[data-fxpal=kufiya].fx-skin body #fx .fx-bgfx{background:radial-gradient(60% 65% at 22% 32%,#1b1917,transparent),linear-gradient(90deg,#000 5%,rgba(0,0,0,.93)),var(--kf-net) right top,#000!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-glass,.fx-sec,.fx-main .fx-sec,.fx-next,.fx-next.fx-glass,.fx-tm,.fx-pl,.fx-hs,.fx-brief,.fx-gpa-b.main){border-radius:26px!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-tile,.fx-cc,.fx-wkd,.fx-task,.fx-exam){border-radius:18px!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-btn:not(.ghost),.fx-nbtn.p,.fx-add button,.mx-fab),
+html[data-fxpal=kufiya].fx-skin body :is(.modal .modal-actions .btn:not(.btn-ghost):not(.btn-secondary):not(.btn-danger),.hub-ct-go,.stt-btn-primary,.ss-tour-btn.p,.ds-go,.ns-slist .btn:not(.btn-ghost),.welcome-form button){background:var(--kf-d)!important;color:#fff!important;border-radius:18px!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-nowb,.fx-pr.next,.fx-rd.now,.fx-wkd.today header b){background:var(--kf-d)!important;color:#fff!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-wkc,.fx-tl-b).now{box-shadow:0 0 0 2px var(--kf)!important}
+html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-sec,.fx-plan2)>h3::before,html[data-fxpal=kufiya].fx-skin body #fx .fx-main h1::after{background:var(--kf)!important}
+html[data-fxpal=kufiya].fx-skin body #fx .fx-next>small:first-child,html[data-fxpal=kufiya].fx-skin body #fx :is(.fx-tic,.fx-tile .fx-tic,.fx-empty-ic,.fx-brief-ic,.ns-ic,.fx-menu button>.fx-i){color:var(--kf)!important}
+html[data-fxpal=kufiya].fx-skin body #fx .fx-exam.soon .fx-cnt{background:var(--kf-d)!important;color:#fff!important}
+html.tl .ss-tour-modes{display:none}
+/* النص الأحمر الصغير أفتح شوي عشان ينقرا، والدوائر بلون واحد، والمقفول بالشجرة أوضح */
+html[data-fxpal=kufiya].fx-skin body #fx .fx-next>small:first-child{color:#ff757a!important}
+html[data-fxpal=kufiya].fx-skin body #fx .fx-ring{background:conic-gradient(var(--tl-ink) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+html.tl.fx-skin body #fx .fx-tg .fx-tn.st-lock span{color:var(--tl-ink)}

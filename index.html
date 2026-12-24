@@ -201,6 +201,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
 <script src="js/ocr-import.js"></script>
 <script src="js/exam-import.js"></script>
 <script src="js/portal-grades.js"></script>
+<script src="js/text-dates.js"></script>
 <script src="js/share-in.js"></script>
 <script src="js/prof-msg.js"></script>
 <script src="js/gemini-lab.js"></script>
@@ -226,6 +227,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
 <script src="js/pwa.js"></script>
 <script src="js/app.js"></script>
 <script src="js/assistant.js"></script>
+<script src="js/tablet-look.js"></script>
 <script src="js/focus.js"></script>
 <script src="js/mobile.js"></script>
 <script src="js/effects.js"></script>
@@ -257,7 +259,7 @@ try{ var _h = document.documentElement; if(!_h.classList.contains("is-new") && !
    1) إن لم يطابق window.APP_BUILD رقم BUILD هنا → يمسح كاش التطبيق ويعيد التحميل مرة واحدة (حارس sessionStorage يمنع التكرار).
    2) أقسام اللوحة المتقدمة (تحليلات/LMS/إحصائيات) تُنقل إلى خانتها الثابتة إذا أضافتها سكربتات قديمة بمكان آخر. */
 (function(){
-  var BUILD = '194';
+  var BUILD = '195';
   var SLOTS = { insightsSection: 'slotInsights', lmsWidget: 'slotLms', enhancedStatsSection: 'slotEnhanced' };
   function heal(){
     var dash = document.getElementById('dashboard'); if(!dash) return;

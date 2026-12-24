@@ -44,6 +44,8 @@
       { t: 'مهمة', s: 'بنفهم الموعد والمادة من النص، وبتراجعها قبل الحفظ', f: function(){ var q = W.parseQuickCapture ? W.parseQuickCapture(p.title) : null; if(W.switchTab) W.switchTab('tasks'); setTimeout(function(){ W.addTask({ title: (q && q.type === 'task' && q.title) || p.title, due: (q && q.type === 'task' && q.due) || '', course: courseIn(p.body) }); }, 200); } },
       { t: 'ملاحظة لمادة', s: 'النص كامل مع الرابط', f: function(){ if(W.addCourseNote) W.addCourseNote(courseIn(p.body) || undefined, p.body); } }
     ];
+    var td = W.TextDates ? W.TextDates.find(txt).length : 0;   /* (195) إعلان فيه مواعيد: أول خيار */
+    if(td) opts.unshift({ t: td === 1 ? 'الموعد اللي بالنص' : td === 2 ? 'الموعدين اللي بالنص' : 'كل المواعيد اللي بالنص', s: 'امتحانات وواجبات بتواريخها، وبتراجعها قبل الإضافة', f: function(){ W.TextDates.open(txt); } });
     if(W.Assistant && W.Assistant.open) opts.push({ t: 'اسأل المساعد عنه', s: 'بينفتح المساعد والنص جاهز، وإنت بتبعثه', f: function(){ W.Assistant.open(''); setTimeout(function(){ var i = d.querySelector('#aiPanel input, #aiPanel textarea'); if(i){ i.value = p.body.slice(0, 1500); i.focus(); } }, 250); } });
     sheet('وين أحط هالنص؟', '<div class="shin-prev">' + esc(p.body.slice(0, 220)) + (p.body.length > 220 ? '…' : '') + '</div>', opts);
     return true;

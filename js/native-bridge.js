@@ -409,9 +409,15 @@
     };
   }
 
+  /* (195) شكل شاشة التابلت الرئيسية (APK 2.4+): لوحة الموقع بتنبني منه، والودجات وشاشة الفتح بيمشوا مع اختيارك */
+  function lookUse(){ var WB = plugin('WidgetBridge'); try{ if(W.TabletLook && typeof WB.lookUse === 'function') Promise.resolve(WB.lookUse({ on: localStorage.getItem('ss_fx_pal') === 'tablet' })).catch(function(){}); }catch(e){} }
+  function pullLook(){
+    var WB = plugin('WidgetBridge'); if(!WB || typeof WB.look !== 'function' || !W.TabletLook) return Promise.resolve(false);
+    return Promise.resolve(WB.look()).then(function(r){ if(!r) return false; W.TabletLook.use(r.look || null); if(r.look) lookUse(); return !!r.look; }).catch(function(){ return false; });   /* تطبيق أقدم ما بيعرف الدالة: بيضل كل إشي زي ما هو */
+  }
   function init(){
     if(!isNative()) return;
-    d.documentElement.classList.add('native-app');
+    d.documentElement.classList.add('native-app'); pullLook();
     patchDownloads();
     pullAttendance().then(function(){ return pullTasks(); }).then(function(){ return pullPlan(); }).then(function(){ schedule(); pushWidget(); pullShared(); });
     var ub = d.getElementById('updateBtn'); if(ub && !ub._up){ ub._up = true; ub.addEventListener('click', function(){ if(W.closeSettingsMenu) W.closeSettingsMenu(); checkUpdate(true); }); }
@@ -423,5 +429,5 @@
   }
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 1500); }); else setTimeout(init, 1500);
 
-  return Object.assign(pure, { pullAttendance: pullAttendance, pullTasks: pullTasks, pullPlan: pullPlan, pullShared: pullShared, focusAlarm: focusAlarm, planAlarmItems: planAlarmItems, checkUpdate: checkUpdate, showUpdate: showUpdate, pushWidget: pushWidget, openWidgetPicker: openWidgetPicker, isNative: isNative, schedule: schedule, notifState: notifState, askNotif: askNotif, testNotif: testNotif, buildPlan: buildPlan, saveNative: saveNative, patchDownloads: patchDownloads, _plugin: plugin, _reset: function(){ cache = {}; } });
+  return Object.assign(pure, { pullLook: pullLook, lookUse: lookUse, pullAttendance: pullAttendance, pullTasks: pullTasks, pullPlan: pullPlan, pullShared: pullShared, focusAlarm: focusAlarm, planAlarmItems: planAlarmItems, checkUpdate: checkUpdate, showUpdate: showUpdate, pushWidget: pushWidget, openWidgetPicker: openWidgetPicker, isNative: isNative, schedule: schedule, notifState: notifState, askNotif: askNotif, testNotif: testNotif, buildPlan: buildPlan, saveNative: saveNative, patchDownloads: patchDownloads, _plugin: plugin, _reset: function(){ cache = {}; } });
 });

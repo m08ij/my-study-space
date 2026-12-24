@@ -313,3 +313,14 @@ html.fx-skin .modal .ptl-c input{flex:1;min-width:0;width:100%;height:44px;min-h
 .ptl-t em{font-style:normal;font-size:13px;white-space:nowrap}
 @media(max-width:700px){.ptl-t thead{display:none}.ptl-t tbody tr{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0}.ptl-t tbody th{grid-column:1/-1;padding:6px 0;font-size:15px}.ptl-t td{padding:4px 0}.ptl-t td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mu)}}
 .ptl-c input:first-child:not(:last-child){flex:1.4!important}
+.td-h{display:flex;align-items:center;gap:8px}
+.td-h label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+.td-h span{min-width:0;overflow-wrap:anywhere}
+.td-h :is(b,small){display:block}
+.fx-skin-light :is(.ns-so .bad,.ns-scount.bad){color:#b42318}
+.td .ns-slist{max-height:max(160px,calc(90vh - 380px))}
+.td-h .btn{width:44px;padding:0;font-size:16px}
+.td-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin-top:8px}
+.td-g label{min-width:0}
+html.fx-skin .td .td-g :is(input,select){width:100%;min-width:0;height:44px;min-height:0;padding:0 8px;margin:4px 0 0}
+.td .ns-so .btn{align-self:center;margin:0}

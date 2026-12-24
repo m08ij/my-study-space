@@ -318,7 +318,7 @@
     var late = all.filter(function(x){ return !x.done && x.due && x.due < t; }), td = all.filter(function(x){ return !x.done && x.due === t; }),
       nx = all.filter(function(x){ return !x.done && (!x.due || x.due > t); }).sort(function(a, b){ return (a.due || '9') < (b.due || '9') ? -1 : 1; }), dn = all.filter(function(x){ return x.done; }).slice(-8).reverse();
     function col(title, list, cls, drop){ return '<div class="fx-glass fx-kcol ' + (cls || '') + '"' + (drop ? ' data-drop="' + drop + '"' : '') + '><h3>' + title + ' <small>' + list.length + '</small></h3>' + (list.length ? list.map(taskRow).join('') : empty(drop ? 'اسحب مهمة لهون' : 'فاضي')) + '</div>'; }
-    return '<form class="fx-glass fx-add" data-fx="quickadd"><input type="text" maxlength="120" placeholder="مهمة جديدة… «واجب شبكات بكرة»" aria-label="مهمة جديدة" aria-describedby="fxAddCnt"><button type="submit" aria-label="إضافة">' + ic('plus') + '</button><small class="fx-addcnt" id="fxAddCnt" aria-live="polite"></small></form>' +
+    return '<form class="fx-glass fx-add" data-fx="quickadd"><input type="text" maxlength="120" placeholder="مهمة جديدة… «واجب شبكات بكرة»" aria-label="مهمة جديدة" aria-describedby="fxAddCnt"><button type="submit" aria-label="إضافة">' + ic('plus') + '</button><small class="fx-addcnt" id="fxAddCnt" aria-live="polite"></small></form>' + (W.TextDates ? '<div class="fx-actions">' + ancBtn() + '</div>' : '') +
       '<div class="fx-kanban">' + col('متأخرة', late, 'late') + col('اليوم', td, '', 'today') + col('الجاية', nx, '', 'next') + col('منجزة مؤخراً', dn, 'done', 'done') + '</div>' +
       '<p class="fx-hint fx-only-wide">💡 اسحب المهمة بين الأعمدة: لـ«اليوم» = موعدها اليوم، لـ«الجاية» = بكرة، لـ«منجزة» = خلصت.</p>';
   }
@@ -342,6 +342,7 @@
     return '<div class="fx-needs">' + (out.length ? out.join('') : '<span class="fx-need low">ركّز على اللي باقي — الحدود العالية صعبة</span>') + '</div>';
   }
   function impBtn(t){ return W.ExamImport ? '<button type="button" class="fx-btn ghost" data-fx="eximp">' + ic('camera') + (t || 'من صورة') + '</button>' : ''; }
+  function ancBtn(){ return W.TextDates ? '<button type="button" class="fx-btn ghost" data-td="open">' + ic('timetable') + 'الصق إعلان</button>' : ''; }
   /* المعدل المتوقع للفصل: نسبة كل مادة من علاماتها لحد هلق ← حرف (سلّم الجامعة) ← نقاط × ساعات */
   function letter(p){ var g = W.gradeOf(p); return [g.m, g.l, g.p]; }
   function semGpa(){
@@ -388,16 +389,18 @@
   }
   /* اختيار الثيم (لوحات PAL) — بيستعمله «المزيد» والإعدادات والجولة */
   function palHtml(){
-    return '<div class="fx-pals">' + PAL.map(function(P){ var on = curPal()[0] === P[0], dk = root && !root.classList.contains('light'), c = dk ? P[2] : P[3]; return '<button type="button" class="fx-pal' + (on ? ' on' : '') + '" data-fx="pal" data-v="' + P[0] + '" aria-pressed="' + on + '" style="--p0:' + c[0] + ';--p1:' + c[1] + ';--p2:' + c[2] + ';--pa:' + c[8] + '"><span class="fx-palsw"><i></i><i></i><i></i></span><b>' + esc(P[1]) + '</b></button>'; }).join('') + '</div>';
+    return '<div class="fx-pals">' + pals().map(function(P){ var on = curPal()[0] === P[0], dk = root && !root.classList.contains('light'), c = dk ? P[2] : P[3]; return '<button type="button" class="fx-pal' + (on ? ' on' : '') + '" data-fx="pal" data-v="' + P[0] + '" aria-pressed="' + on + '" style="--p0:' + c[0] + ';--p1:' + c[1] + ';--p2:' + c[2] + ';--pa:' + (P[4] || c[8]) + '"><span class="fx-palsw"><i></i><i></i><i></i></span><b>' + esc(P[1]) + '</b></button>'; }).join('') + '</div>';
   }
   function modeHtml(){ var mode = lsGet('ss_fx_mode') || 'auto';
+    if(curPal()[0] === 'kufiya') return '<p class="fx-hint">ثيم الكوفية غامق دايماً.</p>';
+    if(curPal()[0] === 'tablet') return '<p class="fx-hint">ألوانه بتتغيّر لحالها مع شكل شاشة التابلت، وهو غامق دايماً.</p>';
     return '<div class="fx-seg" role="group" aria-label="الوضع">' + [['auto', 'تلقائي'], ['dark', 'غامق'], ['light', 'فاتح']].map(function(m){ return '<button type="button" class="' + (mode === m[0] ? 'on' : '') + '" data-fx="mode" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>'; }
   function vMore(){
     var mine = [['courses', 'book', 'موادي', 250], ['exams', 'exam', 'الامتحانات', 28], ['attendance', 'ucheck', 'الحضور', 150], ['timer', 'clock', 'مؤقت التركيز', 330], ['budget', 'wallet', 'الميزانية', 45], ['gpa', 'calc', 'حاسبة المعدل', 275], ['stats', 'chart', 'إحصائياتي', 195], ['prayer', 'moon', 'مواقيت الصلاة', 170], ['next', 'timetable', 'الفصل الجاي', 285], ['plan', 'route', 'الخطة الدراسية', 300], ['hulinks', 'link', 'روابط الجامعة', 210], ['campus', 'pin', 'خريطة الجامعة', 0]].filter(function(x){ return x[0] !== 'gpa'; });
     var vh = viewHits(); mine.sort(function(a, b){ return (vh[b[0]] || 0) - (vh[a[0]] || 0); });   /* (182) الأكثر فتحاً أول */
     var mode = lsGet('ss_fx_mode') || 'auto', th = curTheme()[0];
     return '<div class="fx-tiles">' + mine.map(function(x){ return '<button type="button" class="fx-glass fx-tile" style="--h:' + x[3] + '" data-fx="go" data-v="' + x[0] + '"><span class="fx-tic">' + ic(x[1]) + '</span><b>' + x[2] + '</b><small>' + esc(moreInfo(x[0])).replace(/[\u2066\u2069]/g, '').replace(/(\d+(?:\.\d+)?%)/g, '<bdi dir="ltr">$1</bdi>') + '</small></button>'; }).join('') + '</div>' +
-      '<div class="fx-glass"><h3>المظهر</h3><div class="fx-seg">' + [['auto', 'تلقائي'], ['dark', 'غامق'], ['light', 'فاتح']].map(function(m){ return '<button type="button" class="' + (mode === m[0] ? 'on' : '') + '" data-fx="mode" data-v="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="fx-glass"><h3>المظهر</h3>' + modeHtml() +
       '<details class="fx-thfold"><summary>الثيم · <b>' + esc(curPal()[1]) + '</b></summary>' + palHtml() + '</details></div>' +
       '<div class="fx-glass fx-menu"><button type="button" data-fx="go" data-v="settings">' + ic('gear') + '<span>الإعدادات والمزامنة</span><i>←</i></button>' + (W.ProfMsg ? '<button type="button" data-fx="prof">' + ic('mail') + '<span>رسالة للدكتور</span><i>←</i></button>' : '') + (W.closeSemester ? '<button type="button" data-fx="fn" data-v="closeSemester">' + ic('route') + '<span>إغلاق الفصل وأرشفته</span><i>←</i></button>' : '') + '</div>';
   }
@@ -444,7 +447,7 @@
         '<span class="fx-tb"><b>' + esc(e.name || 'امتحان') + (e.score != null && e.max ? ' <em class="fx-sc' + (e.score / e.max >= .8 ? ' good' : e.score / e.max >= .6 ? ' mid' : ' low') + '">' + e.score + '/' + e.max + '</em>' : '') + '</b>' + (e.course ? '<small class="fx-exc">' + esc(e.course) + '</small>' : '') + '<span class="fx-exm"><span>' + ic('timetable') + exDate(e.date) + '</span>' + (e.time ? '<span>' + ic('clock') + '<bdi dir="ltr">' + esc(e.time) + '</bdi></span>' : '') + (e.room ? '<span>' + ic('pin') + esc(e.room) + '</span>' : '') + '</span>' + readyBar(e) + '</span>' +
         '<span class="fx-row-act">' + (n >= 0 && W.openExamPlan ? '<button type="button" class="fx-btn ghost sm" data-fx="call" data-v="openExamPlan" data-id="' + esc(e.id) + '">خطة مراجعة</button>' : '') +
         '<button type="button" class="fx-ib sm" data-fx="call" data-v="editExam" data-id="' + esc(e.id) + '" aria-label="تعديل">✎</button><button type="button" class="fx-ib sm" data-fx="call" data-v="deleteExam" data-id="' + esc(e.id) + '" aria-label="حذف">✕</button></span></div>'; }
-    return '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="call" data-v="addExam">' + ic('plus') + 'امتحان جديد</button>' + impBtn() + '</div>' +
+    return '<div class="fx-actions"><button type="button" class="fx-btn" data-fx="call" data-v="addExam">' + ic('plus') + 'امتحان جديد</button>' + impBtn() + ancBtn() + '</div>' +
       (up.length ? row(up[0], true) + up.slice(1).map(function(e){ return row(e); }).join('') : empty('ما في امتحانات جاية', 'ريّح بالك')) +
       (past.length ? '<details class="fx-glass fx-fold"><summary>امتحانات خلصت (' + past.length + ')</summary>' + past.map(function(e){ return row(e); }).join('') + '</details>' : '');
   }
@@ -1109,24 +1112,33 @@
   try{ if(lsGet('ss_fx_pal_v2') !== '1'){ if((lsGet('ss_fx_pal') || 'neutral') === 'neutral') lsSet('ss_fx_pal', 'vivid'); lsSet('ss_fx_pal_v2', '1'); } }catch(e){}
   /* (179) بقي لوحتين بس (الباقي كانوا نسخ شبه متطابقة) و«الهاشمية» صارت الأساسية — نقل مرة وحدة للكل */
   try{ if(lsGet('ss_fx_pal_v3') !== '1'){ lsSet('ss_fx_pal', 'hashem'); lsSet('ss_fx_pal_v3', '1'); } }catch(e){}
-  function curPal(){ var id = lsGet('ss_fx_pal') || 'hashem'; return PAL.filter(function(x){ return x[0] === id; })[0] || PAL[0]; }
+  /* (195) «ثيم التابلت»: لوحة بتنحسب من شكل شاشة التابلت الرئيسية (tablet-look.js)، وموجودة بس لما تكون الشاشة موجودة */
+  function tabPal(){ var l = W.TabletLook && W.TabletLook.get(); if(!l) return null; var c = ['#000000', 'rgba(255,255,255,.05)', 'rgba(255,255,255,.075)', 'rgba(255,255,255,.1)', 'rgba(255,255,255,.12)', 'rgba(255,255,255,.17)', 'rgba(255,255,255,.12)', 'rgba(255,255,255,.2)', l.ac]; return ['tablet', 'ثيم التابلت', c, c]; }
+  /* (195) «الكوفية»: أسود وشبك الكوفية، المختار أبيض مطفي والأحمر للمهم والحالي بس. القيمة الخامسة = لون العيّنة بقائمة الثيمات */
+  function kufPal(){ var l = W.TabletLook && W.TabletLook.kufiya; if(!l) return null; var c = ['#000000', 'rgba(255,255,255,.05)', 'rgba(255,255,255,.11)', 'rgba(255,255,255,.1)', 'rgba(255,255,255,.13)', 'rgba(255,255,255,.17)', 'rgba(255,255,255,.09)', 'rgba(255,255,255,.18)', l.ac]; return ['kufiya', 'الكوفية', c, c, l.red]; }
+  /* ثيمات عيلة التابلت (css/tablet.css): غامقة دايماً. بترجّع ألوان الثيم، أو null لباقي الثيمات */
+  function tabLook(id){ return id === 'tablet' ? W.TabletLook.get() : id === 'kufiya' ? W.TabletLook.kufiya : null; }
+  function pals(){ var t = tabPal(), k = kufPal(); return (t ? [t] : []).concat(PAL, k ? [k] : []); }
+  function curPal(){ var id = lsGet('ss_fx_pal') || 'hashem'; return pals().filter(function(x){ return x[0] === id; })[0] || PAL[0]; }
   var BRAND = { vivid: ['#8b5cf6', '#22c3ee', '#6d7bff', '#7c3aed', '#5b5bf5', '#2f80ed', '#fcd34d'], hashem: ['#169482', '#4cc9b0', '#2fb09a', '#0b4a45', '#0f6b61', '#1d3c63', '#e8bd6a'] };
   function hexA(h, a){ var n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function applyPal(dark){
-    var P = curPal(), c = dark ? P[2] : P[3], h = d.documentElement;
+    var P = curPal(), c = dark ? P[2] : P[3], h = d.documentElement, tl = tabLook(P[0]); h.classList.toggle('tl', !!tl); if(tl) W.TabletLook.css();
+    if(tl){ var T = { '--tl-ink': tl.ink, '--tl-soft': tl.soft, '--tl-dim': tl.dim, '--tl-on': tl.on, '--tl-veil': 'rgba(0,0,0,' + tl.veil + ')', '--tl-haze': tl.haze ? 'url(' + tl.haze + ')' : 'none' }; Object.keys(T).forEach(function(k){ h.style.setProperty(k, T[k]); }); }
     var V = { '--base': c[0], '--side': c[1], '--card': c[2], '--card2': c[3], '--hover': c[4], '--sel': c[5], '--ln': c[6], '--ed': c[7], '--ac': c[8], '--acs': hexA(c[8], dark ? .16 : .1) };
     if(root){ Object.keys(V).forEach(function(k){ root.style.setProperty(k, V[k]); }); root.style.removeProperty('--pri'); root.style.removeProperty('--onpri'); root.setAttribute('data-pal', P[0]); }
     /* (178) ألوان الهوية (التدرّجات والبطاقة الكبيرة) على مستوى الصفحة — النوافذ اللي برّا #fx بتاخذها كمان */
-    var B = BRAND[P[0]] || BRAND.vivid; ['--b1', '--b2', '--bm', '--h1', '--h2', '--h3', '--sand'].forEach(function(k, i){ h.style.setProperty(k, B[i]); }); h.setAttribute('data-fxpal', P[0]);
+    var B = tl ? [tl.deep, tl.deep, tl.deep, tl.hero, tl.hero, tl.hero, tl.ac] : BRAND[P[0]] || BRAND.vivid; ['--b1', '--b2', '--bm', '--h1', '--h2', '--h3', '--sand'].forEach(function(k, i){ h.style.setProperty(k, B[i]); }); h.setAttribute('data-fxpal', P[0]);
     h.style.setProperty('--fxac', c[8]);   /* (179) لون التمييز القديم (--fxac) كان يضل بنفسجي (بطاقة المعدل، الخطة…) — صار يتبع اللوحة */
     var D = { '--dlg': c[2], '--dlg2': c[3], '--dlg-ln': c[6], '--dlg-in': c[3], '--dlg-inb': c[7], '--dlg-ac': c[8], '--pal-base': c[0], '--pal-ac': c[8] };
+    if(tl) Object.assign(D, { '--dlg': '#1a1918', '--dlg2': '#262523', '--dlg-in': '#232220', '--dlg-ln': '#363431', '--dlg-inb': '#4a4743' });   /* النوافذ فوق المحتوى، فلازم تكون معتمة */
     Object.keys(D).forEach(function(k){ h.style.setProperty(k, D[k]); });
     var meta = d.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', c[0]);
-    try{ localStorage.setItem('ss_fx_boot', JSON.stringify([dark ? 1 : 0, c[0], c[8], hexA(c[8], .55), ''])); }catch(e){}
+    try{ localStorage.setItem('ss_fx_boot', JSON.stringify(tl ? [1, c[0], '', '', ''] : [dark ? 1 : 0, c[0], c[8], hexA(c[8], .55), ''])); }catch(e){}
   }
   function applyLook(){
     var mode = lsGet('ss_fx_mode') || 'auto', dark = mode === 'dark' || (mode === 'auto' && !(W.matchMedia && W.matchMedia('(prefers-color-scheme: light)').matches));
-    var t = curTheme(), bg = t[2] ? 'themed' : 'plain', h = d.documentElement; if(t[7] && mode === 'auto') dark = false;
+    var t = curTheme(), bg = t[2] ? 'themed' : 'plain', h = d.documentElement; if(t[7] && mode === 'auto') dark = false; if(tabLook(curPal()[0])) dark = true;
     var V = { '--fxc1': t[2] || 'transparent', '--fxc2': t[3] || 'transparent', '--fxc3': t[4] || 'transparent', '--fxac': t[5], '--fxbase': t[6] };
     Object.keys(V).forEach(function(k){ h.style.setProperty(k, V[k]); });
     try{ if(W.THEMES && W.applyTheme && !FXT.some(function(x){ return x[0] === t[0]; }) && W.THEMES.some(function(x){ return x.id === t[0]; }) && h.getAttribute('data-theme') !== t[0]) W.applyTheme(t[0]); }catch(e){}
@@ -1476,7 +1488,7 @@
     else if(a === 'gpafill'){ if(!Array.isArray(W.gpaRows)) W.gpaRows = []; var have = W.gpaRows.map(function(r){ return r.name; }), DB = W.COURSES_DB || {}, n0 = W.gpaRows.length; (sp().courses || []).forEach(function(c){ if(c && c.name && have.indexOf(c.name) < 0 && !W.noGpa(c.name, c.code)) W.gpaRows.push({ name: c.name, hrs: +c.hours || (DB[c.name] && DB[c.name].h) || 3, grade: Object.keys(W.GRADES || {})[0] || '' }); }); saveGpa(); render(false); if(W.toast) W.toast(W.gpaRows.length > n0 ? 'انضافت ' + W.nw(W.gpaRows.length - n0, 'course') : 'كل موادك موجودة', 'info', 1800); }
     else if(a === 'ai') askAI('');
     else if(a === 'sjump'){ var se = d.getElementById('fxS-' + v); if(se && se.tagName === 'DETAILS') se.open = true; var mm = d.getElementById('fxMain'); se = d.getElementById('fxS-' + v); if(se && mm) mm.scrollTo({ top: se.offsetTop - 20, behavior: 'smooth' }); }
-    else if(a === 'pal'){ lsSet('ss_fx_pal', v); applyLook(); render(false); }
+    else if(a === 'pal'){ lsSet('ss_fx_pal', v); applyLook(); render(false); if(W.NativeApp && W.NativeApp.lookUse) W.NativeApp.lookUse(); }
     else if(a === 'theme'){ lsSet('ss_fx_theme', v); applyLook(); render(false); if(W.toast) W.toast('تغيّر الثيم', 'success', 1200); }
   }
   /* بعد أول رسم وبوقت فاضي: نحمّل الخريطة (أماكن القاعات وإشعار «اطلع الآن») */
@@ -1553,5 +1565,5 @@
   W.addEventListener('load', function(){ retireOld(); setTimeout(retireOld, 1500); });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); }); else setTimeout(init, 0);
   setTimeout(retireOld, 0);
-  W.FocusUI = { nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, prayerCalc: prayerCalc, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return PAL.map(function(P){ return [P[0], P[1], P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
+  W.FocusUI = { nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, prayerCalc: prayerCalc, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return pals().map(function(P){ return [P[0], P[1], P[4] || P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
 })();
