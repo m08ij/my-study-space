@@ -37,15 +37,17 @@
   function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function set(k, v){ try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
   function css(){ if(d.getElementById('tabletCss')) return; var l = d.createElement('link'); l.id = 'tabletCss'; l.rel = 'stylesheet'; l.href = 'css/tablet.css?v=' + (W.APP_BUILD || '1'); d.head.appendChild(l); }
+  /* (196) صفحات التابلت: ملف لحاله، بينطلب بس لما الشاشة موجودة. focus.js لازم يكون جاهز قبله */
+  function pages(){ if(d.getElementById('tabletPages')) return; if(!W.FocusUI || !W.FocusUI.kit){ if(d.readyState !== 'complete') W.addEventListener('load', pages, { once: true }); return; } var v = '?v=' + (W.APP_BUILD || '1'), l = d.createElement('link'), s = d.createElement('script'); l.rel = 'stylesheet'; l.href = 'css/tablet-pages.css' + v; s.id = 'tabletPages'; s.src = 'js/tablet-pages.js' + v; l.onload = l.onerror = function(){ d.head.appendChild(s); }; d.head.appendChild(l); }
   /* look = null: الشاشة انحذفت أو التطبيق مش عليها ← بنرجع للثيم العادي، واختيارك بينحفظ */
   function use(raw){
     var l = clean(raw), j = l ? JSON.stringify(l) : ''; if(j === last) return; last = j; set(KEY, j || null);
-    now = l ? Object.assign({ haze: l.haze }, shades(l)) : null; if(now) css();
+    now = l ? Object.assign({ haze: l.haze }, shades(l)) : null; if(now) { css(); pages(); }
     /* أول مرة: بيصير الأساسي على التابلت، إلا إذا مختار ثيم غير الأساسي. بعدها اختيارك هو اللي بيمشي */
     if(now && get('ss_tab_seen') !== '1'){ set('ss_tab_seen', '1'); if((get('ss_fx_pal') || 'hashem') === 'hashem') set('ss_fx_pal', 'tablet'); }
     if(W.FocusUI && W.FocusUI.look) W.FocusUI.look();
   }
   api.get = function(){ return now; }; api.use = use; api.css = css; W.TabletLook = api;
   if(get('ss_fx_pal') === 'kufiya') css();
-  var c = clean(get(KEY)); if(c){ last = JSON.stringify(c); now = Object.assign({ haze: c.haze }, shades(c)); css(); }   /* آخر شكل محفوظ: بيفتح فيه فوراً بلا وميض */
+  var c = clean(get(KEY)); if(c){ last = JSON.stringify(c); now = Object.assign({ haze: c.haze }, shades(c)); css(); pages(); }   /* آخر شكل محفوظ: بيفتح فيه فوراً بلا وميض */
 })(typeof window !== 'undefined' ? window : this);

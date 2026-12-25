@@ -1336,13 +1336,14 @@
       (function step(t){ var k = Math.min(1, (t - t0) / 600); el.textContent = k < 1 ? (to * (1 - Math.pow(1 - k, 3))).toFixed(dec) + (unit ? ' ' + unit.trim() : '') : fin; if(k < 1) requestAnimationFrame(step); })(t0); });
   }
   function render(anim){
+    var TP = W.TabletPages && W.TabletPages.on() ? W.TabletPages : null; if(TP && TP.busy()){ clearTimeout(timer); timer = setTimeout(function(){ render(false); }, 700); return; }   /* (196) صفحات التابلت؛ وما بنرسم والقلم عالورقة */
     if(!root || !on() || !W.space) return;
     var now = new Date(), name = ((sp().profile || {}).name || '').split(' ')[0], main = d.getElementById('fxMain');
     var head = cur === 'today' ? '' : '<div class="fx-head">' + (NAV.indexOf(cur) < 0 && cur !== 'gpa' && cur !== 'next' ? sub('المزيد') : '') + '<h1>' + VIEWS[cur === 'tree' ? 'plan' : cur === 'gpa' ? 'grades' : cur][0] + '</h1></div>';
     var st = W.getSyncStatus ? W.getSyncStatus() : null, sb = d.getElementById('fxSync'); if(st){ sb.title = st.text; sb.className = 'fx-ib lv-' + st.level; }
     var mode = lsGet('ss_fx_mode') || 'auto'; d.getElementById('fxMode').innerHTML = ic(root.classList.contains('light') ? 'sun' : 'moon');
     var keep = main.scrollTop, input = main.querySelector('.fx-add input'), typed = input ? input.value : '';
-    var html = head + VIEWS[cur][1]();
+    var tv = TP ? TP.view(cur) : '', html = tv || head + VIEWS[cur][1]();
     if(!anim && cur !== 'campus' && html === render._h && cur === render._v && main.children.length) return;   /* ما تغيّر إشي: لا تعيد البناء */
     render._h = html; render._v = cur;
     parkCampus();
@@ -1354,11 +1355,11 @@
     if(cur === 'budget' && W.BudgetPlan){ var bf = main.querySelector('.fx-bp'), bpr = function(){ try{ W.BudgetPlan.render(); }catch(e){} };   /* تخطيط الميزانية ثقيل: بيتبنى بس لما يكون مفتوح */
       if(!bf || bf.open) bpr(); else { var ric = W.requestIdleCallback || function(f){ return setTimeout(f, 0); }; ric(function(){ if(d.getElementById('budgetPlan')) bpr(); }, { timeout: 600 }); }   /* مسكّر: بعد ما تنرسم الصفحة */
       if(bf) bf.addEventListener('toggle', function(){ lsSet('ss_fx_bp', bf.open ? '1' : '0'); }); }
-    main.classList.toggle('anim', !!anim); main.setAttribute('data-v', cur);   /* (178) تخطيط خاص لكل صفحة (مثلاً أعمدة «اليوم» على الكمبيوتر) */
+    main.classList.toggle('anim', !!anim); main.setAttribute('data-v', tv ? 'tp-' + cur : cur); if(TP) TP.mount(main, tv ? cur : '');   /* (178) تخطيط خاص لكل صفحة (مثلاً أعمدة «اليوم» على الكمبيوتر) */
     if(typed){ var ni = main.querySelector('.fx-add input'); if(ni) ni.value = typed; }
     if(!anim) main.scrollTop = keep; else { main.scrollTop = 0; countUp(main); }
     if(cur === 'tasks') bindDrag(main);
-    var sd = d.getElementById('fxSide'); if(sd){ var shtml = sideHtml(); if(shtml !== render._s){ render._s = shtml; sd.innerHTML = shtml; } }
+    var sd = d.getElementById('fxSide'); if(sd){ var shtml = TP ? TP.side(cur) : sideHtml(); if(shtml !== render._s){ render._s = shtml; sd.innerHTML = shtml; } }
     root.querySelectorAll('.fx-nav button').forEach(function(b){ var a = b.getAttribute('data-v') === (cur === 'gpa' ? 'grades' : cur === 'next' ? 'timetable' : NAV.indexOf(cur) < 0 ? 'more' : cur); b.classList.toggle('on', a); if(a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     void mode;
   }
@@ -1435,6 +1436,7 @@
     else if(a === 'latefwd'){ var tm1 = new Date(); tm1.setDate(tm1.getDate() + 1); var ty = ymd(tm1), moved = []; (sp().tasks || []).forEach(function(t){ if(t && !t.done && t.due && dayDiff(t.due) < 0){ moved.push([t, t.due]); t.due = ty; } });
       if(moved.length){ if(W.saveSpace) W.saveSpace(); if(W.toastUndo) W.toastUndo('تأجلت ' + W.nw(moved.length, 'task') + ' لبكرة', function(){ moved.forEach(function(m){ m[0].due = m[1]; }); if(W.saveSpace) W.saveSpace(); soon(); }, 5000); } soon(); }
     else if(a === 'lec') lecCard(b.getAttribute('data-n'), +b.getAttribute('data-s'), +b.getAttribute('data-dy'));
+    else if(a === 'course' && W.TabletPages && W.TabletPages.on() && !b.getAttribute('data-sec') && W.TabletPages.open(b.getAttribute('data-n'))){}
     else if(a === 'course'){ var c = (sp().courses || []).filter(function(x){ return x.name === b.getAttribute('data-n'); })[0]; if(c && W.Hub && W.Hub.openCourse) W.Hub.openCourse(c.id, b.getAttribute('data-sec') || undefined); }
     else if(a === 'call'){ var id = b.getAttribute('data-id'); if(/^(addMyCourse|addExam|editExam|deleteExam|openExamPlan|addBudgetItem|editBudget|deleteBudget|openTimerSettings|downloadBackup|restorePreviousBackup|exportCalendar|exportPDF|importFromPlan)$/.test(v) && typeof W[v] === 'function') W[v](id || undefined); }
     else if(a === 'tgo'){ treeSel = v || null; treeF = 'all'; go('tree'); }
@@ -1565,5 +1567,5 @@
   W.addEventListener('load', function(){ retireOld(); setTimeout(retireOld, 1500); });
   if(d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); }); else setTimeout(init, 0);
   setTimeout(retireOld, 0);
-  W.FocusUI = { nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, prayerCalc: prayerCalc, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return pals().map(function(P){ return [P[0], P[1], P[4] || P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
+  W.FocusUI = { kit: { views: VIEWS, courses: vCourses, esc: esc, ic: ic, hm: hm, dur: dur, hue: hue, when: when, ymd: ymd, dayDiff: dayDiff, DA: DA, entries: entries, place: place, nowMin: nowMin, exams: upcomingExams, exMin: exMin, readyPct: readyPct, lecAsk: lecAsk, attend: function(n){ try{ var TL = W.TodayLogic, tg = TL && W.Schedule ? TL.attendTarget(W.Schedule.status()) : null; if(!tg || tg.name !== n) return null; var k = tg.name + '|' + TL.lecStartMs(tg); return { name: n, key: k, done: TL.attKeys().indexOf(k) > -1 }; }catch(e){ return null; } } }, nextPlan: nextPlan, deskLines: deskLines, deskTasks: deskTasks, deskDone: deskDone, exDay: exDay, absInfo: absInfo, prayerCalc: prayerCalc, semData: semData, semLeft: leftTxt, absWidget: absWidget, monthData: monthData, quickFocus: quickFocus, pals: function(){ return pals().map(function(P){ return [P[0], P[1], P[4] || P[2][8]]; }); }, dayData: dayData, look: function(){ applyLook(); render(false); }, view: function(){ return cur; }, soon: function(){ soon(); }, render: render, go: go, classic: classic, back: back, study: openStudy, cmd: openCmd };
 })();
