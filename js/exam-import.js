@@ -10,15 +10,16 @@
   var W = window;
 
   var PROMPT = 'هذه صورة من بوابة طالب جامعي. قد تكون «جدول امتحانات» أو «نتائج امتحانات» أو الاثنين. ' +
-    'استخرج كل صف كما هو بدون تخمين. التاريخ بصيغة YYYY-MM-DD (حوّل 30/09/2026 إلى 2026-09-30). الوقت HH:MM بنظام 24 ساعة. ' +
-    'المدة بالدقائق. القاعة: اسم المبنى في building ورقم القاعة في room. ' +
+    'استخرج كل صف كما هو بدون تخمين، حتى لو الصورة مقصوصة وبلا رأس للأعمدة (تجاهل أي صف نصّه مش ظاهر). date: انسخ التاريخ كما يظهر بالضبط (يوم/شهر/سنة مثل 03/01/2027) ولا تقلب ترتيبه. الوقت HH:MM بنظام 24 ساعة. ' +
+    'المدة بالدقائق، وخانتها قد تكون فارغة. جدول الامتحانات فيه عمودان منفصلان للمكان: اسم المبنى في building، ورقم القاعة وحده في room. إذا التف اسم المبنى على سطرين (مثل «م. طفولة» وتحتها «2») فالرقم اللي تحته جزء من اسم المبنى مش من القاعة. ' +
+    'cells: انسخ خلايا صف الامتحان نصاً بترتيبها من اليمين لليسار، كل خلية بعنصر (والخلية الملتفة على سطرين عنصر واحد). ' +
     'type نص نوع الامتحان كما مكتوب (مثل: امتحان مستوى، الامتحان الاول، امتحان mid، نهائي). ' +
     'في النتائج: score العلامة التي حصل عليها الطالب و max العلامة العظمى، code رقم المادة كما هو، section رقم الشعبة. ' +
     'ضع صفوف الجدول في exams وصفوف النتائج في results، واترك المصفوفة فارغة إذا لا يوجد. ' +
     'أما جدول «العلامات الفصلية» (أعمدته: ع1، ع2، اخرى، المجموع، الترتيب، معدل العلامة) فضع صفوفه في portal واترك results فارغة: انسخ كل خلية نصاً كما تظهر بالضبط، العلامة قبل / والعظمى بعدها مثل 27/30، وإذا ظهر رقم واحد فقط مع / فاكتبه /30. first=ع1، second=ع2، other=اخرى، total=المجموع، rank=الترتيب مثل 85/1200، avg=معدل العلامة مثل 24.75. عبّئ الخانات السبع لكل صف، والخلية الفارغة نص فارغ.';   /* (194) portal */
   var S = function(n){ return { type: 'STRING', nullable: !!n }; }, N = { type: 'NUMBER', nullable: true };
   var SCHEMA = { type: 'OBJECT', properties: {
-    exams: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), type: S(1), date: S(1), time: S(1), duration: N, room: S(1), building: S(1) }, required: ['course'] } },
+    exams: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), type: S(1), date: S(1), time: S(1), duration: N, room: S(1), building: S(1), cells: { type: 'ARRAY', items: S() } }, required: ['cells', 'course', 'type', 'date', 'time', 'building', 'room'] } },
     results: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), code: S(1), section: S(1), type: S(1), score: N, max: N }, required: ['course'] } },
     portal: { type: 'ARRAY', items: { type: 'OBJECT', properties: { course: S(), first: S(), second: S(), other: S(), total: S(), rank: S(), avg: S() }, required: ['course', 'first', 'second', 'other', 'total', 'rank', 'avg'] } }
   }, required: ['exams', 'results'] };
@@ -42,11 +43,21 @@
   function typeLabel(k, raw){ for(var i = 0; i < TYPES.length; i++) if(TYPES[i][0] === k) return TYPES[i][2]; return String(raw || 'امتحان').trim() || 'امتحان'; }
   function normDate(v){
     var s = digits(v).trim(), m;
-    if((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    if((m = /^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/.exec(s))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
     if((m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s))) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
     return '';
   }
   function normTime(v){ var m = /^(\d{1,2})[:.](\d{2})/.exec(digits(v).trim()); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; }
+  function flat(v){ return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  /* (197) القاعة من خلايا الصف نفسها: آخر خلية رقم بس بعد اسم المبنى. النموذج كان يخلط رقم المبنى («م. طفولة 2») برقم القاعة */
+  function place(e){
+    var c = (Array.isArray(e.cells) ? e.cells : []).map(flat).filter(Boolean), t = -1, i; for(i = 0; i < c.length; i++) if(/^\d{1,2}[:.]\d{2}$/.test(digits(c[i]))) t = i;
+    var r = t > -1 ? c.slice(t + 1) : [], b = r[0] || '', n = digits(r[1] || ''); if(/^\d{1,2}$/.test(n) && /^\d{1,4}$/.test(digits(r[2] || ''))){ b += ' ' + n; n = digits(r[2]); }
+    if(r.length < 2 || r.length > 3 || !/[A-Za-z\u0621-\u064a]{2}/.test(b) || !/^\d{1,4}[A-Za-z]?$/.test(n)) return { building: flat(e.building), room: flat(e.room) };
+    return { building: b, room: n };
+  }
+  /* صورة مقصوصة بلا عناوين: التاريخ والوقت والنوع بينعرفوا من شكل الخلية، حتى لو النموذج ما عبّى خانتهم */
+  function cellOf(e, f){ var c = Array.isArray(e.cells) ? e.cells : [], i, v; for(i = 0; i < c.length; i++){ v = f(flat(c[i])); if(v) return v; } return ''; }
   function num(v){ var x = parseFloat(digits(v).replace(',', '.')); return isFinite(x) ? x : null; }
   function ymd(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 
@@ -58,7 +69,9 @@
     var n = norm(name); if(!n) return null;
     var eq = courses.filter(function(c){ return norm(c.name) === n; })[0]; if(eq) return eq;
     var inc = courses.filter(function(c){ var x = norm(c.name); return x.length > 3 && (x.indexOf(n) > -1 || n.indexOf(x) > -1); });
-    return inc.length === 1 ? inc[0] : null;
+    if(inc.length === 1) return inc[0];
+    /* (197) البوابة بتكتب الاسم غير شكل («لغة عربية / استدراكية»): نفس مطابقة «الصق إعلان»، بالكلمات */
+    var g = !inc.length && W.TextDates ? W.TextDates.courseOf(String(name), courses) : ''; return g ? courses.filter(function(c){ return c.name === g; })[0] : null;
   }
 
   /* ردود Gemini (لكل صورة رد) ← قائمة موحّدة بدون تكرار */
@@ -66,12 +79,14 @@
     var ex = [], rs = [], seenE = {}, seenR = {};
     (replies || []).forEach(function(r){
       ((r && r.exams) || []).forEach(function(e){
-        var course = String(e.course || '').trim(); if(!course) return;
-        var k = examType(e.type), date = normDate(e.date), key = norm(course) + '|' + date + '|' + k; if(seenE[key]) return; seenE[key] = 1;
-        ex.push({ course: course, code: e.code || '', type: k, typeRaw: e.type || '', date: date, time: normTime(e.time), duration: num(e.duration), room: String(e.room || '').trim(), building: String(e.building || '').trim() });
+        var course = flat(e.course), at = place(e); if(!course) return;
+        var ty = flat(e.type) || cellOf(e, function(v){ return v !== course && examType(v) !== 'other' ? v : ''; }), k = examType(ty);
+        if(ty && course.length > ty.length + 4 && course.slice(-ty.length - 1) === ' ' + ty) course = course.slice(0, -ty.length - 1);   /* خليتين لزقوا ببعض */
+        var date = cellOf(e, normDate) || normDate(e.date), key = norm(course) + '|' + date + '|' + k; if(seenE[key]) return; seenE[key] = 1;
+        ex.push({ course: course, code: e.code || '', type: k, typeRaw: ty, date: date, time: cellOf(e, function(v){ return /^\d{1,2}[:.]\d{2}$/.test(digits(v)) ? normTime(v) : ''; }) || normTime(e.time), duration: num(e.duration), room: at.room, building: at.building });
       });
       ((r && r.results) || []).forEach(function(x){
-        var course = String(x.course || '').trim(), sc = num(x.score), mx = num(x.max); if(!course || sc === null) return;
+        var course = flat(x.course), sc = num(x.score), mx = num(x.max); if(!course || sc === null) return;
         var k = examType(x.type), key = norm(course) + '|' + k; if(seenR[key]) return; seenR[key] = 1;
         rs.push({ course: course, code: x.code || '', section: x.section || '', type: k, typeRaw: x.type || '', score: sc, max: mx && mx > 0 ? mx : null });
       });
@@ -85,6 +100,8 @@
     P.open(rows); x.results = []; if(x.exams.length) review(plan(x, W.space));
   }
 
+  /* نوع امتحان موجود عندك: المحفوظ، أو من اسمه لو ضفته بإيدك (بعد ما نشيل اسم المادة) */
+  function kindIn(x){ return x.kind && x.kind !== 'other' ? x.kind : examType(String(x.name || '').split(x.course || '\u0000').join(' ')); }
   /* خطة التطبيق: شو رح ينضاف/يتحدّث (بدون كتابة) */
   function plan(parsed, sp, today){
     sp = sp || {}; today = today || ymd(new Date());
@@ -92,9 +109,9 @@
     parsed.exams.forEach(function(e){
       var c = e.type === 'level' ? null : matchCourse(e.course, e.code, courses), cname = c ? c.name : e.course;
       var cur = exams.filter(function(x){ return x && norm(x.course || x.name) === norm(cname) && x.date === e.date; })[0]
-        || exams.filter(function(x){ return x && x.kind === e.type && e.type !== 'other' && norm(x.course) === norm(cname); })[0];
+        || exams.filter(function(x){ return x && e.type !== 'other' && e.type !== 'quiz' && kindIn(x) === e.type && norm(x.course) === norm(cname); })[0];   /* الكويزات بتتكرر، فبتتطابق بالتاريخ بس */
       out.exams.push({ src: e, course: cname, matched: !!c, existing: cur ? cur.id : null, name: e.type === 'level' && /مستو/.test(cname) ? cname : typeLabel(e.type, e.typeRaw) + ' – ' + cname,
-        done: !!e.date && e.date < today, room: [e.building, e.room].filter(Boolean).join(' '), on: true });
+        done: !!e.date && e.date < today, room: [e.building, e.room].filter(Boolean).join(/\d$/.test(e.building) && e.room ? ' قاعة ' : ' '), on: true });
     });
     parsed.results.forEach(function(r){
       var c = matchCourse(r.course, r.code, courses);
@@ -140,7 +157,7 @@
       var e = x.src, meta, tag;
       if(kind === 'e'){
         meta = [e.date ? e.date.split('-').reverse().join('/') : 'بلا تاريخ', e.time, e.duration ? e.duration + ' د' : '', x.room].filter(Boolean).join(' · ');
-        tag = (x.done ? '<em class="exi-t done">خلص</em>' : '<em class="exi-t up">جاي</em>') + (x.existing ? '<em class="exi-t">تحديث</em>' : '');
+        tag = (x.done ? '<em class="exi-t done">خلص</em>' : '<em class="exi-t up">جاي</em>') + (x.existing ? '<em class="exi-t">تحديث</em>' : '') + (x.matched || e.type === 'level' ? '' : '<em class="exi-t warn">مش من موادك</em>');
       } else {
         meta = x.label + (x.src.section ? ' · شعبة ' + esc(x.src.section) : '');
         tag = '<em class="exi-t score">' + e.score + (e.max ? ' / ' + e.max : '') + '</em>' + (x.matched ? '' : '<em class="exi-t warn">مش من موادك</em>');

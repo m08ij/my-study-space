@@ -185,7 +185,7 @@
   function open(text){
     if(me && me.bd.isConnected){ if(text){ me.bd.querySelector('textarea').value = text; read(); } return; }
     var bd = d.createElement('div'); bd.className = 'modal-backdrop show td'; bd._trap = true;
-    bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="الصق إعلان"><h3>الصق إعلان</h3><p class="ns-ssub">رسالة الدكتور أو إعلان المودل أو خطة المادة. بنطلّع الامتحانات والواجبات بمواعيدها.</p>' +
+    bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="الصق إعلان"><h3>الصق إعلان</h3><p class="ns-ssub">رسالة الدكتور أو إعلان المودل أو خطة المادة. بنطلّع الامتحانات والواجبات بمواعيدها. وبتقدر تلصق صورة جدول الامتحانات كمان.</p>' +
       '<textarea rows="4" placeholder="مثال: امتحان الفيزياء الأول الأحد 10/1 الساعة 11، وتسليم الواجب بعد أسبوع" aria-label="نص الإعلان"></textarea><p class="ns-scount" aria-live="polite"></p><div class="ns-slist"></div>' +
       '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" data-x>إلغاء</button><button type="button" class="btn btn-sm" data-td="save" disabled>إضافة</button></div></div>';
     me = { bd: bd, list: bd.querySelector('.ns-slist'), msg: bd.querySelector('.ns-scount'), rows: [] }; d.body.appendChild(bd); var ta = bd.querySelector('textarea'), tm = 0;
@@ -193,6 +193,9 @@
       if(e.target === bd){ if(!ta.value.trim()) shut(); return; } var b = e.target.closest('[data-x],[data-ed],[data-td]'); if(!b) return; if(b.hasAttribute('data-x')) shut(); else if(b.getAttribute('data-td') === 'save') save();
       else { var i = +b.getAttribute('data-ed'), x = me.rows[i]; x.open = !x.open; redo(i); me.list.querySelector('[data-ed="' + i + '"]').focus(); }
     });
+    /* (197) صورة بدل النص: كانت تنتجاهل بلا أي رد */
+    function photo(e, dt){ var L = [].filter.call((dt && dt.files) || [], function(f){ return /^image\//.test(f.type); }); if(!L.length || !X() || !X().fromFiles || (e.type === 'paste' && dt.getData('text'))) return; e.preventDefault(); e.stopPropagation(); shut(); X().fromFiles(L); }
+    bd.addEventListener('paste', function(e){ photo(e, e.clipboardData); }); bd.addEventListener('drop', function(e){ photo(e, e.dataTransfer); });
     ta.addEventListener('input', function(){ clearTimeout(tm); tm = setTimeout(function(){ if(me && me.bd === bd) read(); }, 250); });
     me.list.addEventListener('change', edit); me.list.addEventListener('input', function(e){ if(e.target.type === 'text') edit(e); });
     if(text){ ta.value = text; read(); } else ta.focus();

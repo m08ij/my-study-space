@@ -55,8 +55,8 @@
   function onFiles(files){
     var list = [].slice.call(files || []).filter(Boolean); if(!list.length) return false;
     var imgs = list.filter(function(f){ return /^image\/(png|jpe?g|webp)$/.test(f.type); }), all = imgs.length === list.length, opts = [];
-    if(all && W.OcrImport && W.OcrImport.handleFiles) opts.push({ t: 'جدول محاضرات', s: 'بنقرأ المواد والأوقات وبتراجعها', f: function(){ if(W.switchTab) W.switchTab('timetable'); W.OcrImport.handleFiles(list, W.OcrImport.afterRows); } });
     if(all && W.ExamImport && W.ExamImport.fromFiles) opts.push({ t: 'امتحانات أو علامات', s: 'بنقرأ التواريخ أو العلامات وبتراجعها', f: function(){ W.ExamImport.fromFiles(list); } });
+    if(all && W.OcrImport && W.OcrImport.handleFiles) opts.push({ t: 'جدول محاضرات', s: 'بنقرأ المواد والأوقات وبتراجعها', f: function(){ if(W.switchTab) W.switchTab('timetable'); W.OcrImport.handleFiles(list, W.OcrImport.afterRows); } });
     if(((W.space || {}).courses || []).length && W.openUploadHub) opts.push({ t: list.length > 1 ? 'ملفات لمادة' : 'ملف لمادة', s: 'بيترفع لملفات المادة اللي بتختارها', f: function(){ W.openUploadHub(null, list); } });
     if(!opts.length){ if(W.toast) W.toast('ضيف مادة أول، وبعدها بتقدر ترفعلها ملفات', 'info', 3000); return false; }
     var url = ''; try{ if(imgs.length && W.URL && W.URL.createObjectURL) url = W.URL.createObjectURL(imgs[0]); }catch(e){}

@@ -63,7 +63,7 @@
   /* هل الخطأ يستاهل نجرّب نموذجاً ثانياً؟ (حصة هالنموذج منتهية/غير متاح). 503 = Google كله مشغول فنعيد على نفس النموذج فقط؛ مفتاح غلط أو صورة مرفوضة لا */
   function modelRetryable(e){
     var msg = String((e && e.message) || '');
-    return !!e && (e.status === 429 || e.status === 404 || e.status === 503 || e.code === 'timeout' || /quota|exceeded|RESOURCE_EXHAUSTED|no longer available|not found|is not supported|high demand|overloaded|UNAVAILABLE/i.test(msg));
+    return !!e && (e.status === 429 || e.status === 404 || e.status === 503 || e.status === 408 || e.status === 502 || e.status === 504 || e.code === 'timeout' || /quota|exceeded|RESOURCE_EXHAUSTED|no longer available|not found|is not supported|high demand|overloaded|UNAVAILABLE/i.test(msg));
   }
   function explainGemini(e){
     var msg = String((e && e.message) || '').slice(0, 220);
@@ -156,7 +156,7 @@
     box.appendChild(cancel);
     overlay.appendChild(box); document.body.appendChild(overlay);
   }
-  function showError(title, lines, cmd, withSettings){
+  function showError(title, lines, cmd, withSettings, again){
     closeOverlay();
     overlay = el('div', 'ocri-overlay');
     var box = el('div', 'ocri-box');
@@ -165,8 +165,10 @@
     if(cmd){ var pre = el('code', 'ocri-cmd', cmd); pre.setAttribute('dir', 'ltr'); box.appendChild(pre); }
     var row = el('div', 'ocri-actions');
     if(withSettings){ var st = el('button', 'ocri-btn ghost', 'إعدادات الاستيراد'); st.type = 'button'; st.addEventListener('click', openSettings); row.appendChild(st); }
-    var ok = el('button', 'ocri-btn', 'تمام'); ok.type = 'button';
-    ok.addEventListener('click', closeOverlay); row.appendChild(ok);
+    var ok = el('button', 'ocri-btn' + (again ? ' ghost' : ''), again ? 'إغلاق' : 'تمام'); ok.type = 'button';
+    ok.addEventListener('click', closeOverlay);
+    if(again){ var re = el('button', 'ocri-btn', 'جرّب كمان مرة'); re.type = 'button'; re.addEventListener('click', function(){ closeOverlay(); again(); }); row.appendChild(re); }
+    row.appendChild(ok);
     box.appendChild(row);
     overlay.appendChild(box); document.body.appendChild(overlay);
     ok.focus();
@@ -217,7 +219,7 @@
   /* عبر n8n (بدون مفتاح شخصي): Google المجاني كثير «مضغوط» (503) — الأسرع ننطّ بين النماذج بدل ما نستنى نفس النموذج.
      الخفيف أول (أسرع وأقل ضغطاً، ودقيق للجداول بالقياس: 5/5 صفوف صح بـ9–11 ث)، 7 محاولات خلال ~دقيقة. */
   /* (186) الخادم الجديد (Supabase) بيبدّل النماذج لحاله (Gemini ← Groq ← OpenRouter)، فمحاولتين طوال بكفّوا */
-  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-flash-latest'];
+  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];   /* (197) الضغط بيروح بثواني: الخفيف كمان مرة بالآخر */
   function modelChain(){
     if(viaN8n()) return N8N_CHAIN.slice();
     var out = [gmodel()]; MODEL_PRESETS.forEach(function(m){ if(out.indexOf(m.id) < 0) out.push(m.id); }); return out;
@@ -334,8 +336,9 @@
     } else if(big + bad) tt('تجاهلت ' + (big + bad) + ' ملف (مو صورة أو كبير)', 'info');
     return ok;
   }
-  function failure(e){
+  function failure(e, again){
     var code = e && e.code, msg = String((e && e.message) || '').slice(0, 220);
+    if(viaN8n() && modelRetryable(e)){ showError('ما قدرنا نقرأ الصورة هسا', ['خدمة القراءة المجانية مضغوطة، والغلط مش من صورتك. جرّب كمان مرة بعد دقيقة.'], null, false, again); return; }
     if(code === 'timeout') showError('انتهت مهلة التحليل', ['الخدمة ما ردّت خلال 3 دقائق. جرّب صورة أصغر أو أعد المحاولة.']);
     else if(code === 'gemini') showError('Gemini رفض الطلب', [explainGemini(e) + (e.tried && e.tried.length > 1 ? ' (جرّبت ' + e.tried.length + ' نماذج)' : ''), msg], null, true);
     else if(code === 'parser') showError('محلّل الجدول غير محمَّل', [msg]);
@@ -369,6 +372,8 @@
       if(cancelled) return;
       closeOverlay();
       var rows = mergeRows(all);
+      /* (197) جدول امتحانات انحط مكان جدول المحاضرات: ولا صف إله أيام ولا وقت نهاية ← بنقراه كامتحانات بدل ما نضيّع التواريخ */
+      if(rows.length && window.ExamImport && rows.every(function(r){ return !(r.days || []).length && !r.timeTo; })){ tt('هاي صورة امتحانات، بقرأ تواريخها', 'info', 3500); window.ExamImport.fromFiles(list); return; }
       if(!rows.length){
         showError('ما قدرت أقرأ أي مادة من هالصورة', ['غالباً الصورة صغيرة أو الخط ضعيف. جرّب لقطة شاشة بحجمها الطبيعي أو أكبر، ومن الجدول مباشرة.']);
         return;
@@ -377,7 +382,7 @@
       var review = rows.filter(function(r){ return r._ocr.confidence === 'review'; }).length;
       var medium = rows.filter(function(r){ return r._ocr.confidence === 'medium'; }).length;
       onRows(rows, { total: rows.length, review: review, medium: medium, conflicts: conflicts, files: list.length, thumbs: thumbs, model: model, generic: generic, resized: resized, seconds: Math.round((Date.now() - t0) / 1000) });
-    }).catch(function(e){ if(!cancelled) failure(e); });
+    }).catch(function(e){ if(!cancelled) failure(e, function(){ runMany(list, onRows); }); });
   }
   function run(file, onRows){ if(!file) return; runMany([file], onRows); }
 
@@ -414,7 +419,7 @@
       progress('جاري القراءة…');
       return prepareFn(list[i]).then(function(prep){ if(prep.thumb) thumbs.push(prep.thumb); return askChain(prep, prompt, schema, progress); }).then(function(j){ if(cancelled) return; out.push(j); i++; return next(); });
     }
-    next().then(function(){ if(cancelled) return; closeOverlay(); onJson(out, { files: list.length, thumbs: thumbs }); }).catch(function(e){ if(!cancelled) failure(e); });
+    next().then(function(){ if(cancelled) return; closeOverlay(); onJson(out, { files: list.length, thumbs: thumbs }); }).catch(function(e){ if(!cancelled) failure(e, function(){ askFiles(list, prompt, schema, onJson); }); });
   }
   /* يفتح اختيار الصور (أو الكاميرا) ← Gemini ← onJson(مصفوفة ردود، لكل صورة رد) */
   function ask(prompt, schema, onJson, camera){

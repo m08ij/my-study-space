@@ -37,6 +37,29 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   o.C_level = /^امتحان مستوى في اللغة الانجليزية$/.test(pl.exams[0].name) && /الامتحان الأول – فيزياء عامة/.test(byC('فيزياء عامة (1)').name);
   o.C_existing = byC('تفاضل وتكامل (1)').existing === 'old1';
   o.C_resultUnmatched = pl.results[2].matched === false && pl.results[2].on === false;
+  /* (197) التاريخ كما بالبوابة (يوم/شهر)، ومطابقة مادة مكتوبة غير شكل، وامتحان مضاف بالإيد */
+  o.P_dayMonth = X.normDate('03/01/2027') === '2027-01-03' && X.normDate('2027/01/03') === '2027-01-03' && /ولا تقلب/.test(X.PROMPT) && X.SCHEMA.properties.exams.items.required.length === 7;
+  const cs = [{ id: 'z', name: 'عربي استدراكي' }, { id: 'y', name: 'مهارات التواصل باللغة العربية' }, { id: 'c1', name: 'كيمياء عامة (1)' }, { id: 'c2', name: 'كيمياء عامة (2)' }], mc = n => (X.matchCourse(n, '', cs) || {}).id;
+  o.M_loose = mc('لغة عربية / استدراكية') === 'z' && mc('مهارات التواصل باللغة العربية') === 'y' && mc('كيمياء عامة (1)') === 'c1' && mc('تاريخ الأردن') === undefined;
+  const pe = (type, date) => X.parse([{ exams: [{ course: 'كيمياء عامة (1)', type, date, time: '13:30' }] }]), p1 = (type, date, exams) => X.plan(pe(type, date), { courses: cs, exams }, '2026-12-28').exams[0].existing;
+  o.C_byHand = p1('الامتحان الثاني', '05/01/2027', [{ id: 'h', name: 'الثاني كيمياء عامة (1)', course: 'كيمياء عامة (1)', date: '2027-01-04' }]) === 'h' && p1('الامتحان النهائي', '05/01/2027', [{ id: 'h', name: 'الثاني', course: 'كيمياء عامة (1)', date: '2027-01-04' }]) === null;
+  const pl2 = (cells, building, room) => { const e = X.parse([{ exams: [{ course: 'أ\nب', type: 'الامتحان\nالنهائي', date: '14/01/2027', time: '09:15', building, room, cells }] }]).exams[0]; return e.course + '|' + e.type + '|' + e.building + '|' + e.room; }, hd = ['أ ب', 'الامتحان النهائي', '14/01/2027', '09:15'];
+  o.P_place = pl2([...hd, 'م. طفولة\n3', '26', ''], 'م. طفولة', '3') === 'أ ب|final|م. طفولة 3|26' && pl2([...hd, 'م. طفولة', '3', '26'], 'م. طفولة', '3') === 'أ ب|final|م. طفولة 3|26' && pl2([...hd, 'ابن رشد', '140'], '', '') === 'أ ب|final|ابن رشد|140' && pl2(undefined, 'ابن رشد', '94') === 'أ ب|final|ابن رشد|94' && pl2([...hd], 'ابن رشد', '94') === 'أ ب|final|ابن رشد|94';
+  { const e = X.parse([{ exams: [{ course: 'فيزياء عامة (1)', type: null, date: null, time: null, building: null, room: null, cells: ['فيزياء عامة (1)', 'الامتحان الثاني', '03/01/2027', '13:30', 'ابن رشد', '140', ''] }] }]).exams[0]; o.P_cropped = [e.type, e.date, e.time, e.building, e.room].join() === 'second,2027-01-03,13:30,ابن رشد,140'; }
+  o.C_quizzes = p1('امتحان قصير', '05/01/2027', [{ id: 'q', kind: 'quiz', name: 'كويز', course: 'كيمياء عامة (1)', date: '2026-12-01' }]) === null;
+  /* صورة امتحانات بنافذة «الصق إعلان» أو بصفحة الجدول: بتوصل لقارئ الامتحانات */
+  { const ff = X.fromFiles, got = []; X.fromFiles = l => got.push(l.length); const png = new w.File([new Uint8Array([1])], 'a.png', { type: 'image/png' });
+    w.TextDates.open(); const ev = new w.Event('paste', { bubbles: true, cancelable: true }); ev.clipboardData = { files: [png], getData: () => '' }; Q('.td textarea').dispatchEvent(ev); await sl(100);
+    o.R_announce = got.length === 1 && ev.defaultPrevented; QA('.td').forEach(e => e.remove());
+    const g0 = w.N8n.gemini, en = w.N8n.enabled, reply = rows => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(rows) }] } }] }); w.localStorage.setItem('ocr_consent', '1'); w.N8n.enabled = () => true;
+    let rows = [{ name: 'كيمياء عامة (1)', days: [], timeFrom: '14:30', timeTo: null, room: 'ابن رشد 140' }]; w.N8n.gemini = async () => reply(rows); let tt = 0;
+    w.OcrImport.handleFiles([png], () => tt++); await sl(400); o.R_timetable = got.length === 2 && tt === 0;
+    rows = [{ name: 'كيمياء عامة (1)', days: ['Sun', 'Tue'], timeFrom: '11:00', timeTo: '12:00', room: '1' }]; w.OcrImport.handleFiles([png], () => tt++); await sl(400); o.R_realTimetable = got.length === 2 && tt === 1;
+    /* الخدمة مضغوطة (408): محاولات أكثر، ورسالة مفهومة وزر إعادة */
+    let calls = 0; w.N8n.gemini = async () => { calls++; throw Object.assign(new Error('aborted'), { status: 408, code: 'server' }); }; const png2 = [png]; w.OcrImport.askFiles(png2, 'x', null, () => {}); await sl(4200);
+    const box = Q('.ocri-overlay'), tx = box ? box.textContent : ''; o.B_busy = calls === 3 && /مضغوطة/.test(tx) && !/مفتاح|object/.test(tx); const again = box && [...box.querySelectorAll('button')].find(b => /كمان مرة/.test(b.textContent)); let okd = 0;
+    w.N8n.gemini = async () => { okd++; return reply([]); }; if(again) again.click(); await sl(400); o.B_again = okd === 1;
+    w.N8n.gemini = g0; w.N8n.enabled = en; X.fromFiles = ff; QA('.ocri-overlay').forEach(e => e.remove()); }
   /* الواجهة: Gemini مُحاكى ← نافذة مراجعة ← حفظ */
   let call = 0; w.OcrImport.ask = (pr, sc, cb) => { call++; o.U_prompt = /جدول امتحانات/.test(pr) && !!sc.properties.results; cb(call === 1 ? [schedule] : [results]); };
   w.FocusUI.go('exams'); await sl(100);

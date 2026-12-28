@@ -31,7 +31,7 @@
         clearTimeout(timer);
         return r.text().then(function(t){
           var j = null; try{ j = t ? JSON.parse(t) : {}; }catch(e){}
-          if(!r.ok || !j){ var e2 = new Error((j && (j.error || j.message)) || ('HTTP ' + r.status)); e2.code = 'server'; e2.status = r.status; throw e2; }
+          if(!r.ok || !j){ var e2 = new Error(String((j && ((j.error && j.error.message) || j.error || j.message)) || ('HTTP ' + r.status))); e2.code = 'server'; e2.status = r.status; throw e2; }
           if(j.error && !j.candidates && !j.answer){ var e3 = new Error(String(j.error.message || j.error)); e3.code = 'server'; e3.status = j.status || 500; throw e3; }
           return j;
         });
