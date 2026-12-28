@@ -93,6 +93,17 @@
     });
     return { exams: ex, results: rs };
   }
+  /* (198) جدول الامتحانات منسوخ من البوابة كنص (خلايا بـTab، أو كل خلية بسطر): بينقرا بالجهاز بلا خدمة ولا انتظار */
+  function parseText(t){
+    var c = digits(t).slice(0, 30000).replace(/[\u200b-\u200f\u061c\u202a-\u202e\u2066-\u2069\ufeff]/g, '').split(/[\t\n\r]+/).map(flat).filter(Boolean), out = [], at = [], i;
+    for(i = 2; i < c.length; i++) if(/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c[i]) && examType(c[i - 1]) !== 'other') at.push(i);
+    at.forEach(function(d, k){
+      var row = c.slice(d + 1, k + 1 < at.length ? at[k + 1] - 2 : c.length), j = -1, x; for(x = 0; x < Math.min(row.length, 3); x++) if(j < 0 && /^\d{1,2}:\d{2}$/.test(row[x])) j = x;
+      if(j < 0) return; out.push({ course: c[d - 2], type: c[d - 1], date: c[d], time: row[j], duration: j > 0 ? row[0] : null, building: row[j + 1] || '', room: row[j + 2] || '', cells: [c[d - 2], c[d - 1], c[d]].concat(row.slice(0, j + 4)) });
+    });
+    return out.length ? parse([{ exams: out, results: [] }]) : null;
+  }
+  function openText(t){ var x = parseText(t); if(!x || !x.exams.length) return false; review(plan(x, W.space), 'قرأت من الجدول'); return true; }
   /* (194) صورة جدول البوابة ← نافذة PortalGrades (بتراجعها قبل الحفظ)، وأي امتحانات معها بتضل بنافذتها */
   function got(replies){
     var x = parse(replies), P = W.PortalGrades, rows = []; (replies || []).forEach(function(r){ if(P && r && Array.isArray(r.portal)) rows = rows.concat(P.fromPhoto(r.portal)); });
@@ -150,7 +161,7 @@
 
   /* ---------- الواجهة: نافذة مراجعة قبل الحفظ ---------- */
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function review(p){
+  function review(p, title){
     var old = document.querySelector('.exi-backdrop'); if(old) old.remove();
     var bd = document.createElement('div'); bd.className = 'modal-backdrop show exi-backdrop';
     function row(x, i, kind){
@@ -167,7 +178,7 @@
     }
     var up = p.exams.map(function(x, i){ return x.done ? '' : row(x, i, 'e'); }).join(''), dn = p.exams.map(function(x, i){ return x.done ? row(x, i, 'e') : ''; }).join('');
     var rs = p.results.map(function(x, i){ return row(x, i, 'r'); }).join('');
-    bd.innerHTML = '<div class="modal exi-modal" role="dialog" aria-modal="true" aria-label="نتيجة القراءة"><h3>📷 قرأت من الصورة</h3>' +
+    bd.innerHTML = '<div class="modal exi-modal" role="dialog" aria-modal="true" aria-label="نتيجة القراءة"><h3>' + (title || 'قرأت من الصورة') + '</h3>' +
       (up ? '<h4>امتحانات جاية</h4>' + up : '') + (dn ? '<h4>امتحانات خلصت</h4>' + dn : '') + (rs ? '<h4>علامات</h4>' + rs : '') +
       (!up && !dn && !rs ? '<p>ما لقيت امتحانات ولا علامات بالصورة. جرّب لقطة شاشة أوضح للجدول نفسه.</p>' : '') +
       '<p class="exi-note">راجعها وشيل الصح عن أي صف غلط. العلامات بتنضاف لعلامات المادة وبتحسب معدلك المتوقع.</p>' +
@@ -186,16 +197,17 @@
     });
   }
 
+  var TIP = 'أو بلا صورة: حدّد صفوف الجدول من البوابة وانسخها، والصقها بـ«الصق إعلان». بتنقرا فوراً.';
   function start(camera){
     if(!W.OcrImport || !W.OcrImport.ask){ if(W.toast) W.toast('الاستيراد من صورة مش محمّل', 'warn'); return; }
-    W.OcrImport.ask(PROMPT, SCHEMA, got, camera);
+    W.OcrImport.ask(PROMPT, SCHEMA, got, camera, TIP);
   }
 
   /* (190) صور جاهزة (مشاركة/لصق/إفلات) بدون نافذة اختيار */
   function fromFiles(files){
     var O = W.OcrImport; if(!O || !O.askFiles) return;
-    O.gate(function(){ O.askFiles(files, PROMPT, SCHEMA, got); });
+    O.gate(function(){ O.askFiles(files, PROMPT, SCHEMA, got, TIP); });
   }
 
-  W.ExamImport = { start: start, fromFiles: fromFiles, parse: parse, plan: plan, apply: apply, review: review, matchCourse: matchCourse, examType: examType, typeLabel: typeLabel, norm: norm, normDate: normDate, PROMPT: PROMPT, SCHEMA: SCHEMA };
+  W.ExamImport = { parseText: parseText, openText: openText, start: start, fromFiles: fromFiles, parse: parse, plan: plan, apply: apply, review: review, matchCourse: matchCourse, examType: examType, typeLabel: typeLabel, norm: norm, normDate: normDate, PROMPT: PROMPT, SCHEMA: SCHEMA };
 })();

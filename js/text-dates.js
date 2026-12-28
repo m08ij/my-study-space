@@ -61,7 +61,7 @@
   }
 
   /* ---------- الوقت والقاعة ---------- */
-  var AM = '(ص(?:باحا)?|الصبح|a\\.?m|م(?:ساء)?|المسا|ظهرا|الظهر|عصرا|العصر|ليلا|p\\.?m)(?![' + AR + 'a-z])';
+  var AM = '(ص(?:باحا)?|الصبح|a\\.?m|م(?:ساء)?|المسا|ظهرا|الظهر|عصرا|العصر|ليلا|p\\.?m)(?![' + AR + 'a-z]|\\. ?[' + AR + '])';
   function clock(h, m, ap){ h = +h; m = +m || 0; if(h > 23 || m > 59) return ''; var am = /^(ص|الصبح|a)/.test(ap || ''); if(ap && !am && h === 12 && ap === 'ليلا') return '23:59'; if(am) h = h % 12; else if(ap) h = h < 12 ? h + 12 : h; else if(h >= 1 && h <= 7) h += 12; return p2(h) + ':' + p2(m); }
   function time(q){
     var m, r = function(m, t){ return t ? { i: m.index, n: m[0].length, t: t } : null; };
@@ -177,7 +177,8 @@
   }
   function count(){ var n = me.rows.filter(function(x){ return x.on; }).length, b = me.bd.querySelector('[data-td="save"]'); b.textContent = n ? 'إضافة ' + n : 'إضافة'; b.disabled = !n; }
   function read(){
-    var v = me.bd.querySelector('textarea').value; me.rows = parse(v, { courses: courses(), start: sp().semesterStart });
+    var v = me.bd.querySelector('textarea').value; if(X() && X().parseText && X().parseText(v)){ shut(); X().openText(v); return; }   /* (198) جدول الامتحانات من البوابة */
+    me.rows = parse(v, { courses: courses(), start: sp().semesterStart });
     me.rows.forEach(function(x){ var ex = x.kind ? existing(x, sp()) : null; if(ex && ex.same) x.on = false; x.open = x.on && x.bad; });
     var n = me.rows.length; me.msg.textContent = n ? (n === 1 ? 'لقيت موعد واحد.' : n === 2 ? 'لقيت موعدين.' : 'لقيت ' + n + (n <= 10 ? ' مواعيد.' : ' موعد.')) + ' راجعهم قبل الإضافة.' : me.rows.noStart ? 'مكتوب رقم أسبوع بس، وبداية الفصل مش محددة عندك. حددها من الإعدادات وبنحسب التاريخ.' : v.trim().length > 8 ? 'ما لقيت موعد بهالنص. لازم يكون فيه تاريخ أو يوم، مثل «الأحد 10/1».' : '';
     me.list.innerHTML = me.rows.map(row).join(''); count();
@@ -185,7 +186,7 @@
   function open(text){
     if(me && me.bd.isConnected){ if(text){ me.bd.querySelector('textarea').value = text; read(); } return; }
     var bd = d.createElement('div'); bd.className = 'modal-backdrop show td'; bd._trap = true;
-    bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="الصق إعلان"><h3>الصق إعلان</h3><p class="ns-ssub">رسالة الدكتور أو إعلان المودل أو خطة المادة. بنطلّع الامتحانات والواجبات بمواعيدها. وبتقدر تلصق صورة جدول الامتحانات كمان.</p>' +
+    bd.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="الصق إعلان"><h3>الصق إعلان</h3><p class="ns-ssub">رسالة الدكتور أو إعلان المودل أو خطة المادة. بنطلّع الامتحانات والواجبات بمواعيدها. وبتقدر تلصق جدول الامتحانات من البوابة، نص أو صورة.</p>' +
       '<textarea rows="4" placeholder="مثال: امتحان الفيزياء الأول الأحد 10/1 الساعة 11، وتسليم الواجب بعد أسبوع" aria-label="نص الإعلان"></textarea><p class="ns-scount" aria-live="polite"></p><div class="ns-slist"></div>' +
       '<div class="modal-actions"><button type="button" class="btn btn-sm btn-ghost" data-x>إلغاء</button><button type="button" class="btn btn-sm" data-td="save" disabled>إضافة</button></div></div>';
     me = { bd: bd, list: bd.querySelector('.ns-slist'), msg: bd.querySelector('.ns-scount'), rows: [] }; d.body.appendChild(bd); var ta = bd.querySelector('textarea'), tm = 0;

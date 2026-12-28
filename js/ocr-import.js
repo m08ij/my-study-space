@@ -219,14 +219,29 @@
   /* عبر n8n (بدون مفتاح شخصي): Google المجاني كثير «مضغوط» (503) — الأسرع ننطّ بين النماذج بدل ما نستنى نفس النموذج.
      الخفيف أول (أسرع وأقل ضغطاً، ودقيق للجداول بالقياس: 5/5 صفوف صح بـ9–11 ث)، 7 محاولات خلال ~دقيقة. */
   /* (186) الخادم الجديد (Supabase) بيبدّل النماذج لحاله (Gemini ← Groq ← OpenRouter)، فمحاولتين طوال بكفّوا */
-  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];   /* (197) الضغط بيروح بثواني: الخفيف كمان مرة بالآخر */
+  var N8N_CHAIN = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];   /* (198) لكل نموذج ضغطه وحصته: الخفيفين بيردوا بـ2–6 ث لما يكونوا فاضيين */
+  var HEDGE_MS = 9000;
   function modelChain(){
     if(viaN8n()) return N8N_CHAIN.slice();
     var out = [gmodel()]; MODEL_PRESETS.forEach(function(m){ if(out.indexOf(m.id) < 0) out.push(m.id); }); return out;
   }
-  function nextStep(i, chain, progress, label){   /* رسالة واضحة + فاصل قصير قبل المحاولة الجاية */
-    progress(viaN8n() ? 'Google مضغوط شوي — محاولة ' + (i + 2) + ' من ' + chain.length + '…' : label);
-    return new Promise(function(r){ setTimeout(r, viaN8n() ? 1200 : 0); });
+  function nextStep(i, chain, progress, label){ progress(label); return Promise.resolve(); }
+  /* (198) عبر الخادم: المحاولة العالقة بتاخذ ~40 ث لتفشل، فبعد 9 ث بلا رد بنجرّب اللي بعدها معها، وأول رد صحيح بيمشي */
+  function hedge(chain, call, progress){
+    return new Promise(function(resolve, reject){
+      var i = 0, live = 0, done = false, timer = 0, tried = [];
+      function go(){
+        clearTimeout(timer); if(done || i >= chain.length) return;
+        var m = chain[i++]; live++; tried.push(m); if(i > 1) progress('الخدمة مضغوطة شوي، محاولة ' + i + ' من ' + chain.length + '…');
+        if(i < chain.length) timer = setTimeout(go, HEDGE_MS);
+        call(m).then(function(r){ if(done) return; done = true; clearTimeout(timer); resolve(r); }, function(e){
+          live--; if(done) return; e.tried = tried;
+          if(!modelRetryable(e)){ done = true; clearTimeout(timer); reject(e); return; }
+          if(i < chain.length){ clearTimeout(timer); timer = setTimeout(go, 1200); } else if(!live){ done = true; reject(e); }
+        });
+      }
+      go();
+    });
   }
   /* نموذج واحد (503 = Google مشغول: يعيد مرتين بفاصل داخلياً) */
   function geminiOnce(prep, generic, model){
@@ -255,6 +270,7 @@
   /* سلسلة نماذج: لو حصة النموذج خلصت أو Google مشغول نجرّب اللي بعده (لكل نموذج حصة مستقلة) */
   function geminiChain(prep, generic, progress){
     var chain = modelChain(), tried = [];
+    if(viaN8n()) return hedge(chain, function(m){ return geminiOnce(prep, generic, m); }, progress);
     function at(i){
       return geminiOnce(prep, generic, chain[i]).catch(function(e){
         tried.push(chain[i]);
@@ -336,9 +352,9 @@
     } else if(big + bad) tt('تجاهلت ' + (big + bad) + ' ملف (مو صورة أو كبير)', 'info');
     return ok;
   }
-  function failure(e, again){
+  function failure(e, again, tip){
     var code = e && e.code, msg = String((e && e.message) || '').slice(0, 220);
-    if(viaN8n() && modelRetryable(e)){ showError('ما قدرنا نقرأ الصورة هسا', ['خدمة القراءة المجانية مضغوطة، والغلط مش من صورتك. جرّب كمان مرة بعد دقيقة.'], null, false, again); return; }
+    if(viaN8n() && modelRetryable(e)){ showError('ما قدرنا نقرأ الصورة هسا', ['خدمة القراءة المجانية مضغوطة، والغلط مش من صورتك. جرّب كمان مرة بعد دقيقة.'].concat(tip || []), null, false, again); return; }
     if(code === 'timeout') showError('انتهت مهلة التحليل', ['الخدمة ما ردّت خلال 3 دقائق. جرّب صورة أصغر أو أعد المحاولة.']);
     else if(code === 'gemini') showError('Gemini رفض الطلب', [explainGemini(e) + (e.tried && e.tried.length > 1 ? ' (جرّبت ' + e.tried.length + ' نماذج)' : ''), msg], null, true);
     else if(code === 'parser') showError('محلّل الجدول غير محمَّل', [msg]);
@@ -400,6 +416,7 @@
   }
   function askChain(prep, prompt, schema, progress){
     var chain = modelChain(), tried = [];
+    if(viaN8n()) return hedge(chain, function(m){ return geminiAsk(prep, prompt, schema, m); }, progress);
     function at(i){
       return geminiAsk(prep, prompt, schema, chain[i]).catch(function(e){
         tried.push(chain[i]);
@@ -409,7 +426,7 @@
     }
     return at(0);
   }
-  function askFiles(files, prompt, schema, onJson){
+  function askFiles(files, prompt, schema, onJson, tip){
     var list = validFiles(files); if(!list.length) return;
     var cancelled = false, out = [], i = 0, thumbs = [];
     showBusy(function(){ cancelled = true; if(ctrl) ctrl.abort(); });
@@ -419,12 +436,12 @@
       progress('جاري القراءة…');
       return prepareFn(list[i]).then(function(prep){ if(prep.thumb) thumbs.push(prep.thumb); return askChain(prep, prompt, schema, progress); }).then(function(j){ if(cancelled) return; out.push(j); i++; return next(); });
     }
-    next().then(function(){ if(cancelled) return; closeOverlay(); onJson(out, { files: list.length, thumbs: thumbs }); }).catch(function(e){ if(!cancelled) failure(e, function(){ askFiles(list, prompt, schema, onJson); }); });
+    next().then(function(){ if(cancelled) return; closeOverlay(); onJson(out, { files: list.length, thumbs: thumbs }); }).catch(function(e){ if(!cancelled) failure(e, function(){ askFiles(list, prompt, schema, onJson, tip); }, tip); });
   }
   /* يفتح اختيار الصور (أو الكاميرا) ← Gemini ← onJson(مصفوفة ردود، لكل صورة رد) */
-  function ask(prompt, schema, onJson, camera){
+  function ask(prompt, schema, onJson, camera, tip){
     if(!gkey() && !viaN8n()){ openSettings({ intro: true }); return; }
-    gate(function(){ choose(function(files){ askFiles(files, prompt, schema, onJson); }, camera); });
+    gate(function(){ choose(function(files){ askFiles(files, prompt, schema, onJson, tip); }, camera); });
   }
 
   /* جاهز؟ مفتاح Gemini، أو خدمة محلية (localhost/عنوان مخصّص). غير ذلك نفتح حوار الإعداد بدل ما نفشل */
@@ -646,6 +663,6 @@
     run: run, runMany: runMany, ask: ask, askFiles: askFiles, gate: gate, afterRows: afterRows, pick: pick, handleFiles: handleFiles, start: start, summary: summary, syncPageButton: syncPageButton, toggle: openSettings, openSettings: openSettings,
     ready: ready, testKey: testKey, resultDialog: resultDialog,
     fitSize: fitSize, normDigits: normDigits, mergeRows: mergeRows, validateRows: validateRows, modelRetryable: modelRetryable, modelChain: modelChain, explainGemini: explainGemini, prepareImage: prepareImage,
-    _setRetryMs: function(n){ retryMs = n; }, _setPrepare: function(f){ prepareFn = f || prepareImage; }
+    _setRetryMs: function(n){ retryMs = n; }, _setHedgeMs: function(n){ HEDGE_MS = n; }, _setPrepare: function(f){ prepareFn = f || prepareImage; }
   };
 })();

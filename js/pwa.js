@@ -14,16 +14,23 @@
     var hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', function(){
       if(!hadController) return;
-      try{ if(sessionStorage.getItem('ss_sw_reloaded')) return; sessionStorage.setItem('ss_sw_reloaded', '1'); }catch(e){ return; }
-      var ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-      if(typing || document.querySelector('.modal-backdrop, .hub-sheet-backdrop')){
-        if(window.toast) window.toast('🔄 نسخة جديدة جاهزة — أعد تحميل الصفحة (Ctrl+Shift+R)', 'info', 6000);
-        return;
-      }
-      location.reload();
+      try{ if(Date.now() - (+sessionStorage.getItem('ss_sw_reloaded') || 0) < 60000) return; }catch(e){ return; }   /* حارس من التكرار */
+      waiting = true; swap(Date.now() - born < 15000);
     });
+    /* (198) تطبيق الويندوز والتلفون بيضلوا فاتحين أيام، وكانوا يضلوا على النسخة القديمة. بنفحص لما ترجع للصفحة بس (مرة كل 10 دقايق بالكثير)،
+       والتحديث بيصير والصفحة مخفية، أو بعد 20 ثانية بلا لمس، ومش فوق نافذة أو كتابة أو جلسة تركيز. */
+    var born = Date.now(), waiting = false, touched = 0, checked = Date.now(), timer = 0, reg0 = null;
+    function busy(){ var a = document.activeElement; return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) || !!document.querySelector('.modal-backdrop, .hub-sheet-backdrop, .stt-backdrop, .ocri-overlay, .fx-study, .welcome-overlay.show, #aiPanel.show, .ss-tour-card'); }
+    function swap(now){
+      if(!waiting) return; clearTimeout(timer);
+      if(busy() || !(now || document.hidden || Date.now() - touched > 20000)){ timer = setTimeout(swap, 10000); return; }
+      waiting = false; try{ sessionStorage.setItem('ss_sw_reloaded', String(Date.now())); }catch(e){ return; } location.reload();
+    }
+    function check(){ if(document.hidden){ swap(); return; } if(!reg0 || Date.now() - checked < 600000) return; checked = Date.now(); reg0.update().catch(function(){}); }
+    ['pointerdown', 'keydown', 'wheel'].forEach(function(t){ document.addEventListener(t, function(){ touched = Date.now(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', check); window.addEventListener('focus', check);
     navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(function(reg){ console.log('✅ SW registered:', reg.scope); })
+      .then(function(reg){ reg0 = reg; console.log('✅ SW registered:', reg.scope); })
       .catch(function(err){ console.warn('SW registration failed:', err); });
   }
 

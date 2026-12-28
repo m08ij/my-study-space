@@ -39,6 +39,7 @@
 
   function onText(txt){
     var PG = W.PortalGrades, pr = PG ? PG.parseText(txt) : []; if(pr.length){ PG.open(pr); return true; }   /* (194) جدول علامات البوابة: بينفتح للمراجعة */
+    if(W.ExamImport && W.ExamImport.openText && W.ExamImport.openText(txt)) return true;   /* (198) جدول الامتحانات */
     var p = split(txt); if(!p.title) return false;
     var opts = [
       { t: 'مهمة', s: 'بنفهم الموعد والمادة من النص، وبتراجعها قبل الحفظ', f: function(){ var q = W.parseQuickCapture ? W.parseQuickCapture(p.title) : null; if(W.switchTab) W.switchTab('tasks'); setTimeout(function(){ W.addTask({ title: (q && q.type === 'task' && q.title) || p.title, due: (q && q.type === 'task' && q.due) || '', course: courseIn(p.body) }); }, 200); } },
@@ -79,6 +80,7 @@
 
   d.addEventListener('paste', function(e){
     if(e.defaultPrevented || busy() || imageView()) return;
+    var tx = e.clipboardData && e.clipboardData.getData && !typing(e.target) ? e.clipboardData.getData('text') : ''; if(tx && W.ExamImport && W.ExamImport.openText && W.ExamImport.openText(tx)){ e.preventDefault(); return; }
     var fs = e.clipboardData && e.clipboardData.files; if(!fs || !fs.length || (typing(e.target) && e.clipboardData.getData('text'))) return;
     if(onFiles(fs)) e.preventDefault();
   });

@@ -46,6 +46,12 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
   const pl2 = (cells, building, room) => { const e = X.parse([{ exams: [{ course: 'أ\nب', type: 'الامتحان\nالنهائي', date: '14/01/2027', time: '09:15', building, room, cells }] }]).exams[0]; return e.course + '|' + e.type + '|' + e.building + '|' + e.room; }, hd = ['أ ب', 'الامتحان النهائي', '14/01/2027', '09:15'];
   o.P_place = pl2([...hd, 'م. طفولة\n3', '26', ''], 'م. طفولة', '3') === 'أ ب|final|م. طفولة 3|26' && pl2([...hd, 'م. طفولة', '3', '26'], 'م. طفولة', '3') === 'أ ب|final|م. طفولة 3|26' && pl2([...hd, 'ابن رشد', '140'], '', '') === 'أ ب|final|ابن رشد|140' && pl2(undefined, 'ابن رشد', '94') === 'أ ب|final|ابن رشد|94' && pl2([...hd], 'ابن رشد', '94') === 'أ ب|final|ابن رشد|94';
   { const e = X.parse([{ exams: [{ course: 'فيزياء عامة (1)', type: null, date: null, time: null, building: null, room: null, cells: ['فيزياء عامة (1)', 'الامتحان الثاني', '03/01/2027', '13:30', 'ابن رشد', '140', ''] }] }]).exams[0]; o.P_cropped = [e.type, e.date, e.time, e.building, e.room].join() === 'second,2027-01-03,13:30,ابن رشد,140'; }
+  { const T = 'كيمياء عامة (1)\tالامتحان الثاني\t05/01/2027\t\t14:30\tابن رشد\t140\t\nمهارات التواصل باللغة العربية\tالامتحان النهائي\t11/01/2027\t60\t10:30\tابن رشد\t161\t\nلغة عربية / استدراكية\tالامتحان النهائي\t12/01/2027\t\t08:15\tم. طفولة 3\t26\t', want = 'second|2027-01-05|14:30|ابن رشد|140;final|2027-01-11|10:30|ابن رشد|161;final|2027-01-12|08:15|م. طفولة 3|26';
+    const f = x => { const r = X.parseText(x); return r && r.exams.map(e => [e.type, e.date, e.time, e.building, e.room].join('|')).join(';'); };
+    o.T_table = f(T) === want && f('المادة\tنوع الإمتحان\tالتاريخ\n' + T) === want && f(T.replace(/\t/g, '\n')) === want && f(T.split('\n')[2]) === want.split(';')[2] && X.parseText(T).exams[1].duration === 60;
+    o.T_notTable = X.parseText('امتحان الفيزياء الأول الأحد 10/1/2027 الساعة 11') === null && X.parseText('') === null;
+    w.TextDates.open(T); await sl(80); o.T_window = !Q('.td') && QA('.exi-modal .exi-row').length === 3; QA('.exi-backdrop').forEach(e => e.remove());
+    const pv = new w.Event('paste', { bubbles: true, cancelable: true }); pv.clipboardData = { files: [], getData: () => T }; D.body.dispatchEvent(pv); o.T_paste = pv.defaultPrevented && QA('.exi-modal .exi-row').length === 3; QA('.exi-backdrop').forEach(e => e.remove()); }
   o.C_quizzes = p1('امتحان قصير', '05/01/2027', [{ id: 'q', kind: 'quiz', name: 'كويز', course: 'كيمياء عامة (1)', date: '2026-12-01' }]) === null;
   /* صورة امتحانات بنافذة «الصق إعلان» أو بصفحة الجدول: بتوصل لقارئ الامتحانات */
   { const ff = X.fromFiles, got = []; X.fromFiles = l => got.push(l.length); const png = new w.File([new Uint8Array([1])], 'a.png', { type: 'image/png' });
@@ -55,9 +61,11 @@ const { boot } = require('./e2elib'); const sl = ms => new Promise(r => setTimeo
     let rows = [{ name: 'كيمياء عامة (1)', days: [], timeFrom: '14:30', timeTo: null, room: 'ابن رشد 140' }]; w.N8n.gemini = async () => reply(rows); let tt = 0;
     w.OcrImport.handleFiles([png], () => tt++); await sl(400); o.R_timetable = got.length === 2 && tt === 0;
     rows = [{ name: 'كيمياء عامة (1)', days: ['Sun', 'Tue'], timeFrom: '11:00', timeTo: '12:00', room: '1' }]; w.OcrImport.handleFiles([png], () => tt++); await sl(400); o.R_realTimetable = got.length === 2 && tt === 1;
+    /* (198) أول نموذج علّق: الثاني بيبلّش معه وبيمشي رده */
+    { let n = 0, res = 0; w.OcrImport._setHedgeMs(80); w.N8n.gemini = m => { n++; return n === 1 ? new Promise(() => {}) : Promise.resolve(reply([1])); }; w.OcrImport.askFiles([png], 'x', null, () => res++); await sl(500); o.B_hedge = n === 2 && res === 1; w.OcrImport._setHedgeMs(9000); }
     /* الخدمة مضغوطة (408): محاولات أكثر، ورسالة مفهومة وزر إعادة */
-    let calls = 0; w.N8n.gemini = async () => { calls++; throw Object.assign(new Error('aborted'), { status: 408, code: 'server' }); }; const png2 = [png]; w.OcrImport.askFiles(png2, 'x', null, () => {}); await sl(4200);
-    const box = Q('.ocri-overlay'), tx = box ? box.textContent : ''; o.B_busy = calls === 3 && /مضغوطة/.test(tx) && !/مفتاح|object/.test(tx); const again = box && [...box.querySelectorAll('button')].find(b => /كمان مرة/.test(b.textContent)); let okd = 0;
+    let calls = 0; w.N8n.gemini = async () => { calls++; throw Object.assign(new Error('aborted'), { status: 408, code: 'server' }); }; const png2 = [png]; w.OcrImport.askFiles(png2, 'x', null, () => {}, 'أو بلا صورة'); await sl(5000);
+    const box = Q('.ocri-overlay'), tx = box ? box.textContent : ''; o.B_busy = calls === 4 && /بلا صورة/.test(tx) && /مضغوطة/.test(tx) && !/مفتاح|object/.test(tx); const again = box && [...box.querySelectorAll('button')].find(b => /كمان مرة/.test(b.textContent)); let okd = 0;
     w.N8n.gemini = async () => { okd++; return reply([]); }; if(again) again.click(); await sl(400); o.B_again = okd === 1;
     w.N8n.gemini = g0; w.N8n.enabled = en; X.fromFiles = ff; QA('.ocri-overlay').forEach(e => e.remove()); }
   /* الواجهة: Gemini مُحاكى ← نافذة مراجعة ← حفظ */
